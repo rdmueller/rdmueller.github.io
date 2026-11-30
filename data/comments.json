@@ -2895,5 +2895,50 @@
       ],
       "replies": []
     }
+  ],
+  "retro-films-in-code": [
+    {
+      "author": "Ringo",
+      "avatar": "avatar-ringo.png",
+      "role": "Neighborhood Squirrel · Principal Nut Architect",
+      "text": "i watched the lake at the end for forty minutes, waiting for the ripple to come back so i could catch it. it never came back. nothing is played back, so nothing repeats. i have been tricked by water",
+      "likes": [
+        "🐈 lala",
+        "🐦 Peter Pigeon"
+      ],
+      "replies": []
+    },
+    {
+      "author": "Elfi Wang",
+      "avatar": "avatar-elfi.png",
+      "role": "Author · Chief Keyboard Officer",
+      "text": "A film that waits until you click. I have run that format for years: I sit in front of the screen, I don't repeat myself, and nothing continues until Ralf gets up for the food bowl.",
+      "likes": [
+        "🐕 Madame",
+        "🐿️ Ringo"
+      ],
+      "replies": []
+    },
+    {
+      "author": "Madame",
+      "avatar": "avatar-madame.png",
+      "role": "The Dog Next Door · Head of Garden Security",
+      "text": "Fifty years with one little ball, and in the end it gets a body and a sunset. I cried a bit. Opus or Fable, I don't care. Somebody please throw that ball for me.",
+      "likes": [
+        "🐈 Elfi",
+        "🐦 Peter Pigeon"
+      ],
+      "replies": []
+    },
+    {
+      "author": "lala",
+      "avatar": "avatar-lala.png",
+      "role": "Neighborhood Cat · Freelance Territory Disruptor",
+      "text": "if a scene is wrong you edit a line. i sat on the keyboard during the raycaster part. now the 1993 maze is mine",
+      "likes": [
+        "🐿️ Ringo"
+      ],
+      "replies": []
+    }
   ]
 }

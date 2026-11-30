@@ -1,0 +1,41 @@
+# There Is No Video File
+Page: https://rdmueller.github.io/pages/blog/retro-films-in-code.html
+
+EN
+ 30. November 2026
+ 
+
+ 
+
+# There Is No Video File
+
+ 
+
+ 
+ 
+ 
+
+ 
+ There is no video file. I asked Claude for a three-minute film about the history of video games, from the first Pong to today's open worlds, and what came back was JavaScript. No mp4 file, and no video generator like Seedance either. Every pixel and every note is computed in your browser while you watch, with WebGL for the picture and a small synthesizer for the sound.
+
+ I gave the same prompt to Claude Opus 5.5 and Claude Fable 5.2, so there are two films. The Fable version follows one hero for fifty years: the Pong ball. It breaks out of a brick wall, gets chased through a maze, grows a body in a side-scroller and ends up on a cliff, watching a sunset over eroded mountains. The 1993 part runs a real raycaster at 320×200. Even the screen ages with the games, from RF ghosting on a black-and-white TV to arcade scanlines.
+
+ What keeps me thinking is what you can do with a film that is really a program. thelastboringslide.com already uses the idea for a talk: an interactive 3D presentation that you advance with the arrow keys. Now picture every scene ending in a loop that nobody notices, because it isn't a loop. The water keeps moving at random, the clouds drift on, the light shifts a little. Nothing is played back, so nothing repeats. The film simply waits for you until you click, and in the meantime the audience can drag a line or change a value in the middle of the scene.
+
+ 
+ 
+ The Opus film, rendered live in the browser like the Fable one.
+ 
+
+ A video generator gives you a file you can only watch. Code gives you something you can read and change. If a scene is wrong, you edit a line instead of rolling the dice for a new clip. These two films are a first try, and I'm fairly sure we'll see talks and tutorials built this way soon.
+
+ Both films are here, side by side: rdmueller.github.io/retro-video-demo-new/
+
+ Which one wins, Opus or Fable?
+
+ 
+
+ 
+ 
+
+## LinkedWild
