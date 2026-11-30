@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="I asked Claude for a three-minute film about the history of video games and got JavaScript back. Every pixel and every note is computed in the browser. A film that is really a program can wait for you, loop without repeating and be changed in the middle of a scene.">
+    <link rel="canonical" href="https://rdmueller.github.io/pages/blog/retro-films-in-code.html">
+    <meta property="og:url" content="https://rdmueller.github.io/pages/blog/retro-films-in-code.html">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="There Is No Video File | Ralf D. Müller">
+    <meta property="og:description" content="I asked Claude for a three-minute film about the history of video games and got JavaScript back. Every pixel and every note is computed in the browser. A film that is really a program can wait for you, loop without repeating and be changed in the middle of a scene.">
+    <meta property="og:image" content="https://rdmueller.github.io/images/blog/linkedin/retro-films-fable.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="There Is No Video File | Ralf D. Müller">
+    <meta name="twitter:description" content="I asked Claude for a three-minute film about the history of video games and got JavaScript back. Every pixel and every note is computed in the browser. A film that is really a program can wait for you, loop without repeating and be changed in the middle of a scene.">
+    <meta name="twitter:image" content="https://rdmueller.github.io/images/blog/linkedin/retro-films-fable.jpg">
+    <title>There Is No Video File | Ralf D. Müller</title>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "BlogPosting",
+      "headline": "There Is No Video File",
+      "description": "I asked Claude for a three-minute film about the history of video games and got JavaScript back. Every pixel and every note is computed in the browser. A film that is really a program can wait for you, loop without repeating and be changed in the middle of a scene.",
+      "image": "https://rdmueller.github.io/images/blog/linkedin/retro-films-fable.jpg",
+      "url": "https://rdmueller.github.io/pages/blog/retro-films-in-code.html",
+      "datePublished": "2026-11-30",
+      "inLanguage": "en",
+      "author": {
+            "@type": "Person",
+            "name": "Ralf D. Müller",
+            "url": "https://rdmueller.github.io/"
+      }
+    }
+    </script>
+    <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+    <link rel="stylesheet" href="../../css/style.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script data-goatcounter="https://rdmueller.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <a href="../../index.html" class="logo">Ralf D. Müller</a>
+            <ul class="nav-links">
+                <li><a href="../../index.html#about">Über mich</a></li>
+                <li><a href="../../pages/manifesto.html">Manifest</a></li>
+                <li><a href="../../index.html#trainings">Trainings</a></li>
+                <li><a href="../../pages/talks.html">Vorträge</a></li>
+                <li><a href="../../index.html#publications">Publikationen</a></li>
+                <li><a href="../../pages/blog.html" class="active">Ralf's Corner</a></li>
+                <li><a href="../../pages/elfi.html">Elfi's Corner</a></li>
+                <li><a href="../../index.html#contact">Kontakt</a></li>
+            </ul>
+            <button class="mobile-menu-btn" aria-label="Menü öffnen">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </div>
+    </nav>
+
+    <main class="article-page">
+        <article class="container">
+            <header class="article-header">
+                <div class="article-meta">
+                    <span class="lang-badge">EN</span>
+                    <span class="article-date">30. November 2026</span>
+                </div>
+                <h1>There Is No Video File</h1>
+            </header>
+
+            <figure class="article-hero">
+                <img src="../../images/blog/linkedin/retro-films-fable.jpg" width="960" height="540" alt="Frame from the Fable film: a small figure with a round white head and a red cape stands in tall grass, looking across a lake at snowy, eroded mountains in warm sunset light">
+            </figure>
+
+            <div class="article-content">
+                <p>There is no video file. I asked Claude for a three-minute film about the history of video games, from the first Pong to today's open worlds, and what came back was JavaScript. No mp4 file, and no video generator like Seedance either. Every pixel and every note is computed in your browser while you watch, with WebGL for the picture and a small synthesizer for the sound.</p>
+
+                <p>I gave the same prompt to Claude Opus 5.5 and Claude Fable 5.2, so there are two films. The Fable version follows one hero for fifty years: the Pong ball. It breaks out of a brick wall, gets chased through a maze, grows a body in a side-scroller and ends up on a cliff, watching a sunset over eroded mountains. The 1993 part runs a real raycaster at 320×200. Even the screen ages with the games, from RF ghosting on a black-and-white TV to arcade scanlines.</p>
+
+                <p>What keeps me thinking is what you can do with a film that is really a program. thelastboringslide.com already uses the idea for a talk: an interactive 3D presentation that you advance with the arrow keys. Now picture every scene ending in a loop that nobody notices, because it isn't a loop. The water keeps moving at random, the clouds drift on, the light shifts a little. Nothing is played back, so nothing repeats. The film simply waits for you until you click, and in the meantime the audience can drag a line or change a value in the middle of the scene.</p>
+
+                <figure>
+                    <img src="../../images/blog/linkedin/retro-films-opus.jpg" width="960" height="540" loading="lazy" alt="Frame from the Opus film: a green valley with pine trees between steep grey slopes, a river winding towards a reflecting lake, a small red-roofed tower on the left hill">
+                    <figcaption>The Opus film, rendered live in the browser like the Fable one.</figcaption>
+                </figure>
+
+                <p>A video generator gives you a file you can only watch. Code gives you something you can read and change. If a scene is wrong, you edit a line instead of rolling the dice for a new clip. These two films are a first try, and I'm fairly sure we'll see talks and tutorials built this way soon.</p>
+
+                <p>Both films are here, side by side: <a href="https://rdmueller.github.io/retro-video-demo-new/">rdmueller.github.io/retro-video-demo-new/</a></p>
+
+                <p>Which one wins, Opus or Fable?</p>
+            </div>
+
+            <section class="comments-section" id="linkedwild-comments">
+                <h2>LinkedWild</h2>
+                <div class="comments-list" id="character-comments"></div>
+            </section>
+
+            <footer class="article-footer">
+                <div class="article-tags">
+                    <span class="blog-tag">Claude Code</span>
+                    <span class="blog-tag">WebGL</span>
+                    <span class="blog-tag">GenAI</span>
+                    <span class="blog-tag">Presentations</span>
+                </div>
+                <a href="../blog.html" class="back-link">Alle Artikel</a>
+            </footer>
+        </article>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            <p>Ralf D. Müller | Software Architect</p>
+        </div>
+    </footer>
+
+    <script src="../../js/main.js"></script>
+    <script src="../../js/comments.js"></script>
+</body>
+</html>

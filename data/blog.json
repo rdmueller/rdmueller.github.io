@@ -1,5 +1,19 @@
 [
   {
+    "date": "2026-11-30",
+    "lang": "en",
+    "title": "There Is No Video File",
+    "excerpt": "I asked Claude for a three-minute film about the history of video games and got JavaScript back. Every pixel and every note is computed in the browser. A film that is really a program can wait for you, loop without repeating and be changed in the middle of a scene.",
+    "icon": "images/blog/linkedin/retro-films-fable.jpg",
+    "url": "blog/retro-films-in-code.html",
+    "tags": [
+      "Claude Code",
+      "WebGL",
+      "GenAI",
+      "Presentations"
+    ]
+  },
+  {
     "date": "2026-11-13",
     "lang": "de",
     "title": "Kann ein LLM aus 3D-Druckteilen ein Produkt machen?",

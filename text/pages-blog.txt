@@ -27,14 +27,43 @@ Page: https://rdmueller.github.io/pages/blog.html
  Maker
  Open Source
  Opinion
+ Presentations
  Productivity
  Resilience
  Semantic Anchors
  Software Architecture
  Theory
  Tooling
+ WebGL
  arc42
  docToolchain
+ 
+
+ 
+
+ 
+ 
+ 
+ 
+
+ 
+ 30
+ Nov
+ 2026
+ 
+
+ 
+ 
+ ENClaude CodeWebGLGenAIPresentations
+ 
+
+ 
+
+## There Is No Video File
+
+ I asked Claude for a three-minute film about the history of video games and got JavaScript back. Every pixel and every note is computed in the browser. A film that is really a program can wait for you, loop without repeating and be changed in the middle of a scene.
+
+ Artikel lesen
  
 
  
