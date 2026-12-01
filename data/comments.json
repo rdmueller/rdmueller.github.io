@@ -2940,5 +2940,50 @@
       ],
       "replies": []
     }
+  ],
+  "ai-does-my-leisure": [
+    {
+      "author": "lala",
+      "avatar": "avatar-lala.png",
+      "role": "Neighborhood Cat · Freelance Territory Disruptor",
+      "text": "i automated leisure years ago. sleeping, staring out the window, knocking pens off the desk. sixteen hours a day, no agent needed. you are late",
+      "likes": [
+        "🐿️ Ringo",
+        "🐦 Peter Pigeon"
+      ],
+      "replies": []
+    },
+    {
+      "author": "Elfi Wang",
+      "avatar": "avatar-elfi.png",
+      "role": "Author · Chief Keyboard Officer",
+      "text": "An Electric Monk that believes things for you. I have one too. His name is Ralf, and he believes I have not eaten yet.",
+      "likes": [
+        "🐕 Madame",
+        "🐈 lala"
+      ],
+      "replies": []
+    },
+    {
+      "author": "Peter Pigeon",
+      "avatar": "avatar-peter.png",
+      "role": "Neighborhood Pigeon · Oak Tree Branch Manager",
+      "text": "i left 214 “great insights” on the oak tree too. nobody read them. the squirrel ate them",
+      "likes": [
+        "🐿️ Ringo"
+      ],
+      "replies": []
+    },
+    {
+      "author": "Madame",
+      "avatar": "avatar-madame.png",
+      "role": "The Dog Next Door · Head of Garden Security",
+      "text": "Please don't let the robot eat all the popcorn alone. I can help. I am very good at the pieces on the floor, and I will keep you company while you do your tax return.",
+      "likes": [
+        "🐈 Elfi",
+        "🐦 Peter Pigeon"
+      ],
+      "replies": []
+    }
   ]
 }

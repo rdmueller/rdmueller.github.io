@@ -5,11 +5,22 @@
     <link rel="self" href="https://rdmueller.github.io/pages/blog/feed.xml" />
     <link rel="alternate" href="https://rdmueller.github.io/pages/blog.html" />
     <id>https://rdmueller.github.io/pages/blog/feed.xml</id>
-    <updated>2026-11-30T00:00:00Z</updated>
+    <updated>2026-12-01T00:00:00Z</updated>
     <author>
         <name>Ralf D. Müller</name>
         <uri>https://rdmueller.github.io/</uri>
     </author>
+    <entry>
+        <id>https://rdmueller.github.io/pages/blog/ai-does-my-leisure.html</id>
+        <title>My AI Has a Great Work-Life Balance</title>
+        <updated>2026-12-01T00:00:00Z</updated>
+        <link rel="alternate" href="https://rdmueller.github.io/pages/blog/ai-does-my-leisure.html" />
+        <summary>AI has changed my life. My agents binge-watch, doomscroll and level up in Bejeweled for me, which finally leaves me time for my timesheets and my tax return. Douglas Adams saw it coming with the Electric Monk.</summary>
+        <category term="GenAI" />
+        <category term="Agentic Coding" />
+        <category term="Productivity" />
+        <content type="html">&lt;p&gt;AI has changed my life. My agents binge-watch, doomscroll and level up in Bejeweled for me, which finally leaves me time for my timesheets and my tax return. Douglas Adams saw it coming with the Electric Monk.&lt;/p&gt;&lt;p&gt;&lt;a href="https://rdmueller.github.io/pages/blog/ai-does-my-leisure.html"&gt;Artikel lesen&lt;/a&gt;&lt;/p&gt;</content>
+    </entry>
     <entry>
         <id>https://rdmueller.github.io/pages/blog/retro-films-in-code.html</id>
         <title>There Is No Video File</title>

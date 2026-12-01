@@ -1,5 +1,18 @@
 [
   {
+    "date": "2026-12-01",
+    "lang": "en",
+    "title": "My AI Has a Great Work-Life Balance",
+    "excerpt": "AI has changed my life. My agents binge-watch, doomscroll and level up in Bejeweled for me, which finally leaves me time for my timesheets and my tax return. Douglas Adams saw it coming with the Electric Monk.",
+    "icon": "images/blog/linkedin/ai-leisure-timesheets.jpg",
+    "url": "blog/ai-does-my-leisure.html",
+    "tags": [
+      "GenAI",
+      "Agentic Coding",
+      "Productivity"
+    ]
+  },
+  {
     "date": "2026-11-30",
     "lang": "en",
     "title": "There Is No Video File",
