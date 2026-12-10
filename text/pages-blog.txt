@@ -24,6 +24,7 @@ Page: https://rdmueller.github.io/pages/blog.html
  GenAI
  Herdr
  LLM
+ Learning
  Maker
  Open Source
  Opinion
@@ -37,6 +38,33 @@ Page: https://rdmueller.github.io/pages/blog.html
  WebGL
  arc42
  docToolchain
+ 
+
+ 
+
+ 
+ 
+ 
+ 
+
+ 
+ 10
+ Dez
+ 2026
+ 
+
+ 
+ 
+ ENGenAILearningOpinion
+ 
+
+ 
+
+## Does AI Narrow the Bell Curve or Widen It?
+
+ The warning that AI makes us stop using our brains usually comes from people on the right of the bell curve in their own field. Three studies show AI narrowing the curve, widening it, and hurting learning. It depends on how I use the tool.
+
+ Artikel lesen
  
 
  
