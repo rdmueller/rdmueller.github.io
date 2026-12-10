@@ -5,11 +5,22 @@
     <link rel="self" href="https://rdmueller.github.io/pages/blog/feed.xml" />
     <link rel="alternate" href="https://rdmueller.github.io/pages/blog.html" />
     <id>https://rdmueller.github.io/pages/blog/feed.xml</id>
-    <updated>2026-12-01T00:00:00Z</updated>
+    <updated>2026-12-10T00:00:00Z</updated>
     <author>
         <name>Ralf D. Müller</name>
         <uri>https://rdmueller.github.io/</uri>
     </author>
+    <entry>
+        <id>https://rdmueller.github.io/pages/blog/bell-curve-ai.html</id>
+        <title>Does AI Narrow the Bell Curve or Widen It?</title>
+        <updated>2026-12-10T00:00:00Z</updated>
+        <link rel="alternate" href="https://rdmueller.github.io/pages/blog/bell-curve-ai.html" />
+        <summary>The warning that AI makes us stop using our brains usually comes from people on the right of the bell curve in their own field. Three studies show AI narrowing the curve, widening it, and hurting learning. It depends on how I use the tool.</summary>
+        <category term="GenAI" />
+        <category term="Learning" />
+        <category term="Opinion" />
+        <content type="html">&lt;p&gt;The warning that AI makes us stop using our brains usually comes from people on the right of the bell curve in their own field. Three studies show AI narrowing the curve, widening it, and hurting learning. It depends on how I use the tool.&lt;/p&gt;&lt;p&gt;&lt;a href="https://rdmueller.github.io/pages/blog/bell-curve-ai.html"&gt;Artikel lesen&lt;/a&gt;&lt;/p&gt;</content>
+    </entry>
     <entry>
         <id>https://rdmueller.github.io/pages/blog/ai-does-my-leisure.html</id>
         <title>My AI Has a Great Work-Life Balance</title>

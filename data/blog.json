@@ -1,5 +1,18 @@
 [
   {
+    "date": "2026-12-10",
+    "lang": "en",
+    "title": "Does AI Narrow the Bell Curve or Widen It?",
+    "excerpt": "The warning that AI makes us stop using our brains usually comes from people on the right of the bell curve in their own field. Three studies show AI narrowing the curve, widening it, and hurting learning. It depends on how I use the tool.",
+    "icon": "images/blog/linkedin/bell-curve-ai.jpg",
+    "url": "blog/bell-curve-ai.html",
+    "tags": [
+      "GenAI",
+      "Learning",
+      "Opinion"
+    ]
+  },
+  {
     "date": "2026-12-01",
     "lang": "en",
     "title": "My AI Has a Great Work-Life Balance",

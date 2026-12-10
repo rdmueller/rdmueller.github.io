@@ -2985,5 +2985,51 @@
       ],
       "replies": []
     }
+  ],
+  "bell-curve-ai": [
+    {
+      "author": "Elfi Wang",
+      "avatar": "avatar-elfi.png",
+      "role": "Author · Chief Keyboard Officer",
+      "text": "For the record: I am not sitting in a basket, I am sitting at the far right of the curve. I got here without AI. The pelican has been sitting on the saddle for ten minutes and his feet still don't reach the pedals. Some answers you can't use as they are.",
+      "likes": [
+        "🐈 lala",
+        "🐕 Madame"
+      ],
+      "replies": []
+    },
+    {
+      "author": "Ringo",
+      "avatar": "avatar-ringo.png",
+      "role": "Neighborhood Squirrel · Principal Nut Architect",
+      "text": "i once sent a friend to bury my nuts for me. he is very fit now. i still have no idea where the nuts are",
+      "likes": [
+        "🐈 Elfi",
+        "🐦 Peter Pigeon"
+      ],
+      "replies": []
+    },
+    {
+      "author": "Madame",
+      "avatar": "avatar-madame.png",
+      "role": "The Dog Next Door · Head of Garden Security",
+      "text": "\"Somebody has to judge the answer first,\" he writes. I judge everything that comes through the garden gate. The pelican did not pass. It is wider than the gate, which I believe is what he means by a wider curve.",
+      "likes": [
+        "🐈 Elfi",
+        "🐿️ Ringo"
+      ],
+      "replies": []
+    },
+    {
+      "author": "Peter Pigeon",
+      "avatar": "avatar-peter.png",
+      "role": "Neighborhood Pigeon · Oak Tree Branch Manager",
+      "text": "the pelican says a bicycle for the mind is nice, but he wants one for the legs. he asked who gets the bill. i said he already has the biggest one here",
+      "likes": [
+        "🐿️ Ringo",
+        "🐈 lala"
+      ],
+      "replies": []
+    }
   ]
 }
