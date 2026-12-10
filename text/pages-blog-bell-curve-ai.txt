@@ -24,7 +24,7 @@ EN
 
  In a field study with about 5,000 customer support agents (Brynjolfsson, Li and Raymond), AI raised productivity by about 14 percent on average. Novices gained 34 percent, the most experienced agents almost nothing. That is a narrower curve, shifted to the right.
 
- In Kenya, 640 small business owners got a GPT-4 mentor on WhatsApp (Otis and colleagues). Those who were already doing well improved by about 15 percent. Those who were struggling did about 8 percent worse. That curve got wider.
+ In Kenya, 640 small business owners got a GPT-4 mentor on WhatsApp (Otis and colleagues). Those who were already doing well improved by about 15 percent. Those who were struggling did nearly 10 percent worse. That curve got wider.
 
  And in a Turkish high school, students who practised maths with plain ChatGPT solved far more exercises, then scored 17 percent worse than the control group once the tool was taken away (Bastani and colleagues). Here the people who warn about our brains have a point.
 
