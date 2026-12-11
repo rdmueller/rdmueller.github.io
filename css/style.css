@@ -879,12 +879,14 @@ ul, ol {
     padding: var(--spacing-lg);
     opacity: 0;
     visibility: hidden;
-    transition: opacity 0.3s ease, visibility 0.3s ease;
+    /* Hidden only once it has faded out; visible at once, so the close button can take the focus. */
+    transition: opacity 0.3s ease, visibility 0s linear 0.3s;
 }
 
 .conf-lightbox.visible {
     opacity: 1;
     visibility: visible;
+    transition: opacity 0.3s ease;
 }
 
 .conf-lightbox-content {
@@ -926,6 +928,8 @@ ul, ol {
 }
 
 .conf-lightbox-header img {
+    height: 60px;
+    max-width: 200px;
     margin-bottom: var(--spacing-md);
 }
 
@@ -1485,6 +1489,8 @@ ul, ol {
 }
 
 .tab-btn {
+    display: inline-block;
+    text-decoration: none;
     padding: var(--spacing-sm) var(--spacing-lg);
     background: none;
     border: 2px solid var(--color-border);
@@ -1507,12 +1513,29 @@ ul, ol {
     color: white;
 }
 
-.tab-content {
-    display: none;
+/* A year of the talks list. Without JavaScript every year is shown under its
+   heading; main.js turns the years into tabs and hides the headings. */
+.tab-year {
+    margin: var(--spacing-xl) 0 var(--spacing-md);
 }
 
-.tab-content.active {
-    display: block;
+/* A link to a year scrolls to its section: leave room for the fixed menu bar and, with tabs, for the row of years. */
+.tab-content {
+    scroll-margin-top: 6rem;
+}
+
+.tabs-enhanced .tab-content {
+    scroll-margin-top: 13rem;
+}
+
+.tabs-enhanced .tab-year,
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
 }
 
 .talks-section {
@@ -1618,7 +1641,7 @@ ul, ol {
     margin-bottom: var(--spacing-sm);
 }
 
-.talk-info h2.talk-title {
+.talk-info .talk-title {
     font-size: var(--font-size-xl);
     margin-bottom: var(--spacing-xs);
     color: var(--color-text);

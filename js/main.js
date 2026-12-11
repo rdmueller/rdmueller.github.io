@@ -105,25 +105,115 @@
             observer.observe(el);
         });
     }
-    // Year Tabs for Talks page
-    const tabBtns = document.querySelectorAll('.tab-btn');
-    const tabContents = document.querySelectorAll('.tab-content');
-
-    if (tabBtns.length > 0) {
-        tabBtns.forEach(btn => {
-            btn.addEventListener('click', function() {
-                const year = this.getAttribute('data-year');
-
-                // Remove active from all
-                tabBtns.forEach(b => b.classList.remove('active'));
-                tabContents.forEach(c => c.classList.remove('active'));
-
-                // Add active to clicked
-                this.classList.add('active');
-                const content = document.querySelector(`.tab-content[data-year="${year}"]`);
-                if (content) {
-                    content.classList.add('active');
+    // Year tabs of the talks page.
+    //
+    // The page lists every year as a section with a link to it. Here the
+    // links become tabs: one year is shown, the arrow keys move between years.
+    const tabsNav = document.getElementById('tabs-nav');
+    if (tabsNav) {
+        const tabs = Array.from(tabsNav.querySelectorAll('.tab-btn'));
+        const panels = tabs.map(tab => document.getElementById(tab.getAttribute('href').slice(1)));
+        const select = function(index, focus) {
+            tabs.forEach((tab, i) => {
+                const on = i === index;
+                tab.classList.toggle('active', on);
+                tab.setAttribute('aria-selected', String(on));
+                tab.tabIndex = on ? 0 : -1;
+                panels[i].hidden = !on;
+            });
+            if (focus) tabs[index].focus();
+        };
+        tabsNav.setAttribute('role', 'tablist');
+        tabs.forEach((tab, i) => {
+            tab.setAttribute('role', 'tab');
+            tab.id = 'tab-' + panels[i].id;
+            tab.setAttribute('aria-controls', panels[i].id);
+            panels[i].setAttribute('role', 'tabpanel');
+            panels[i].setAttribute('aria-labelledby', tab.id);
+            tab.addEventListener('click', function(e) {
+                e.preventDefault();
+                select(i, false);
+            });
+            tab.addEventListener('keydown', function(e) {
+                const last = tabs.length - 1;
+                const next = { ArrowRight: i === last ? 0 : i + 1, ArrowLeft: i === 0 ? last : i - 1, Home: 0, End: last }[e.key];
+                if (next !== undefined) {
+                    e.preventDefault();
+                    select(next, true);
+                } else if (e.key === ' ') {
+                    e.preventDefault();
+                    select(i, false);
                 }
+            });
+        });
+        tabsNav.parentElement.classList.add('tabs-enhanced');
+        // A link to a year (talks.html#talks-2024) opens that year.
+        const linked = panels.findIndex(panel => '#' + panel.id === window.location.hash);
+        select(linked === -1 ? 0 : linked, false);
+    }
+
+    // Conference cards of the home page.
+    //
+    // The cards are part of the page. What a card opens (the talks held at
+    // that conference) is one file the build wrote; it is loaded with the
+    // first click.
+    const conferenceCards = document.querySelectorAll('.conference-card[data-conference]');
+    if (conferenceCards.length > 0) {
+        const lightbox = document.createElement('div');
+        lightbox.className = 'conf-lightbox';
+        lightbox.setAttribute('aria-hidden', 'true');
+        lightbox.innerHTML = '<div class="conf-lightbox-content" role="dialog" aria-modal="true" aria-labelledby="conf-lightbox-title">' +
+            '<button class="conf-lightbox-close" type="button" aria-label="Schließen">×</button>' +
+            '<div class="conf-lightbox-header"></div><div class="conf-lightbox-body"></div></div>';
+        document.body.appendChild(lightbox);
+        const closeButton = lightbox.querySelector('.conf-lightbox-close');
+        const header = lightbox.querySelector('.conf-lightbox-header');
+        const body = lightbox.querySelector('.conf-lightbox-body');
+
+        let opener = null;
+        const close = function() {
+            lightbox.classList.remove('visible');
+            lightbox.setAttribute('aria-hidden', 'true');
+            if (opener) opener.focus();
+        };
+        closeButton.addEventListener('click', close);
+        lightbox.addEventListener('click', function(e) {
+            if (e.target === lightbox) close();
+        });
+        document.addEventListener('keydown', function(e) {
+            // Only when open: otherwise Escape would pull the focus away from wherever it is.
+            if (e.key === 'Escape' && lightbox.classList.contains('visible')) close();
+        });
+
+        let details = null;
+        const load = function() {
+            details = details || fetch('data/conference-details.json').then(response => {
+                if (!response.ok) throw new Error('HTTP ' + response.status);
+                return response.json();
+            });
+            return details;
+        };
+        conferenceCards.forEach(card => {
+            card.addEventListener('click', function() {
+                opener = card;
+                load().then(all => {
+                    // The reader has moved on while the file was loading: do not pull them back.
+                    if (document.activeElement !== card) return;
+                    const entry = all[card.getAttribute('data-conference')];
+                    if (!entry) return;
+                    // Both parts are HTML the build wrote from the site's own data, escaped there.
+                    header.innerHTML = entry.header;
+                    body.innerHTML = entry.body;
+                    lightbox.classList.add('visible');
+                    lightbox.setAttribute('aria-hidden', 'false');
+                    // The dialog was hidden until this moment, and a hidden button takes no focus:
+                    // let the browser apply the new style first.
+                    void lightbox.offsetWidth;
+                    closeButton.focus();
+                }).catch(error => {
+                    details = null;
+                    console.error('Konferenz-Details nicht geladen:', error);
+                });
             });
         });
     }

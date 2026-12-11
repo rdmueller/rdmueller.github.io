@@ -28,7 +28,7 @@
         <div class="container">
             <h1>Vorträge & Workshops</h1>
             <p class="page-intro" id="talks-intro">
-                Vorträge auf Konferenzen, Meetups und in Unternehmen seit 2015 -
+                Über <!-- site:talks-count --> Vorträge auf Konferenzen, Meetups und in Unternehmen seit 2015 -
                 zu Software-Architektur, Dokumentation, GenAI und Developer Experience.
             </p>
 
@@ -39,15 +39,8 @@
                 <a href="../index.html#contact" class="btn btn-secondary">Kontakt</a>
             </div>
 
-            <!-- Year Tabs -->
-            <div class="year-tabs">
-                <div class="tabs-nav" id="tabs-nav">
-                    <!-- Tabs werden dynamisch generiert -->
-                </div>
-                <div id="tabs-content">
-                    <!-- Inhalte werden dynamisch generiert -->
-                </div>
-            </div>
+            <!-- The talks by year, from data/talks.json: scripts/site/talks.mjs -->
+            <!-- site:talks -->
         </div>
     </main>
 
@@ -55,194 +48,5 @@
     <!-- site:footer -->
 
     <script src="../js/main.js"></script>
-    <script>
-        // Talks und Konferenzen aus JSON laden und rendern
-        (function() {
-            const months = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
-            function isSafeHttpUrl(url) {
-                if (!url || typeof url !== 'string') return false;
-                try {
-                    const parsed = new URL(url);
-                    return parsed.protocol === 'http:' || parsed.protocol === 'https:';
-                } catch (e) {
-                    return false;
-                }
-            }
-
-            function isSafeRelativePath(path) {
-                return typeof path === 'string' && !path.includes('..') && !path.includes('//') && !path.includes(':');
-            }
-
-            // Beide JSONs parallel laden
-            Promise.all([
-                fetch('../data/talks.json').then(r => r.json()),
-                fetch('../data/conferences.json').then(r => r.json())
-            ])
-            .then(([talks, conferences]) => {
-                // Konferenz-Lookup erstellen (alias -> conference)
-                const confLookup = {};
-                conferences.forEach(conf => {
-                    conf.aliases.forEach(alias => {
-                        confLookup[alias.toLowerCase()] = conf;
-                    });
-                });
-
-                // Nach Datum sortieren (neueste zuerst)
-                talks.sort((a, b) => new Date(b.date) - new Date(a.date));
-
-                // Nach Jahr gruppieren
-                const byYear = {};
-                talks.forEach(talk => {
-                    const year = talk.date.substring(0, 4);
-                    if (!byYear[year]) byYear[year] = [];
-                    byYear[year].push(talk);
-                });
-
-                const years = Object.keys(byYear).sort((a, b) => b - a);
-
-                // Intro aktualisieren
-                document.getElementById('talks-intro').textContent =
-                    `Über ${talks.length} Vorträge auf Konferenzen, Meetups und in Unternehmen seit 2015 - zu Software-Architektur, Dokumentation, GenAI und Developer Experience.`;
-
-                // Tabs generieren
-                const tabsNav = document.getElementById('tabs-nav');
-                const tabsContent = document.getElementById('tabs-content');
-
-                years.forEach((year, index) => {
-                    // Tab Button
-                    const btn = document.createElement('button');
-                    btn.className = 'tab-btn' + (index === 0 ? ' active' : '');
-                    btn.setAttribute('data-year', year);
-                    btn.textContent = year;
-                    tabsNav.appendChild(btn);
-
-                    // Tab Content
-                    const content = document.createElement('div');
-                    content.className = 'tab-content' + (index === 0 ? ' active' : '');
-                    content.setAttribute('data-year', year);
-
-                    const list = document.createElement('div');
-                    list.className = 'talks-list';
-
-                    byYear[year].forEach(talk => {
-                        const date = new Date(talk.date);
-                        const day = String(date.getDate()).padStart(2, '0');
-                        const month = months[date.getMonth()];
-
-                        // Konferenz-Logo finden
-                        const conf = talk.event ? confLookup[talk.event.toLowerCase()] : null;
-                        const logoWrap = document.createElement('div');
-                        logoWrap.className = 'talk-logo';
-                        if (conf && conf.logo) {
-                            const invertedClass = conf.inverted ? ' conf-logo-inverted' : '';
-                            // Lokale Pfade anpassen (von pages/ aus)
-                            const hasExternalLogo = isSafeHttpUrl(conf.logo);
-                            const hasLocalLogo = isSafeRelativePath(conf.logo);
-                            if (hasExternalLogo || hasLocalLogo) {
-                                const logoSrc = hasExternalLogo ? conf.logo : `../${conf.logo}`;
-                                const logo = document.createElement('img');
-                                logo.src = logoSrc;
-                                logo.alt = conf.name || '';
-                                logo.className = `talk-conf-logo${invertedClass}`;
-                                logo.width = 120;
-                                logo.height = 40;
-                                logoWrap.appendChild(logo);
-                            }
-                        }
-
-                        const eventLocation = [talk.event, talk.location].filter(x => x).join(', ');
-
-                        const article = document.createElement('article');
-                        article.className = 'talk-item';
-
-                        const dateBox = document.createElement('div');
-                        dateBox.className = 'talk-date';
-                        const dayEl = document.createElement('span');
-                        dayEl.className = 'day';
-                        dayEl.textContent = day;
-                        const monthEl = document.createElement('span');
-                        monthEl.className = 'month';
-                        monthEl.textContent = month;
-                        dateBox.appendChild(dayEl);
-                        dateBox.appendChild(monthEl);
-
-                        const info = document.createElement('div');
-                        info.className = 'talk-info';
-
-                        const type = document.createElement('span');
-                        type.className = 'talk-type';
-                        type.textContent = talk.type || '';
-                        info.appendChild(type);
-
-                        const title = document.createElement('h2');
-                        title.className = 'talk-title';
-                        title.textContent = talk.title || 'Ohne Titel';
-                        info.appendChild(title);
-
-                        if (eventLocation) {
-                            const event = document.createElement('p');
-                            event.className = 'talk-event';
-                            event.textContent = eventLocation;
-                            info.appendChild(event);
-                        }
-
-                        if (talk.url || talk.video) {
-                            const links = document.createElement('div');
-                            links.className = 'talk-links';
-
-                            if (talk.url && (isSafeHttpUrl(talk.url) || isSafeRelativePath(talk.url))) {
-                                const eventLink = document.createElement('a');
-                                const isRelative = isSafeRelativePath(talk.url) && !isSafeHttpUrl(talk.url);
-                                eventLink.href = isRelative ? '../' + talk.url : talk.url;
-                                if (!isRelative) {
-                                    eventLink.target = '_blank';
-                                    eventLink.rel = 'noopener';
-                                }
-                                eventLink.textContent = isRelative ? 'Abstract' : 'Event';
-                                links.appendChild(eventLink);
-                            }
-                            if (talk.video && isSafeHttpUrl(talk.video)) {
-                                const videoLink = document.createElement('a');
-                                videoLink.href = talk.video;
-                                videoLink.target = '_blank';
-                                videoLink.rel = 'noopener';
-                                videoLink.textContent = 'Video';
-                                // main.js opens YouTube videos in the lightbox; other hosts stay plain links.
-                                videoLink.setAttribute('data-youtube', '');
-                                links.appendChild(videoLink);
-                            }
-
-                            if (links.childElementCount > 0) {
-                                info.appendChild(links);
-                            }
-                        }
-
-                        article.appendChild(dateBox);
-                        article.appendChild(logoWrap);
-                        article.appendChild(info);
-                        list.appendChild(article);
-                    });
-
-                    content.appendChild(list);
-                    tabsContent.appendChild(content);
-                });
-
-                // Tab-Klick-Handler
-                tabsNav.querySelectorAll('.tab-btn').forEach(btn => {
-                    btn.addEventListener('click', function() {
-                        const year = this.getAttribute('data-year');
-                        tabsNav.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-                        tabsContent.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
-                        this.classList.add('active');
-                        const yearContent = tabsContent.querySelector(`.tab-content[data-year="${year}"]`);
-                        if (yearContent) {
-                            yearContent.classList.add('active');
-                        }
-                    });
-                });
-            })
-            .catch(err => console.error('Fehler beim Laden der Talks:', err));
-        })();
-    </script>
 </body>
 </html>
