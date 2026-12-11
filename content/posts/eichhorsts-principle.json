@@ -1,7 +1,7 @@
 {
   "slug": "eichhorsts-principle",
   "title": "Eichhorst's Principle: Shannon's Noisy Channel Applied to LLM Coding",
-  "description": "Ein LLM ist ein verrauschter Kanal. Compiler, Tests und Code Review sind die Fehlerkorrektur. Shannon erklärt, warum Agentic Coding funktioniert.",
+  "description": "An LLM is a noisy channel. The compiler, tests and code review are the error correction. Shannon explains why agentic coding works.",
   "date": "2026-03-18",
   "lang": "en",
   "tags": [

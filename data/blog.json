@@ -685,7 +685,7 @@
   {
     "title": "Closed Loop vs. Open Loop: Why the Feedback Loop Is Everything",
     "date": "2026-03-19",
-    "excerpt": "Prompting ist offener Regelkreis. Agentic Coding ist geschlossener Regelkreis. Bessere Tests schlagen bessere Prompts.",
+    "excerpt": "Prompting is an open loop. Agentic coding is a closed loop. Better tests beat better prompts.",
     "url": "blog/closed-loop-coding.html",
     "linkedin": "",
     "icon": "images/blog/linkedin/closed-loop-coding.png",
@@ -699,7 +699,7 @@
   {
     "title": "Eichhorst's Principle: Shannon's Noisy Channel Applied to LLM Coding",
     "date": "2026-03-18",
-    "excerpt": "Ein LLM ist ein verrauschter Kanal. Compiler, Tests und Code Review sind die Fehlerkorrektur. Shannon erklärt, warum Agentic Coding funktioniert.",
+    "excerpt": "An LLM is a noisy channel. The compiler, tests and code review are the error correction. Shannon explains why agentic coding works.",
     "url": "blog/eichhorsts-principle.html",
     "linkedin": "",
     "icon": "images/blog/linkedin/eichhorsts-principle.png",
@@ -713,7 +713,7 @@
   {
     "title": "SOLID: Semantic Anchors Video Series Episode 2",
     "date": "2026-03-17",
-    "excerpt": "SOLID als Semantic Anchor: Wie fünf Buchstaben ein ganzes Architekturparadigma in LLMs aktivieren.",
+    "excerpt": "SOLID as a Semantic Anchor: how five letters activate a whole architecture paradigm in LLMs.",
     "url": "blog/solid-semantic-anchor.html",
     "linkedin": "",
     "icon": "images/blog/linkedin/solid-semantic-anchor.jpg",
@@ -725,7 +725,7 @@
   {
     "title": "Vibe Coding Risk Radar: First Community Contribution",
     "date": "2026-03-16",
-    "excerpt": "Erster Community-Beitrag zum Vibe-Coding Risk Radar: Maria Virk ergänzt das Framework um neue Perspektiven.",
+    "excerpt": "The first community contribution to the Vibe-Coding Risk Radar: Maria Virk adds new perspectives to the framework.",
     "url": "blog/risk-radar-community.html",
     "linkedin": "",
     "icon": "images/blog/linkedin/risk-radar-community.png",
@@ -737,7 +737,7 @@
   {
     "title": "Show Me the Code: Spec-Driven Development with AI",
     "date": "2026-03-13",
-    "excerpt": "Spec-Driven Development: PRD, Architektur, Tests, dann Code. Der Workflow für produktionsreife AI-generierte Software.",
+    "excerpt": "Spec-Driven Development: PRD, architecture, tests, then code. The workflow for production-ready AI-generated software.",
     "url": "blog/show-me-the-code.html",
     "linkedin": "",
     "icon": "images/blog/linkedin/show-me-the-code.png",
@@ -750,7 +750,7 @@
   {
     "title": "Semantic Contracts: Private vs. Public Knowledge",
     "date": "2026-03-12",
-    "excerpt": "Semantic Contracts erweitern Semantic Anchors um projektspezifisches Wissen. AGENTS.md als Vertrag zwischen Mensch und AI.",
+    "excerpt": "Semantic Contracts extend Semantic Anchors with project-specific knowledge. AGENTS.md as a contract between human and AI.",
     "url": "blog/semantic-contracts.html",
     "linkedin": "",
     "icon": "images/blog/linkedin/semantic-contracts.png",
@@ -762,7 +762,7 @@
   {
     "title": "Semantic Anchors Video Series",
     "date": "2026-03-11",
-    "excerpt": "Neue Video-Serie zu Semantic Anchors: Konzept, Anwendung, Katalog. Auf YouTube und der Semantic Anchors Website.",
+    "excerpt": "A new video series on Semantic Anchors: concept, application, catalog. On YouTube and on the Semantic Anchors website.",
     "url": "blog/semantic-anchors-video.html",
     "linkedin": "",
     "icon": "images/blog/linkedin/semantic-anchors-video.jpg",
@@ -774,7 +774,7 @@
   {
     "title": "The IDE Is Dead",
     "date": "2026-03-10",
-    "excerpt": "Die klassische IDE verliert ihre Relevanz. AI-Agenten brauchen keine GUI, sie brauchen CLI-Tools und Feedback-Loops.",
+    "excerpt": "The classic IDE is losing its relevance. AI agents do not need a GUI; they need CLI tools and feedback loops.",
     "url": "blog/ide-is-dead.html",
     "linkedin": "",
     "icon": "images/blog/linkedin/ide-is-dead.png",
@@ -787,7 +787,7 @@
   {
     "title": "Vacuum Cleaner Philosophy: Duck Typing in Real Life",
     "date": "2026-03-10",
-    "excerpt": "Was Staubsauger-Philosophie mit Duck Typing zu tun hat: Wenn es funktioniert, ist es richtig.",
+    "excerpt": "What vacuum cleaner philosophy has to do with duck typing: if it works, it is right.",
     "url": "blog/vacuum-cleaner-duck-typing.html",
     "linkedin": "",
     "icon": "images/blog/linkedin/vacuum-cleaner-duck-typing.png",
@@ -799,7 +799,7 @@
   {
     "title": "Socratic Method as a Semantic Anchor",
     "date": "2026-03-08",
-    "excerpt": "Die Sokratische Methode als Semantic Anchor: LLMs stellen bessere Fragen statt vorschnelle Antworten zu geben.",
+    "excerpt": "The Socratic Method as a Semantic Anchor: LLMs ask better questions instead of jumping to answers.",
     "url": "blog/socratic-method-anchor.html",
     "linkedin": "",
     "icon": "images/blog/linkedin/socratic-method-anchor.jpg",
@@ -824,7 +824,7 @@
   {
     "title": "200 Stars on GitHub in 10 Days",
     "date": "2026-03-04",
-    "excerpt": "Semantic Anchors erreicht 200 GitHub-Stars in 10 Tagen. Was funktioniert hat und warum.",
+    "excerpt": "Semantic Anchors reaches 200 GitHub stars in 10 days. What worked, and why.",
     "url": "blog/200-stars.html",
     "linkedin": "",
     "icon": "images/blog/linkedin/200-stars.png",
@@ -836,7 +836,7 @@
   {
     "title": "200-Line Prompt vs. 5 Words: Why Semantic Anchors Win",
     "date": "2026-03-02",
-    "excerpt": "Ein 200-Zeilen System-Prompt vs. fünf Wörter mit Semantic Anchors. Weniger ist mehr, wenn die Anker stimmen.",
+    "excerpt": "A 200-line system prompt versus five words with Semantic Anchors. Less is more when the anchors are right.",
     "url": "blog/200-line-prompt.html",
     "linkedin": "",
     "icon": "images/blog/linkedin/200-line-prompt.png",
@@ -848,7 +848,7 @@
   {
     "title": "devcontainer exec claude",
     "date": "2026-03-01",
-    "excerpt": "Claude Code in einem DevContainer ausführen: Reproduzierbare, isolierte Entwicklungsumgebung für AI-Coding.",
+    "excerpt": "Running Claude Code in a DevContainer: a reproducible, isolated development environment for AI coding.",
     "url": "blog/devcontainer-claude.html",
     "linkedin": "",
     "icon": "images/blog/linkedin/devcontainer-claude.jpg",
@@ -860,7 +860,7 @@
   {
     "title": "Documentation-as-Code Training with Socreatory",
     "date": "2026-02-24",
-    "excerpt": "Neues Docs-as-Code Training bei Socreatory: arc42, AsciiDoc, docToolchain, CI/CD-Pipelines für Dokumentation.",
+    "excerpt": "New Docs-as-Code training at Socreatory: arc42, AsciiDoc, docToolchain and CI/CD pipelines for documentation.",
     "url": "blog/docs-as-code-training.html",
     "linkedin": "",
     "icon": "images/blog/linkedin/docs-as-code-training.jpg",
@@ -873,7 +873,7 @@
   {
     "title": "Risk Radar Skills: The Automation Layer",
     "date": "2026-02-17",
-    "excerpt": "Claude Code Skills automatisieren den Vibe-Coding Risk Radar Workflow: Risikobewertung direkt im Entwicklungsprozess.",
+    "excerpt": "Claude Code Skills automate the Vibe-Coding Risk Radar workflow: risk assessment right inside the development process.",
     "url": "blog/risk-radar-skills.html",
     "linkedin": "",
     "icon": "images/blog/linkedin/risk-radar-skills.jpg",
@@ -885,7 +885,7 @@
   {
     "title": "Semantic Anchors Goes Interactive",
     "date": "2026-02-13",
-    "excerpt": "Die Semantic Anchors Website ist jetzt eine interaktive Web-App mit Suche, Filtern und Qualitätsbewertung.",
+    "excerpt": "The Semantic Anchors website is now an interactive web app with search, filters and quality ratings.",
     "url": "blog/semantic-anchors-webapp.html",
     "linkedin": "",
     "icon": "images/blog/linkedin/semantic-anchors-webapp.png",
@@ -897,7 +897,7 @@
   {
     "title": "Is TLDR a Semantic Anchor?",
     "date": "2026-02-12",
-    "excerpt": "TLDR als Semantic Anchor getestet: Aktiviert es zuverlässig dasselbe Verhalten in verschiedenen LLMs?",
+    "excerpt": "TLDR tested as a Semantic Anchor: does it reliably activate the same behavior across different LLMs?",
     "url": "blog/tldr-semantic-anchor.html",
     "linkedin": "",
     "icon": "images/blog/linkedin/tldr-semantic-anchor.jpg",
@@ -909,7 +909,7 @@
   {
     "title": "9 Hours, 65 Images: What I Learned About AI Image Generation",
     "date": "2026-02-10",
-    "excerpt": "Ein Abend mit der OpenAI API: 65 Bilder generiert, Stile verglichen, Charakter-Konsistenz getestet. Was funktioniert, was nicht.",
+    "excerpt": "An evening with the OpenAI API: 65 images generated, styles compared, character consistency tested. What works and what does not.",
     "url": "blog/ai-image-generation.html",
     "linkedin": "",
     "icon": "images/blog/linkedin/ai-image-generation.jpg",
@@ -921,7 +921,7 @@
   {
     "title": "Vibe-Coding Risk Radar: MECE Risk Framework for AI-Generated Code",
     "date": "2026-02-10",
-    "excerpt": "5 Dimensionen, 4 Tiers, konkrete Mitigationsmaßnahmen. Ein Framework zur Risikobewertung von KI-generiertem Code.",
+    "excerpt": "5 dimensions, 4 tiers, concrete mitigation measures. A framework for assessing the risk of AI-generated code.",
     "url": "blog/vibe-coding-risk-radar.html",
     "linkedin": "",
     "icon": "images/blog/linkedin/vibe-coding-risk-radar.jpg",
@@ -934,7 +934,7 @@
   {
     "title": "Your Code Is Worthless: What Actually Protects Your Business in the AI Age",
     "date": "2026-02-02",
-    "excerpt": "AI kann 80% Deines sorgfältig gehüteten Codes in Tagen nachbauen. Was schützt Dein Geschäft wirklich? Network Effects, proprietäre Daten, operative Exzellenz und Kundenvertrauen.",
+    "excerpt": "AI can rebuild 80% of your carefully guarded code in days. What really protects your business? Network effects, proprietary data, operational excellence and customer trust.",
     "url": "blog/code-is-worthless.html",
     "linkedin": "https://www.linkedin.com/pulse/your-code-worthless-what-actually-protects-business-ai-ralf-d-m%C3%BCller-h1ndf/",
     "icon": "images/blog/linkedin/code-is-worthless.jpg",
@@ -946,7 +946,7 @@
   {
     "title": "Can a Raspberry Pi 5 run a local LLM for coding assistance?",
     "date": "2026-02-01",
-    "excerpt": "Experiment: Kann ein Raspberry Pi 5 lokale LLMs für Coding-Assistenz ausführen? Der Showstopper: 11.000 Token System-Prompt bei 5 tok/s = mehrere Minuten nur für den Input.",
+    "excerpt": "An experiment: can a Raspberry Pi 5 run local LLMs for coding assistance? The showstopper: an 11,000-token system prompt at 5 tok/s means several minutes for the input alone.",
     "url": "blog/raspberry-pi-llm.html",
     "linkedin": "https://www.linkedin.com/feed/update/urn:li:activity:7423667299414601728/",
     "icon": "images/blog/linkedin/raspberry-pi-llm.jpg",
@@ -958,7 +958,7 @@
   {
     "title": "docToolchain rb - Documentation reborn for the AI age",
     "date": "2026-01-30",
-    "excerpt": "Nach 8 Jahren Docs-as-Code: Dokumentation muss jetzt zwei Zielgruppen bedienen - Menschen UND KI-Systeme. Die Frage ist nicht mehr 'Wie schreiben wir Docs?' sondern 'Wie wird KI unsere Docs lesen?'",
+    "excerpt": "After 8 years of Docs-as-Code, documentation has to serve two audiences: humans and AI systems. The question is no longer 'How do we write docs?' but 'How will AI read our docs?'",
     "url": "blog/doctoolchain-rb.html",
     "linkedin": "https://www.linkedin.com/feed/update/urn:li:activity:7422904560005865472/",
     "icon": "images/blog/linkedin/doctoolchain-rb.jpg",
@@ -970,7 +970,7 @@
   {
     "title": "No Person, No Rights, No Responsibility: Why AI Contributors Break Our License System",
     "date": "2026-01-29",
-    "excerpt": "KI kann rechtlich nichts besitzen. Copyright erfordert menschliche Urheberschaft. Wenn niemand den Code besitzt, bricht das gesamte Lizenz-Framework zusammen.",
+    "excerpt": "Legally, AI cannot own anything. Copyright requires a human author. If nobody owns the code, the whole license framework breaks down.",
     "url": "blog/ai-license-paradox.html",
     "linkedin": "https://www.linkedin.com/pulse/person-rights-responsibility-why-ai-contributors-break-ralf-d-m%C3%BCller-m2k9f/",
     "icon": "images/blog/linkedin/ai-license-paradox.jpg",
@@ -982,7 +982,7 @@
   {
     "title": "5 LLMs tested the new tool. Their verdict is clear.",
     "date": "2026-01-24",
-    "excerpt": "dacli: Ein CLI-Tool das LLMs strukturierten Zugang zu Dokumentation gibt - wie LSP für Code. Hierarchische Navigation, Relevanz-Suche, programmatische Bearbeitung.",
+    "excerpt": "dacli: a CLI tool that gives LLMs structured access to documentation, like LSP does for code. Hierarchical navigation, relevance search, programmatic editing.",
     "url": "blog/dacli-llm-tool.html",
     "linkedin": "https://www.linkedin.com/feed/update/urn:li:activity:7420718516548419584/",
     "icon": "images/blog/linkedin/dacli-llm-tool.jpg",
@@ -995,7 +995,7 @@
   {
     "title": "New Semantic Anchor: Pyramid Principle",
     "date": "2026-01-21",
-    "excerpt": "Semantic Anchors für effiziente LLM-Kommunikation: Statt langer Erklärungen einfach 'Pyramid Principle' sagen - aktiviert sofort BLUF, SCQ, MECE und mehr.",
+    "excerpt": "Semantic Anchors for efficient LLM communication: instead of long explanations, just say 'Pyramid Principle'. It activates BLUF, SCQ, MECE and more instantly.",
     "url": "blog/pyramid-principle.html",
     "linkedin": "https://www.linkedin.com/feed/update/urn:li:activity:7419699566603603968/",
     "icon": "images/blog/linkedin/pyramid-principle.jpg",
@@ -1007,7 +1007,7 @@
   {
     "title": "Semantic Anchors: Speaking the Same Language as LLMs",
     "date": "2025-11-11",
-    "excerpt": "Katalog mit 21+ Semantic Anchors für Software-Architektur, Testing, Requirements, Entscheidungsfindung und Dokumentation. Open Source auf GitHub.",
+    "excerpt": "A catalog of 21+ Semantic Anchors for software architecture, testing, requirements, decision-making and documentation. Open source on GitHub.",
     "url": "blog/semantic-anchors-catalog.html",
     "linkedin": "https://www.linkedin.com/feed/update/urn:li:activity:7393922423005319169/",
     "icon": "images/blog/semantic-anchors-catalog.svg",

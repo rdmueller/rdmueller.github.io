@@ -12,29 +12,7 @@ None.
 
 The page says the same today, so no rule is broken. The description goes into search results and link previews.
 
-| Post | Description |
-|---|---|
-| 200-line-prompt | Ein 200-Zeilen System-Prompt vs. fünf Wörter mit Semantic Anchors. Weniger ist mehr, wenn die Anker stimmen. |
-| 200-stars | Semantic Anchors erreicht 200 GitHub-Stars in 10 Tagen. Was funktioniert hat und warum. |
-| ai-image-generation | Ein Abend mit der OpenAI API: 65 Bilder generiert, Stile verglichen, Charakter-Konsistenz getestet. Was funktioniert, was nicht. |
-| ai-license-paradox | KI kann rechtlich nichts besitzen. Copyright erfordert menschliche Urheberschaft. Wenn niemand den Code besitzt, bricht das gesamte Lizenz-Framework zusammen. |
-| closed-loop-coding | Prompting ist offener Regelkreis. Agentic Coding ist geschlossener Regelkreis. Bessere Tests schlagen bessere Prompts. |
-| dacli-llm-tool | dacli: Ein CLI-Tool das LLMs strukturierten Zugang zu Dokumentation gibt - wie LSP für Code. Hierarchische Navigation, Relevanz-Suche, programmatische Bearbeitung. |
-| devcontainer-claude | Claude Code in einem DevContainer ausführen: Reproduzierbare, isolierte Entwicklungsumgebung für AI-Coding. |
-| docs-as-code-training | Neues Docs-as-Code Training bei Socreatory: arc42, AsciiDoc, docToolchain, CI/CD-Pipelines für Dokumentation. |
-| doctoolchain-rb | Nach 8 Jahren Docs-as-Code: Dokumentation muss jetzt zwei Zielgruppen bedienen - Menschen UND KI-Systeme. Die Frage ist nicht mehr 'Wie schreiben wir Docs?' sondern 'Wie wird KI unsere Docs lesen?' |
-| eichhorsts-principle | Ein LLM ist ein verrauschter Kanal. Compiler, Tests und Code Review sind die Fehlerkorrektur. Shannon erklärt, warum Agentic Coding funktioniert. |
-| ide-is-dead | Die klassische IDE verliert ihre Relevanz. AI-Agenten brauchen keine GUI, sie brauchen CLI-Tools und Feedback-Loops. |
-| pyramid-principle | Semantic Anchors für effiziente LLM-Kommunikation: Statt langer Erklärungen einfach 'Pyramid Principle' sagen - aktiviert sofort BLUF, SCQ, MECE und mehr. |
-| raspberry-pi-llm | Experiment: Kann ein Raspberry Pi 5 lokale LLMs für Coding-Assistenz ausführen? Der Showstopper: 11.000 Token System-Prompt bei 5 tok/s = mehrere Minuten nur für den Input. |
-| semantic-anchors-catalog | Katalog mit 21+ Semantic Anchors für Software-Architektur, Testing, Requirements, Entscheidungsfindung und Dokumentation. Open Source auf GitHub. |
-| semantic-anchors-video | Neue Video-Serie zu Semantic Anchors: Konzept, Anwendung, Katalog. Auf YouTube und der Semantic Anchors Website. |
-| semantic-anchors-webapp | Die Semantic Anchors Website ist jetzt eine interaktive Web-App mit Suche, Filtern und Qualitätsbewertung. |
-| show-me-the-code | Spec-Driven Development: PRD, Architektur, Tests, dann Code. Der Workflow für produktionsreife AI-generierte Software. |
-| socratic-method-anchor | Die Sokratische Methode als Semantic Anchor: LLMs stellen bessere Fragen statt vorschnelle Antworten zu geben. |
-| solid-semantic-anchor | SOLID als Semantic Anchor: Wie fünf Buchstaben ein ganzes Architekturparadigma in LLMs aktivieren. |
-| vacuum-cleaner-duck-typing | Was Staubsauger-Philosophie mit Duck Typing zu tun hat: Wenn es funktioniert, ist es richtig. |
-| vibe-coding-risk-radar | 5 Dimensionen, 4 Tiers, konkrete Mitigationsmaßnahmen. Ein Framework zur Risikobewertung von KI-generiertem Code. |
+None.
 
 ## Decided by rule
 
@@ -44,8 +22,8 @@ that is what the pipeline repairs when it writes the pages from the records.
 | Field | Posts |
 |---|---|
 | tags | 54 |
-| description | 40 |
 | image | 35 |
+| description | 33 |
 | title | 12 |
 | imageAlt | 2 |
 | date | 1 |
@@ -106,8 +84,6 @@ that is what the pipeline repairs when it writes the pages from the records.
 |---|---|---|
 | title | **h1** (record) | No Person, No Rights, No Responsibility: Why AI Contributors Break Our License System |
 | title | <title>, og:title, twitter:title | No Person, No Rights, No Responsibility |
-| description | **blog.json** (record) | KI kann rechtlich nichts besitzen. Copyright erfordert menschliche Urheberschaft. Wenn niemand den Code besitzt, bricht das gesamte Lizenz-Framework zusammen. |
-| description | meta description, og:description, twitter:description | Why AI Contributors Break Our License System - exploring the legal paradox of AI-generated code |
 | tags | **blog.json** (record) | Opinion |
 | tags | article | AI, Open Source, Legal |
 | image | **hero** (record) | images/blog/linkedin/ai-license-paradox.jpg |
@@ -192,8 +168,6 @@ that is what the pipeline repairs when it writes the pages from the records.
 |---|---|---|
 | title | **h1** (record) | Your Code Is Worthless: What Actually Protects Your Business in the AI Age |
 | title | <title>, og:title, twitter:title | Your Code Is Worthless |
-| description | **blog.json** (record) | AI kann 80% Deines sorgfältig gehüteten Codes in Tagen nachbauen. Was schützt Dein Geschäft wirklich? Network Effects, proprietäre Daten, operative Exzellenz und Kundenvertrauen. |
-| description | meta description, og:description, twitter:description | What actually protects your business in the AI age when code becomes a commodity |
 | tags | **blog.json** (record) | Opinion |
 | tags | article | AI, Business, Strategy |
 | image | **hero** (record) | images/blog/linkedin/code-is-worthless.jpg |
@@ -213,8 +187,6 @@ that is what the pipeline repairs when it writes the pages from the records.
 | title | **h1** (record) | 5 LLMs Tested the New Tool. Their Verdict Is Clear. |
 | title | <title>, og:title, twitter:title | 5 LLMs Tested the New Tool |
 | title | JSON-LD, blog.json | 5 LLMs tested the new tool. Their verdict is clear. |
-| description | **blog.json** (record) | dacli: Ein CLI-Tool das LLMs strukturierten Zugang zu Dokumentation gibt - wie LSP für Code. Hierarchische Navigation, Relevanz-Suche, programmatische Bearbeitung. |
-| description | meta description, og:description, twitter:description | dacli - A CLI tool providing LLMs with structured access to documentation |
 | tags | **blog.json** (record) | Documentation, Agentic Coding |
 | tags | article | dacli, AI, Documentation, Tools |
 | image | **hero** (record) | images/blog/linkedin/dacli-llm-tool.jpg |
@@ -266,8 +238,6 @@ that is what the pipeline repairs when it writes the pages from the records.
 | title | **h1** (record) | 🔄 docToolchain rb — Documentation Reborn for the AI Age |
 | title | <title>, og:title, twitter:title | docToolchain rb - Documentation for the AI Age |
 | title | JSON-LD, blog.json | docToolchain rb - Documentation reborn for the AI age |
-| description | **blog.json** (record) | Nach 8 Jahren Docs-as-Code: Dokumentation muss jetzt zwei Zielgruppen bedienen - Menschen UND KI-Systeme. Die Frage ist nicht mehr 'Wie schreiben wir Docs?' sondern 'Wie wird KI unsere Docs lesen?' |
-| description | meta description, og:description, twitter:description | docToolchain rb - Documentation reborn for the AI age |
 | tags | **blog.json** (record) | Documentation |
 | tags | article | docToolchain, AI, Documentation |
 | image | **hero** (record) | images/blog/linkedin/doctoolchain-rb.jpg |
@@ -440,8 +410,6 @@ that is what the pipeline repairs when it writes the pages from the records.
 |---|---|---|
 | title | **h1** (record) | New Semantic Anchor: Pyramid Principle |
 | title | <title>, og:title, twitter:title | Semantic Anchor: Pyramid Principle |
-| description | **blog.json** (record) | Semantic Anchors für effiziente LLM-Kommunikation: Statt langer Erklärungen einfach 'Pyramid Principle' sagen - aktiviert sofort BLUF, SCQ, MECE und mehr. |
-| description | meta description, og:description, twitter:description | Semantic Anchors for efficient LLM communication: Instead of long explanations, just say 'Pyramid Principle' |
 | tags | **blog.json** (record) | Semantic Anchors |
 | tags | article | AI, Semantic Anchors, Communication |
 | image | **hero** (record) | images/blog/linkedin/pyramid-principle.jpg |
@@ -454,8 +422,6 @@ that is what the pipeline repairs when it writes the pages from the records.
 | title | **h1** (record) | Can a Raspberry Pi 5 Run a Local LLM for Coding Assistance? |
 | title | <title>, og:title, twitter:title | Raspberry Pi 5 + Local LLM |
 | title | JSON-LD, blog.json | Can a Raspberry Pi 5 run a local LLM for coding assistance? |
-| description | **blog.json** (record) | Experiment: Kann ein Raspberry Pi 5 lokale LLMs für Coding-Assistenz ausführen? Der Showstopper: 11.000 Token System-Prompt bei 5 tok/s = mehrere Minuten nur für den Input. |
-| description | meta description, og:description, twitter:description | Can a Raspberry Pi 5 run a local LLM for coding assistance? An experiment. |
 | tags | **blog.json** (record) | Agentic Coding |
 | tags | article | AI, Raspberry Pi, LLM |
 | image | **hero** (record) | images/blog/linkedin/raspberry-pi-llm.jpg |
@@ -499,8 +465,6 @@ that is what the pipeline repairs when it writes the pages from the records.
 
 | Field | Source | Value |
 |---|---|---|
-| description | **blog.json** (record) | Katalog mit 21+ Semantic Anchors für Software-Architektur, Testing, Requirements, Entscheidungsfindung und Dokumentation. Open Source auf GitHub. |
-| description | meta description, og:description, twitter:description | Semantic Anchors Catalog: 21+ anchors for software architecture, testing, requirements, decision-making, and documentation |
 | tags | **blog.json** (record) | Semantic Anchors |
 | tags | article | AI, Semantic Anchors, Open Source |
 | image | **hero** (record) | images/blog/semantic-anchors-catalog.svg |

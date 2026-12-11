@@ -1,7 +1,7 @@
 {
   "slug": "dacli-llm-tool",
   "title": "5 LLMs Tested the New Tool. Their Verdict Is Clear.",
-  "description": "dacli: Ein CLI-Tool das LLMs strukturierten Zugang zu Dokumentation gibt - wie LSP für Code. Hierarchische Navigation, Relevanz-Suche, programmatische Bearbeitung.",
+  "description": "dacli: a CLI tool that gives LLMs structured access to documentation, like LSP does for code. Hierarchical navigation, relevance search, programmatic editing.",
   "date": "2026-01-24",
   "lang": "en",
   "tags": [
