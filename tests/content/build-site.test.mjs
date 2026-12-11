@@ -538,3 +538,8 @@ test('#244 INV-09: building twice yields the same site, byte for byte', async ()
     fs.rmSync(second, { recursive: true, force: true })
   }
 })
+
+test('#229 AC: the minified style sheet is the one the style sheet yields', () => {
+  const fresh = execFileSync(path.join(REPO, 'node_modules/.bin/cleancss'), [path.join(REPO, 'css/style.css')], { encoding: 'utf-8' })
+  assert.equal(fs.readFileSync(path.join(REPO, 'css/style.min.css'), 'utf-8'), fresh, 'css/style.min.css is stale: npm run build:css')
+})
