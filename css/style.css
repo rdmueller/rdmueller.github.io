@@ -102,8 +102,27 @@
     padding: 0;
 }
 
-html {
-    scroll-behavior: smooth;
+/* A link into the page scrolls softly, unless the reader asked for less motion. */
+@media (prefers-reduced-motion: no-preference) {
+    html {
+        scroll-behavior: smooth;
+    }
+}
+
+/* The menu bar is fixed: what a link jumps to stays visible below it. */
+:target {
+    scroll-margin-top: 6rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        transition-delay: 0s !important;
+    }
 }
 
 body {
@@ -1317,6 +1336,14 @@ ul, ol {
     transform: translateY(0);
 }
 
+/* Paper does not scroll: what waits for the reader's window is printed. */
+@media print {
+    .js-enabled .animate.hidden {
+        opacity: 1;
+        transform: none;
+    }
+}
+
 /* Stagger animation for cards */
 .talk-card:nth-child(1) { transition-delay: 0.1s; }
 .talk-card:nth-child(2) { transition-delay: 0.2s; }
@@ -2132,6 +2159,10 @@ ul, ol {
     font-size: 0.75em;
     font-weight: normal;
     vertical-align: middle;
+}
+
+.heading-anchor::before {
+    content: "§";
 }
 
 .article-content h2:hover .heading-anchor,
