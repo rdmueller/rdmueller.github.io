@@ -296,20 +296,6 @@ ul, ol {
     justify-content: center;
 }
 
-.profile-placeholder {
-    width: 350px;
-    height: 350px;
-    border-radius: var(--radius-xl);
-    background: linear-gradient(135deg, var(--color-primary-light) 0%, var(--color-primary) 100%);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: white;
-    font-size: var(--font-size-xl);
-    font-weight: 500;
-    box-shadow: var(--shadow-xl);
-}
-
 .profile-photo {
     width: 350px;
     height: 350px;
@@ -765,15 +751,10 @@ ul, ol {
     border-top: 1px solid var(--color-border);
 }
 
-.training-duration,
-.training-price {
+.training-duration {
     font-size: var(--font-size-sm);
     font-weight: 500;
     color: var(--color-text-light);
-}
-
-.training-price {
-    color: var(--color-primary);
 }
 
 /* --------------------------------------------------------------------------
@@ -825,13 +806,6 @@ ul, ol {
     background-color: var(--color-bg-dark);
     padding: var(--spacing-sm) var(--spacing-md);
     border-radius: var(--radius-md);
-}
-
-.conf-logo-placeholder {
-    font-size: var(--font-size-xl);
-    font-weight: 700;
-    color: var(--color-text);
-    text-align: center;
 }
 
 .conf-location {
@@ -1131,16 +1105,6 @@ ul, ol {
 }
 
 /* --------------------------------------------------------------------------
-   Talk Events
-   -------------------------------------------------------------------------- */
-.talk-events {
-    margin-top: var(--spacing-sm);
-    font-size: var(--font-size-sm);
-    color: var(--color-primary);
-    font-weight: 500;
-}
-
-/* --------------------------------------------------------------------------
    Contact Section
    -------------------------------------------------------------------------- */
 .contact-content {
@@ -1177,25 +1141,6 @@ ul, ol {
 .social-link svg {
     width: 20px;
     height: 20px;
-}
-
-.contact-email {
-    text-align: left;
-}
-
-.contact-email p {
-    color: var(--color-text-light);
-    margin-bottom: var(--spacing-sm);
-}
-
-.email-link {
-    font-size: var(--font-size-xl);
-    font-weight: 600;
-    color: var(--color-primary);
-}
-
-.email-link:hover {
-    text-decoration: underline;
 }
 
 /* --------------------------------------------------------------------------
@@ -1251,10 +1196,6 @@ ul, ol {
         order: -1;
     }
 
-    .profile-placeholder {
-        width: 280px;
-        height: 280px;
-    }
 }
 
 @media (max-width: 768px) {
@@ -1538,18 +1479,6 @@ ul, ol {
     white-space: nowrap;
 }
 
-.talks-section {
-    margin-bottom: var(--spacing-3xl);
-}
-
-.talks-section h2 {
-    font-size: var(--font-size-2xl);
-    font-weight: 600;
-    margin-bottom: var(--spacing-xl);
-    padding-bottom: var(--spacing-sm);
-    border-bottom: 2px solid var(--color-border);
-}
-
 .talks-list {
     display: flex;
     flex-direction: column;
@@ -1653,10 +1582,6 @@ ul, ol {
     margin-bottom: var(--spacing-sm);
 }
 
-.talk-description {
-    color: var(--color-text-light);
-}
-
 .talk-item .talk-links {
     display: flex;
     gap: var(--spacing-sm);
@@ -1679,24 +1604,6 @@ ul, ol {
     background-color: var(--color-primary);
     border-color: var(--color-primary);
     color: white;
-}
-
-.talks-cta {
-    text-align: center;
-    padding: var(--spacing-3xl);
-    background-color: var(--color-bg-alt);
-    border-radius: var(--radius-xl);
-}
-
-.talks-cta h2 {
-    font-size: var(--font-size-2xl);
-    margin-bottom: var(--spacing-md);
-}
-
-.talks-cta p {
-    color: var(--color-text-light);
-    max-width: 500px;
-    margin: 0 auto var(--spacing-xl);
 }
 
 @media (max-width: 640px) {

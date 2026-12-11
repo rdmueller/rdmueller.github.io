@@ -1,7 +1,6 @@
 /**
  * Ralf D. Müller - Personal Website
  * Main JavaScript
- * Version: 1.0.0
  */
 
 (function() {
