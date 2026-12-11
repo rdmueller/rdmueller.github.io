@@ -1,0 +1,113 @@
+= docToolchain v4 as generator for a personal website: spike report
+:revdate: 2026-12-11
+
+A report for the docToolchain project.
+It comes from the generator spike for this website (issue #250, ADR-003 in `docs/adr/`).
+Each statement is marked: [M] measured in the spike, [D] read in the v4 docs or code, [A] assumed.
+
+== What was tested
+
+* Branch `main-4.x`, commit `9b527b9fa9721801bf92766f4044c2ac3d1d1625` (2026-11-28). Version string 4.0.0, no tag, changelog section "Unreleased". [M]
+* Linux container, Java 21, no Docker daemon. The Docker environment was not tested. [M]
+* Task: build one blog post (`genai-guide`) of this site as a microsite. The template owns the whole page; the output path is `pages/blog/genai-guide.html`; the rest of the site is copied.
+* Two variants of the body: raw HTML passed through, and AsciiDoc converted from the HTML with pandoc 3.1.3.
+
+== What worked
+
+* `./dtcw4 local install doctoolchain` ran in 81 s: "Packaged 178 JARs ... 122.8 MB". [M]
+* `./dtcw4 local generateSite` worked on the first try. [M]
+* A project-local task (`scripts/validateContent.groovy`, marked `// @task`) ran in 1.5 s. [M]
+* The template (`post.gsp`) wrote the complete document: head, JSON-LD, meta tags, navigation, footer. Nothing was injected into the page. [M]
+* Output paths follow the source tree: `src/docs/pages/blog/<slug>.html` becomes `pages/blog/<slug>.html`. [M]
+* Templates are Groovy: `JsonSlurper` read the site's JSON files; a list page, an Atom feed and a sitemap came from own templates. [M]
+* The raw HTML variant passed the site's golden master: no text, image or link lost. [M]
+
+== Findings
+
+Each finding is a candidate for an issue.
+
+[cols="1,4,3",options="header"]
+|===
+| # | What happened | Suggestion
+
+| 1
+| The assets of the internal theme always land in the output root: 84 files, 4.0 MB (`css/`, `js/`, fonts, favicons, `manifest.json`, `landingpage.gsp`), in the same `css/` and `js/` as the site's own files. No switch in the code. [M, D]
+| A configuration option to build without the internal theme.
+
+| 2
+| HTML files at the root of `inputPath` (here `404.html`) are dropped silently. [M]
+| Copy them, or report them.
+
+| 3
+| The build directory is not cleaned. A deleted source page stayed in `build/microsite/tmp` and was rendered again. After switching `inputPath` the output held 204 pages instead of 102, until `rm -rf build`. [M]
+| Clean `build/microsite` at the start of `generateSite`, or offer a `clean` task.
+
+| 4
+| `./dtcw4 local validateContent generateSite` ran the first task only, without an error. [M]
+| Run all tasks named, or fail on the second.
+
+| 5
+| `resourceDirs` are copied after baking and overwrite generated pages with the same path, silently. A copied `pages/talks.html` replaced the generated one. [M]
+| Warn on a collision, or let the generated page win.
+
+| 6
+| An error in a template gave a stack trace into `SimpleTemplateScript2.groovy:66`, without the name of the template. [M]
+| Name the template file in the error.
+
+| 7
+| The install clones the head of the branch: a build cannot pin a version. `generateCICD` scaffolds exactly that. [D]
+| Tags for pre-releases, and a pinned version in the scaffolded workflow.
+
+| 8
+| A cold install needs about 1.1 GB: `~/.doctoolchain` 296 MB (the JARs twice, in `lib` and `build/lib`) plus 801 MB of Gradle wrapper and caches. Gradle wrote to `/root/.gradle` although `HOME` pointed elsewhere. [M]
+| Ship the packaged JARs as a release artefact, so that an install needs no Gradle.
+
+| 9
+| No JSON Schema library in `lib/`. A validation task could check `required` only. [M]
+| Out of scope for docToolchain, probably. Worth a line in the docs.
+
+| 10
+| No `previewSite` among the 15 tasks of `./dtcw4 tasks`. [M]
+| Intended? If so, say so in the migration notes.
+|===
+
+== Measurements
+
+[cols="2,3",options="header"]
+|===
+| Topic | Result
+
+| Build, 1 post | raw HTML 6.1 to 7.7 s, AsciiDoc 6.5 to 7.0 s; a second run is no faster [M]
+| Build, 100 real post bodies | raw HTML 6.9 to 7.9 s, AsciiDoc 8.5 to 8.8 s [M]
+| Start of a trivial task | 1.5 s [M]
+| Where the time goes | fixed start of JVM, Groovy and JRuby; the posts themselves cost little [M]
+| Runtime footprint | about 130 MB (`lib`, `scripts`, `src/site`) plus a JDK [A]
+|===
+
+== HTML bodies converted to AsciiDoc
+
+The site's posts are hand-written HTML with own classes.
+Converted with pandoc and rendered by v4, of 100 posts 46 kept their text exactly (after stripping tags and normalising quotes). [M]
+
+What did not survive (count before → after): `figure` 23 → 0, `figcaption` 23 → 0, `p.lead` 10 → 0, `td.num` 27 → 0, video facades 2 → 0, code comparisons 3 → 0, `small` 8 → 0, `cite` 3 → 0, `a target` 18 → 0, `img loading` 18 → 0.
+Added: 1202 `div.paragraph` wrappers, generated ids (28 → 285), an injected `<!-- endtoc -->`.
+Asciidoctor turned `'` into `&#8217;`; that alone failed the golden master of the one post. [M]
+
+This is a property of the conversion, not a defect of docToolchain.
+For a site with HTML bodies it means: pass the HTML through, or write a converter with roles and passthrough blocks.
+
+== What the site would have had to build on top
+
+Cleanup of the theme assets or an override of `generateSite`; a clean step; schema validation as a second tool; a mapping from the site's JSON records to the `jbake-*` metadata; templates for index and tag pages; text versions; a pinned install. [A]
+
+== Why the site did not choose it, for now
+
+ADR-003 decided for own Node scripts.
+The reasons against v4 were its state, not its design: unreleased, findings 1 to 5, and a build of 7 to 9 s against well under a second.
+In favour: the template owns the whole page, URLs follow the source tree, templates and tasks are full Groovy.
+The ADR names its review trigger: docToolchain 4.0 is released and findings 1 to 4 are closed.
+
+== Not tested
+
+Docker and Windows; the built-in tag and archive pages; whether the apostrophe substitution can be switched off globally; time on a GitHub runner.
+The spike code was thrown away, as a spike's code is.
