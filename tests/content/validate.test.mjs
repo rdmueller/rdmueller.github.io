@@ -187,3 +187,23 @@ test('#248: two tags must not share a name; a post in the repository with an unk
   assert.deepEqual(validateRepo(dir, schemaOf).problems.map(format), ['content/posts: entry #1 "a": field tags "Ai Coding" is no tag: write "Agentic Coding"'])
   fs.rmSync(dir, { recursive: true })
 })
+
+test('#248: two tags that differ only by case are one too many; what is no text is left to the schema', () => {
+  const problems = validateTags([{ slug: 'a', tags: [null, 'GenAI ', 5] }], [{ name: 'GenAI', aliases: [null] }, { name: 'genai' }, { name: 5 }])
+  assert.deepEqual(problems.map((p) => [p.file, p.entry, p.reason]), [
+    ['data/tags.json', '#2 "genai"', 'differs from "GenAI" only by case'],
+    ['content/posts', '#1 "a"', '"GenAI " is no tag: write "GenAI"'],
+  ])
+})
+
+test('#248: a broken vocabulary is one problem, not one per post', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'validate-'))
+  fs.mkdirSync(path.join(dir, 'data'))
+  for (const file of ['talks', 'conferences']) fs.writeFileSync(path.join(dir, `data/${file}.json`), '[]')
+  fs.writeFileSync(path.join(dir, 'data/tags.json'), '[{"name": ')
+  fs.mkdirSync(path.join(dir, 'content/posts'), { recursive: true })
+  const post = { slug: 'a', title: 'A', description: 'x'.repeat(60), date: '2026-01-02', lang: 'de', tags: ['GenAI'], image: 'images/a.png', imageAlt: 'A', series: 'ralf' }
+  fs.writeFileSync(path.join(dir, 'content/posts/a.json'), JSON.stringify(post))
+  assert.deepEqual(validateRepo(dir, schemaOf).problems.map((p) => [p.file, p.entry]), [['data/tags.json', '(file)']])
+  fs.rmSync(dir, { recursive: true })
+})

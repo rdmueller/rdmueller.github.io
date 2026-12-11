@@ -118,10 +118,18 @@ export function validateTags(posts, tags) {
   const problems = []
   const names = tags.map((tag) => tag?.name).filter((name) => typeof name === 'string')
   const allowed = new Set(names)
-  const spellings = new Map(names.map((name) => [name.toLowerCase(), name]))
+  const spellings = new Map()
   tags.forEach((tag, index) => {
-    for (const alias of Array.isArray(tag?.aliases) ? tag.aliases : []) {
-      const key = String(alias).toLowerCase()
+    if (typeof tag?.name !== 'string') return
+    const key = tag.name.toLowerCase()
+    if (spellings.has(key)) {
+      problems.push({ file: 'data/tags.json', entry: `#${index + 1} "${tag.name}"`, field: 'name', reason: `differs from "${spellings.get(key)}" only by case` })
+    } else spellings.set(key, tag.name)
+  })
+  tags.forEach((tag, index) => {
+    if (typeof tag?.name !== 'string') return
+    for (const alias of (Array.isArray(tag.aliases) ? tag.aliases : []).filter((value) => typeof value === 'string')) {
+      const key = alias.toLowerCase()
       if (spellings.has(key) && spellings.get(key) !== tag.name) {
         problems.push({ file: 'data/tags.json', entry: `#${index + 1} "${tag.name}"`, field: 'aliases',
           reason: `${JSON.stringify(alias)} is "${spellings.get(key)}" already` })
@@ -129,9 +137,9 @@ export function validateTags(posts, tags) {
     }
   })
   posts.forEach((post, index) => {
-    for (const tag of Array.isArray(post?.tags) ? post.tags : []) {
+    for (const tag of (Array.isArray(post?.tags) ? post.tags : []).filter((value) => typeof value === 'string')) {
       if (allowed.has(tag)) continue
-      const known = spellings.get(String(tag).toLowerCase())
+      const known = spellings.get(tag.trim().toLowerCase())
       const reason = known
         ? `${JSON.stringify(tag)} is no tag: write "${known}"`
         : `${JSON.stringify(tag)} is no tag. Allowed: ${[...names].sort((a, b) => a.localeCompare(b)).join(', ')}. A new tag goes into data/tags.json first.`
@@ -172,10 +180,11 @@ export function validateRepo(repoDir, schemaOf = loadValidator()) {
     entries += Array.isArray(data) ? data.length : 0
     problems.push(...validateEntries(data, collection, schemaOf))
     if (collection.dir) problems.push(...misnamed(file, collection))
-    loaded[collection.entity] = Array.isArray(data) ? data : []
+    if (Array.isArray(data)) loaded[collection.entity] = data
   }
   problems.push(...validateReferences(loaded.talk ?? [], loaded.conference ?? []))
-  problems.push(...validateTags(loaded.post ?? [], loaded.tag ?? []))
+  // Without a vocabulary every tag would be wrong: the file's own problem says enough.
+  if (loaded.tag) problems.push(...validateTags(loaded.post ?? [], loaded.tag))
   return { problems, entries }
 }
 
