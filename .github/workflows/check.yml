@@ -3,8 +3,8 @@ name: Check
 on:
   pull_request:
     branches: [main]
-    # edited: declarations in the description; labeled: the visual-diff label
-    types: [opened, synchronize, reopened, edited, labeled]
+    # edited: declarations in the description; labeled, unlabeled: the labels visual-diff and post
+    types: [opened, synchronize, reopened, edited, labeled, unlabeled]
   push:
     branches: [main]
   workflow_dispatch:
@@ -61,6 +61,11 @@ jobs:
           git worktree add --detach "$RUNNER_TEMP/base" HEAD^1
           ln -s "$PWD/node_modules" "$RUNNER_TEMP/base/node_modules"
           node "$RUNNER_TEMP/base/scripts/build-site.mjs" --out "$RUNNER_TEMP/base-site"
+
+      # The label promises a reviewer text only: no change to the machinery travels with a post.
+      - name: A pull request labelled post holds a post only
+        if: github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'post')
+        run: node tests/invariants/post-scope.mjs HEAD^1..HEAD
 
       - name: Site invariants (baselines may only shrink)
         if: github.event_name == 'pull_request'
