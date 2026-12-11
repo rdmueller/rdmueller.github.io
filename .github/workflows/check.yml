@@ -54,6 +54,10 @@ jobs:
             exit 1
           }
 
+      # INV-01 and the host check load the pages in a real browser.
+      - name: Install the browser
+        run: npx playwright install --with-deps chromium
+
       - name: Site invariants
         if: github.event_name != 'pull_request'
         run: npm run check
@@ -71,9 +75,7 @@ jobs:
       # INV-03 in a real browser: what scripts and stylesheets ask for.
       # Requests that leave the site are refused, so the run contacts nobody.
       - name: Hosts contacted on page load
-        run: |
-          npx playwright install --with-deps chromium
-          npm run check:hosts
+        run: npm run check:hosts
 
       # Nothing the base had may disappear undeclared. The base is recorded
       # with the extractor of this pull request, so both sides are read alike.

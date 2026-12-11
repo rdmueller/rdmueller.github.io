@@ -76,6 +76,8 @@ async function main(args) {
 
   for (const check of checks) {
     const file = path.join(BASELINE_DIR, `${check.id}.json`)
+    // A check that needs a browser measures all pages at once, before it judges them.
+    if (check.prepare) await check.prepare(siteDir, pages)
     const violations = violationsOf(check, pages, site)
     const violating = violations.map((v) => v.page)
     let baseline = readBaseline(file)
