@@ -212,7 +212,8 @@
                     <p>Wie viel Autonomie KI-Coding-Agenten bekommen dürfen, entscheidet die Risikoklasse der Software. Mit Risk Radar und passenden Gegenmaßnahmen.</p>
                     <div class="talk-links">
                         <a href="pages/talks/dark-factory-risikoklasse.html" class="btn btn-small">Abstract</a>
-                        <a href="dark-factory/" class="btn btn-small">Material & Video</a>
+                        <a href="dark-factory/" class="btn btn-small">Material</a>
+                        <a href="https://youtu.be/-s6RpLsrfYA" class="btn btn-small" data-youtube="-s6RpLsrfYA">Video</a>
                     </div>
                 </article>
                 <article class="talk-card">
@@ -598,16 +599,6 @@
         </div>
     </footer>
 
-    <!-- Video Lightbox -->
-    <div id="video-lightbox" class="video-lightbox" aria-hidden="true">
-        <div class="video-lightbox-content" role="dialog" aria-modal="true" aria-label="Video-Player">
-            <button class="video-lightbox-close" aria-label="Schließen">&times;</button>
-            <div class="video-container">
-                <iframe id="video-iframe" title="YouTube Video" src="" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
-            </div>
-        </div>
-    </div>
-
     <script src="js/main.js"></script>
     <script>
         (function() {
@@ -684,7 +675,8 @@
                     if (e.target === lightbox) closeLightbox();
                 });
                 document.addEventListener('keydown', (e) => {
-                    if (e.key === 'Escape') closeLightbox();
+                    // Only when open: otherwise Escape would pull the focus away from wherever it is.
+                    if (e.key === 'Escape' && lightbox.classList.contains('visible')) closeLightbox();
                 });
 
                 const confStats = new Map();

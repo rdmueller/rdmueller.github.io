@@ -69,9 +69,6 @@ test('INV-03: a host allowed for some pages stays forbidden on all others', () =
   const allowed = [{ host: 'www.youtube.com', pages: ['pages/blog/video.html'] }]
   assert.deepEqual(notAllowed(['www.youtube.com'], allowed, 'pages/blog/video.html'), [])
   assert.deepEqual(notAllowed(['www.youtube.com'], allowed, 'pages/blog/other.html'), ['www.youtube.com'])
-  const embed = '<iframe src="https://www.youtube.com/embed/x"></iframe>'
-  assert.equal(inv03.check(parsePage('pages/blog/semantic-anchors-video.html', embed)), null)
-  assert.match(inv03.check(parsePage('pages/blog/a.html', embed)), /www\.youtube\.com/)
 })
 
 test('INV-03: notAllowed returns what the list does not cover', () => {

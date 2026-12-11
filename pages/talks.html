@@ -234,6 +234,8 @@
                                 videoLink.target = '_blank';
                                 videoLink.rel = 'noopener';
                                 videoLink.textContent = 'Video';
+                                // main.js opens YouTube videos in the lightbox; other hosts stay plain links.
+                                videoLink.setAttribute('data-youtube', '');
                                 links.appendChild(videoLink);
                             }
 
