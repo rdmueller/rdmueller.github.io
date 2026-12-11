@@ -12,20 +12,33 @@ function jsonLdProblem($) {
   const blocks = $('script[type="application/ld+json"]').map((_, el) => $(el).text()).get()
   if (!blocks.length) return 'no JSON-LD'
   for (const block of blocks) {
+    let data
     try {
-      JSON.parse(block)
+      data = JSON.parse(block)
     } catch {
       return 'JSON-LD that does not parse'
     }
+    if (data === null || typeof data !== 'object' || !Object.keys(data).length) return 'JSON-LD that says nothing'
   }
   return null
+}
+
+/** The address of a page: an index.html is also its folder. */
+const addressesOf = (path) => (/(^|\/)index\.html$/.test(path) ? [SITE_URL + path, SITE_URL + path.slice(0, -'index.html'.length)] : [SITE_URL + path])
+
+function canonicalProblem(page) {
+  const canonicals = page.$('link[rel="canonical"]').map((_, el) => page.$(el).attr('href')?.trim()).get()
+  if (!canonicals[0]) return 'no canonical address'
+  if (canonicals.length > 1) return `${canonicals.length} canonical addresses instead of one`
+  // A page copied from another keeps the other's address: search engines would list only the original.
+  return addressesOf(page.path).includes(canonicals[0]) ? null : `a canonical address that is not its own (${canonicals[0]})`
 }
 
 function imageProblem(page, site) {
   const image = page.$('meta[property="og:image"]').attr('content')?.trim()
   if (!image) return 'no og:image'
   if (!image.startsWith(SITE_URL)) return `an og:image that is not an absolute address of the site (${image})`
-  return site.has(decodeURI(image.slice(SITE_URL.length))) ? null : `an og:image that does not exist (${image})`
+  return site.has(resolveLocal('index.html', image.slice(SITE_URL.length))) ? null : `an og:image that does not exist (${image})`
 }
 
 /**
@@ -41,11 +54,10 @@ export default {
   appliesTo: (page) => !page.isRedirect && !isNoindex(page.$),
   check(page, site) {
     const { $ } = page
-    const canonical = $('link[rel="canonical"]').attr('href')?.trim()
-    const headings = $('h1').length
+    const headings = $('h1').filter((_, el) => !$(el).closest('[hidden]').length).length
     const feed = $('link[rel="alternate"][type="application/atom+xml"]').attr('href')
     const problems = [
-      !canonical ? 'no canonical address' : !canonical.startsWith(SITE_URL) ? `a canonical address that is not an absolute address of the site (${canonical})` : null,
+      canonicalProblem(page),
       $('meta[name="description"]').attr('content')?.trim() ? null : 'no description',
       imageProblem(page, site),
       jsonLdProblem($),

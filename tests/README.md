@@ -80,7 +80,8 @@ every entry of the menu carries its German label as text and its English one in 
 
 A hand-written page with the frame gets a description of itself for search
 engines (JSON-LD `WebPage`), made from what its `<head>` says: address, title,
-description, language. A page that carries its own JSON-LD keeps it.
+description, language; the blog index is a `Blog`. A page that carries its own
+JSON-LD, names no canonical address or asks not to be listed (`noindex`) stays as it is.
 
 A hand-written page carries no `<style>` of its own. It asks for rule sets by
 name, `<!-- site:style talk-detail -->` or several, `<!-- site:style dark-factory lang-toggle -->`;
