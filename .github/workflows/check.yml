@@ -37,6 +37,16 @@ jobs:
       - name: Unit tests
         run: npm test
 
+      # Generated files are committed: they must match what the generators
+      # produce, and every page must carry the one menu.
+      - name: Generated blog index and feed are current
+        run: |
+          python3 scripts/generate-blog.py
+          git diff --exit-code -- pages/blog.html pages/blog/feed.xml
+
+      - name: Navigation is in sync
+        run: python3 scripts/sync-nav.py --check
+
       - name: Site invariants
         if: github.event_name != 'pull_request'
         run: npm run check
