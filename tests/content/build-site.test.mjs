@@ -6,10 +6,10 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import * as cheerio from 'cheerio'
 import { execFileSync } from 'node:child_process'
-import { build, loadPosts, main, parseArgs, prepareOutput, renderSite, MARKER } from '../../scripts/build-site.mjs'
+import { build, loadPosts, loadStyles, main, parseArgs, prepareOutput, renderSite, MARKER } from '../../scripts/build-site.mjs'
 import { NOT_SERVED } from '../../scripts/site/files.mjs'
 import { renderNav, renderPostPage } from '../../scripts/site/post-page.mjs'
-import { activeLabelFor, fillPlaces, pagesFor, rootFor, withFrame } from '../../scripts/site/frame.mjs'
+import { activeLabelFor, fillPlaces, pagesFor, rootFor, withFrame, withStyles } from '../../scripts/site/frame.mjs'
 import { longDate, jsonForScript } from '../../scripts/site/html.mjs'
 import { listFiles } from '../lib/site.mjs'
 
@@ -468,4 +468,19 @@ test('#223: a place marked twice stops the build; a value is inserted as it is',
   assert.throws(() => fillPlaces('<!-- site:talks -->\n<p><!-- site:talks --></p>', { talks: 'x' }), /<!-- site:talks --> is marked twice/)
   assert.equal(fillPlaces('  <!-- site:talks -->\n<p>Über <!-- site:count --> Vorträge</p>', { talks: '<ul>$&</ul>', count: '7' }), '<ul>$&</ul>\n<p>Über 7 Vorträge</p>')
   assert.equal(fillPlaces('<p>none</p>', { talks: 'x' }), '<p>none</p>')
+})
+
+test('#253: a page gets the styles it asks for by name, in the order it names them', () => {
+  const styles = { a: '        .a { color: red; }\n', b: '        .b { color: blue; }\n' }
+  assert.equal(withStyles('<head>\n    <!-- site:style b a -->\n</head>', styles), '<head>\n    <style>\n        .b { color: blue; }\n        .a { color: red; }\n    </style>\n</head>')
+  assert.equal(withStyles('<p>none</p>', styles), '<p>none</p>')
+  assert.throws(() => withStyles('<!-- site:style c -->', styles), /no content\/styles\/c\.css/)
+})
+
+test('#253 AC: no hand-written page carries its own <style>, and every rule set is used', () => {
+  const pages = listFiles(REPO).filter((file) => file.endsWith('.html') && !file.startsWith('content/'))
+  const sources = pages.map((file) => [file, fs.readFileSync(path.join(REPO, file), 'utf-8')])
+  assert.deepEqual(sources.filter(([, html]) => /<style[\s>]/.test(html)).map(([file]) => file), [])
+  const asked = new Set(sources.flatMap(([, html]) => [...html.matchAll(/<!-- site:style ([^>]*?) -->/g)].flatMap((found) => found[1].split(' '))))
+  assert.deepEqual(Object.keys(loadStyles(REPO)).filter((name) => !asked.has(name)), [])
 })

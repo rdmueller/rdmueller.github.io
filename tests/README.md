@@ -75,6 +75,11 @@ of `index.html`. A hand-written page marks two places, `<!-- site:navbar -->` an
 `<!-- site:footer -->`; the build puts the frame there (`scripts/site/frame.mjs`),
 with the menu from `scripts/nav-snippet.html` and in the language of the page.
 
+A hand-written page carries no `<style>` of its own. It asks for rule sets by
+name, `<!-- site:style talk-detail -->` or several, `<!-- site:style dark-factory lang-toggle -->`;
+the build puts `content/styles/<name>.css` there, in that order. A rule set
+lives once, however many pages use it.
+
 The repository contains no generated file. A post has no page in `pages/blog/`,
 a hand-written page holds two places for the frame, and `index.html` holds two empty markers in place of its button. To see
 the site, build it and open `_site/`. GitHub Pages deploys the build output

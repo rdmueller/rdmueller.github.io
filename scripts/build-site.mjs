@@ -18,7 +18,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import sharp from 'sharp'
 import { listFiles, NOT_SERVED } from './site/files.mjs'
 import { renderPostPage } from './site/post-page.mjs'
-import { NAVBAR_PLACE, fillPlaces, rootFor, withFrame } from './site/frame.mjs'
+import { NAVBAR_PLACE, fillPlaces, rootFor, withFrame, withStyles } from './site/frame.mjs'
 import { renderConferenceCards, renderConferenceDetails, renderTalksList } from './site/talks.mjs'
 import { renderBlogIndex, renderFeed } from './site/blog-index.mjs'
 import { datesOf, renderButton, renderSitemap, renderTexts } from './site/derived.mjs'
@@ -111,12 +111,20 @@ export async function renderSite(repoDir, { year } = {}) {
     conferences: renderConferenceCards(conferences, talks, rootFor(file)),
   })
   pages.push({ file: 'data/conference-details.json', html: renderConferenceDetails(conferences, talks, '') })
-  const all = htmlPages(repoDir, pages, { navSnippet, year, places })
+  const all = htmlPages(repoDir, pages, { navSnippet, year, places, styles: loadStyles(repoDir) })
   const framed = all.filter((page) => page.framed).map(({ file, html }) => ({ file, html }))
   // The home page appears once: with its menu and, from the derived stage, its button.
   const derived = renderDerived(all, records)
   const last = new Map([...pages, ...framed, ...derived].map((page) => [page.file, page]))
   return [...last.values()]
+}
+
+/** The rule sets hand-written pages share: content/styles/<name>.css, by name. */
+export function loadStyles(repoDir) {
+  const dir = path.join(repoDir, 'content/styles')
+  if (!fs.existsSync(dir)) return {}
+  const names = fs.readdirSync(dir).filter((name) => name.endsWith('.css')).sort()
+  return Object.fromEntries(names.map((name) => [name.slice(0, -4), fs.readFileSync(path.join(dir, name), 'utf-8')]))
 }
 
 /**
@@ -130,7 +138,7 @@ function htmlPages(repoDir, generated, frame) {
     if (built.has(file)) return { file, html: built.get(file), framed: false }
     const source = fs.readFileSync(path.join(repoDir, file), 'utf-8')
     try {
-      return { file, html: withFrame(fillPlaces(source, frame.places(file)), { ...frame, file }), framed: NAVBAR_PLACE.test(source) }
+      return { file, html: withFrame(withStyles(fillPlaces(source, frame.places(file)), frame.styles), { ...frame, file }), framed: NAVBAR_PLACE.test(source) }
     } catch (error) {
       throw new Error(`${file}: ${error.message} (menu: scripts/nav-snippet.html, rules: scripts/site/frame.mjs)`)
     }

@@ -1,0 +1,161 @@
+        .profile-card {
+            max-width: 800px;
+            margin: 0 auto;
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+        }
+
+        .profile-cover {
+            position: relative;
+            width: 100%;
+            max-height: 200px;
+            overflow: hidden;
+        }
+
+        .profile-cover img {
+            width: 100%;
+            max-height: 200px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .profile-header {
+            position: relative;
+            padding: 0 32px 24px;
+        }
+
+        .profile-avatar {
+            position: relative;
+            margin-top: -40px;
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            border: 3px solid #fff;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+            object-fit: cover;
+            background: #e8f0fe;
+        }
+
+        .profile-name {
+            margin: 12px 0 4px;
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: #1a1a2e;
+        }
+
+        .profile-headline {
+            font-size: 1rem;
+            color: #555;
+            margin: 0 0 6px;
+        }
+
+        .profile-location {
+            font-size: 0.85rem;
+            color: #888;
+            margin: 0 0 16px;
+        }
+
+        .profile-section {
+            padding: 24px 32px;
+            border-top: 1px solid #eef1f6;
+        }
+
+        .profile-section h2 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #1a1a2e;
+            margin: 0 0 12px;
+        }
+
+        .profile-section p {
+            color: #444;
+            line-height: 1.7;
+            margin: 0 0 10px;
+        }
+
+        .experience-item {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .experience-icon {
+            flex-shrink: 0;
+            width: 40px;
+            height: 40px;
+            background: #e8f0fe;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        .experience-details h3 {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: #1a1a2e;
+            margin: 0 0 2px;
+        }
+
+        .experience-details .exp-company {
+            font-size: 0.85rem;
+            color: #555;
+            margin: 0 0 2px;
+        }
+
+        .experience-details .exp-period {
+            font-size: 0.8rem;
+            color: #888;
+            margin: 0;
+        }
+
+        .skills-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .skills-list li {
+            background: #e8f0fe;
+            color: #2563eb;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .profile-back-link {
+            display: inline-block;
+            margin: 24px 32px 32px;
+            color: #2563eb;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+
+        .profile-back-link:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 600px) {
+            .profile-header,
+            .profile-section {
+                padding-left: 16px;
+                padding-right: 16px;
+            }
+
+            .profile-back-link {
+                margin-left: 16px;
+                margin-right: 16px;
+            }
+
+            .profile-name {
+                font-size: 1.3rem;
+            }
+        }

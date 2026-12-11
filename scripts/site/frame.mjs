@@ -104,6 +104,23 @@ export function fillPlaces(html, places) {
   return filled
 }
 
+export const STYLE_PLACE = /^[ \t]*<!-- site:style ([a-z0-9-]+(?: [a-z0-9-]+)*) -->$/m
+
+/**
+ * A hand-written page with the styles it asks for by name, in the place it
+ * marks with <!-- site:style <name> [<name> …] -->. A rule set lives once,
+ * in content/styles/<name>.css, however many pages use it.
+ */
+export function withStyles(html, styles) {
+  return html.replace(STYLE_PLACE, (_, names) => {
+    const sets = names.split(' ').map((name) => {
+      if (!Object.hasOwn(styles, name)) throw new Error(`the page asks for the styles "${name}", but there is no content/styles/${name}.css`)
+      return styles[name].replace(/\s+$/, '')
+    })
+    return `    <style>\n${sets.join('\n')}\n    </style>`
+  })
+}
+
 /**
  * A hand-written page with the frame of the site: menu bar and footer in the
  * places it marks with <!-- site:navbar --> and <!-- site:footer -->. The
