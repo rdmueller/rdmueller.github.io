@@ -85,6 +85,26 @@ a hand-written page holds two places for the frame and, where it needs styles of
 the site, build it and open `_site/`. GitHub Pages deploys the build output
 (`.github/workflows/deploy.yml`).
 
+## A new post
+
+```bash
+npm run new:post -- my-post --title "My Post" --lang en --image ~/Pictures/hero.png
+```
+
+writes the record `content/posts/my-post.json`, the body `content/posts/my-post.html`
+and, from the image, the hero `images/blog/linkedin/my-post.png` with its thumbnail.
+Nothing is overwritten: if one of these files exists, the command writes nothing.
+`--lang` (default `en`), `--series` (`ralf` or `elfi`, default `ralf`) and `--image` are optional.
+
+What only the author knows stands there as `TODO(new:post)`: description, alt
+text, the body, the tags (from `data/tags.json`), and the image where none was
+given. `npm run validate` and the build refuse a post that still carries one.
+A post has no comments file until its first comment.
+
+A post of Elfi's Corner (`--series elfi`) has a slug that begins with `elfi-`; its
+image goes to `images/blog/elfi/`, without thumbnail. `pages/elfi.html` is
+written by hand: link the new post there.
+
 ## Golden master
 
 Rule: **nothing disappears undeclared.** Compared with a recorded state, added

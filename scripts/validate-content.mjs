@@ -150,6 +150,26 @@ export function validateTags(posts, tags) {
   return problems
 }
 
+/** What `npm run new:post` writes where only the author knows the value. */
+export const PLACEHOLDER = 'TODO(new:post)'
+
+/** A post that still carries a placeholder, in its record or in its body, is not ready. */
+export function validatePlaceholders(repoDir, posts) {
+  const problems = []
+  posts.forEach((post, index) => {
+    const entry = `#${index + 1} "${typeof post?.slug === 'string' ? post.slug : ''}"`
+    const reason = `still carries the placeholder ${PLACEHOLDER}: fill it in`
+    for (const [field, value] of Object.entries(post ?? {})) {
+      if (typeof value === 'string' && value.includes(PLACEHOLDER)) problems.push({ file: 'content/posts', entry, field, reason })
+    }
+    const body = path.join(repoDir, 'content/posts', `${post?.slug}.html`)
+    if (fs.existsSync(body) && fs.readFileSync(body, 'utf-8').includes(PLACEHOLDER)) {
+      problems.push({ file: `content/posts/${post.slug}.html`, entry, field: '(body)', reason })
+    }
+  })
+  return problems
+}
+
 const recordsIn = (dir) => fs.readdirSync(dir).filter((name) => name.endsWith('.json')).sort()
 const readFolder = (dir) => recordsIn(dir).map((name) => {
   try {
@@ -223,6 +243,7 @@ export function validateRepo(repoDir, schemaOf = loadValidator()) {
   problems.push(...validateReferences(loaded.talk ?? [], loaded.conference ?? []))
   // Without a vocabulary every tag would be wrong: the file's own problem says enough.
   if (loaded.tag) problems.push(...validateTags(loaded.post ?? [], loaded.tag))
+  problems.push(...validatePlaceholders(repoDir, loaded.post ?? []))
   const comments = validateComments(repoDir, schemaOf, loaded.post, loaded.character)
   problems.push(...comments.problems)
   return { problems, entries: entries + comments.entries }
