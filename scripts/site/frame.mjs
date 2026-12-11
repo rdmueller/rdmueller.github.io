@@ -63,7 +63,7 @@ export function renderNavbar(navSnippet, root, activeLabel, lang = 'de') {
 
 /**
  * @param pages  from the page to the folder pages/, e.g. "../" or ""
- * @param credit a line of the page's own after the rights, e.g. who took the photo
+ * @param credit HTML of the page's own after the rights, e.g. who took the photo
  */
 export function renderFooter(pages, year, lang = 'de', credit = '') {
   return `    <footer class="footer">
@@ -85,6 +85,7 @@ export function pagesFor(file) {
   return `${'../'.repeat(dirs.length)}pages/`
 }
 
+const ANY_PLACE = /<!--\s*site:(?:navbar|footer)/
 export const NAVBAR_PLACE = /^[ \t]*<!-- site:navbar -->$/m
 export const FOOTER_PLACE = /^[ \t]*<!-- site:footer(?: (.*?))? -->$/m
 
@@ -95,10 +96,16 @@ export const FOOTER_PLACE = /^[ \t]*<!-- site:footer(?: (.*?))? -->$/m
  * these places stays as it is.
  */
 export function withFrame(html, { navSnippet, file, year }) {
-  if (!NAVBAR_PLACE.test(html) && !FOOTER_PLACE.test(html)) return html
+  if (!ANY_PLACE.test(html)) return html
+  if (!NAVBAR_PLACE.test(html) || !FOOTER_PLACE.test(html)) {
+    throw new Error('a page marks both places, <!-- site:navbar --> and <!-- site:footer -->, each alone on its line')
+  }
   const lang = /<html[^>]*\slang="([^"]*)"/.exec(html)?.[1]
   if (!lang) throw new Error('the page names no language (<html lang>)')
-  return html
+  const framed = html
     .replace(NAVBAR_PLACE, () => renderNavbar(navSnippet, rootFor(file), activeLabelFor(file), lang))
     .replace(FOOTER_PLACE, (_, credit) => renderFooter(pagesFor(file), year, lang, credit))
+  // A second place, or one the pattern does not read, would reach the reader as a comment.
+  if (ANY_PLACE.test(framed)) throw new Error('a place for the frame is marked twice or misspelled')
+  return framed
 }

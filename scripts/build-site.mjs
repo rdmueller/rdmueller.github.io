@@ -18,7 +18,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import sharp from 'sharp'
 import { listFiles, NOT_SERVED } from './site/files.mjs'
 import { renderPostPage } from './site/post-page.mjs'
-import { FOOTER_PLACE, NAVBAR_PLACE, withFrame } from './site/frame.mjs'
+import { NAVBAR_PLACE, withFrame } from './site/frame.mjs'
 import { renderBlogIndex, renderFeed } from './site/blog-index.mjs'
 import { datesOf, renderButton, renderSitemap, renderTexts } from './site/derived.mjs'
 import { format, validateRepo } from './validate-content.mjs'
@@ -120,7 +120,7 @@ function htmlPages(repoDir, generated, frame) {
     if (built.has(file)) return { file, html: built.get(file), framed: false }
     const source = fs.readFileSync(path.join(repoDir, file), 'utf-8')
     try {
-      return { file, html: withFrame(source, { ...frame, file }), framed: NAVBAR_PLACE.test(source) || FOOTER_PLACE.test(source) }
+      return { file, html: withFrame(source, { ...frame, file }), framed: NAVBAR_PLACE.test(source) }
     } catch (error) {
       throw new Error(`${file}: ${error.message} (menu: scripts/nav-snippet.html, rules: scripts/site/frame.mjs)`)
     }

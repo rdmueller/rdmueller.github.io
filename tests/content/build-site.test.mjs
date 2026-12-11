@@ -400,10 +400,37 @@ test('#253: the language of the page decides the language of its frame; a page m
   const home = cheerio.load(withFrame(SOURCE('de', '<!-- site:footer Foto: Johannes Schäfer. -->'), { navSnippet: NAV, file: 'index.html', year: 2031 }))
   assert.equal(home('footer.footer p').text(), '© 2031 Ralf D. Müller. Alle Rechte vorbehalten. Foto: Johannes Schäfer.')
   assert.throws(() => withFrame(SOURCE('fr'), { navSnippet: NAV, file: 'a.html', year: 2031 }), /no texts for the language "fr"/)
-  assert.throws(() => withFrame('<html><body>\n<!-- site:navbar -->\n</body></html>', { navSnippet: NAV, file: 'a.html', year: 2031 }), /names no language/)
+  assert.throws(() => withFrame('<html><body>\n<!-- site:navbar -->\n<!-- site:footer -->\n</body></html>', { navSnippet: NAV, file: 'a.html', year: 2031 }), /names no language/)
   // The posts follow the same rule.
   assert.equal(cheerio.load(page())('footer.footer p').text(), '© 2026 Ralf D. Müller. All rights reserved.')
   assert.equal(cheerio.load(page({ post: { ...POST, lang: 'de' } }))('.mobile-menu-btn').attr('aria-label'), 'Menü öffnen')
+})
+
+test('#253: a page that marks one place only, a place twice or a misspelled place stops the build', async () => {
+  const frame = { navSnippet: NAV, file: 'a.html', year: 2031 }
+  assert.throws(() => withFrame('<html lang="de"><body>\n<!-- site:navbar -->\n</body></html>', frame), /marks both places/)
+  assert.throws(() => withFrame('<html lang="de"><body><!-- site:navbar -->\n<!-- site:footer -->\n</body></html>', frame), /marks both places/)
+  assert.throws(() => withFrame(SOURCE('de').replace('<main>', '<!-- site:navbar -->\n<main>'), frame), /twice or misspelled/)
+  assert.throws(() => withFrame(SOURCE('de', '<!-- site:footer -->\n<!--  site:footer -->'), frame), /twice or misspelled/)
+  const { repo, write, remove } = tempRepo()
+  try {
+    write('pages/talks.html', '<html lang="de"><head><title>T</title></head><body>\n<!-- site:navbar -->\n</body></html>')
+    await assert.rejects(renderSite(repo), /pages\/talks\.html: a page marks both places/)
+  } finally {
+    remove()
+  }
+})
+
+test('#253 AC: every page of the built site has one menu bar and one footer, and no place is left', async () => {
+  const pages = (await renderSite(REPO)).filter((page) => page.file.endsWith('.html'))
+  assert.ok(pages.length > 120)
+  for (const { file, html } of pages) {
+    const $ = cheerio.load(html)
+    assert.equal($('nav.navbar').length, 1, file)
+    assert.equal($('footer.footer').length, 1, file)
+    assert.equal($('nav.navbar .nav-links li').length, 8, file)
+    assert.doesNotMatch(html, /site:navbar|site:footer/, file)
+  }
 })
 
 test('#253: the footer reaches the legal pages from every depth', () => {
@@ -415,7 +442,7 @@ test('#253 AC: a new entry in the one menu file reaches every page with the next
   const { repo, write, remove } = tempRepo()
   try {
     write('pages/talks.html', '<html lang="de"><head><title>Talks</title></head><body>\n<!-- site:navbar -->\n<main><p>Talks.</p></main>\n<!-- site:footer -->\n</body></html>')
-    write('index.html', '<html lang="de"><head><title>Home</title></head><body>\n<!-- site:navbar -->\n<main>\n  <!-- talkitover:start -->\n  <!-- talkitover:end -->\n</main></body></html>\n')
+    write('index.html', '<html lang="de"><head><title>Home</title></head><body>\n<!-- site:navbar -->\n<main>\n  <!-- talkitover:start -->\n  <!-- talkitover:end -->\n</main>\n<!-- site:footer -->\n</body></html>\n')
     write('scripts/nav-snippet.html', NAV.replace('</ul>', '    <li><a href="{ROOT}pages/new.html">Brand new</a></li>\n            </ul>'))
     const pages = new Map((await renderSite(repo)).map((page) => [page.file, page.html]))
     for (const [file, href] of [['index.html', 'pages/new.html'], ['pages/talks.html', '../pages/new.html'], ['pages/blog.html', '../pages/new.html'], ['pages/blog/a.html', '../../pages/new.html']]) {

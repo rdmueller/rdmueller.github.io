@@ -9,7 +9,7 @@ const REQUIRED = [
 export default {
   id: 'INV-02',
   title: 'every page links to Impressum and Datenschutz',
-  hint: 'use the footer of pages/blog.html (<footer class="footer">) — it links to impressum.html and datenschutz.html.',
+  hint: 'mark the place <!-- site:footer --> in the page: the build puts the footer there (scripts/site/frame.mjs) — it links to impressum.html and datenschutz.html.',
   // A redirect stub shows nothing; the page it leads to carries the links.
   appliesTo: (page) => !page.isRedirect,
   check(page) {
