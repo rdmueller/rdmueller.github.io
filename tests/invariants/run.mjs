@@ -17,7 +17,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { listPages, readPage } from '../lib/site.mjs'
+import { listFiles, listPages, readPage, siteOf } from '../lib/site.mjs'
 import { ratchet, violationsOf, report, grown } from './ratchet.mjs'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
@@ -65,6 +65,8 @@ async function main(args) {
   // An empty directory violates nothing. Pruning against it would wipe the baselines.
   if (!pages.length) throw new Error(`no pages found in ${siteDir}`)
 
+  const site = siteOf(listFiles(siteDir), pages)
+
   const output = []
   let failed = false
   const fail = (text) => {
@@ -74,22 +76,33 @@ async function main(args) {
 
   for (const check of checks) {
     const file = path.join(BASELINE_DIR, `${check.id}.json`)
-    const violations = violationsOf(check, pages)
-    const violating = violations.map((v) => v.page)
     let baseline = readBaseline(file)
-
-    if (options.init === check.id) {
-      if (baseline) {
-        fail(`${check.id}: baseline exists already — --init refused.`)
+    if (!baseline && options.init !== check.id) {
+      fail(`${check.id} FAILED — no baseline. Create it once: npm run check -- --init ${check.id}`)
+      continue
+    }
+    if (baseline && options.init === check.id) {
+      fail(`${check.id}: baseline exists already — --init refused.`)
+      continue
+    }
+    // A check that needs a browser measures all pages at once, before it judges them.
+    // If it cannot, it fails alone: the other invariants still report.
+    if (check.prepare) {
+      try {
+        await check.prepare(siteDir, pages)
+      } catch (error) {
+        fail(`${check.id} FAILED — the pages could not be measured: ${error.message.split('\n')[0]}\n` +
+          '  Is the browser installed? npx playwright install chromium')
         continue
       }
+    }
+    const violations = violationsOf(check, pages, site)
+    const violating = violations.map((v) => v.page)
+
+    if (options.init === check.id) {
       writeBaseline(file, violating)
       baseline = violating
       output.push(`${check.id}: baseline created with ${violating.length} page(s).`)
-    }
-    if (!baseline) {
-      fail(`${check.id} FAILED — no baseline. Create it once: npm run check -- --init ${check.id}`)
-      continue
     }
 
     if (options.base) {

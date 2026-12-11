@@ -18,9 +18,11 @@ function sandbox(baseline) {
   fs.mkdirSync(path.join(dir, 'site', 'pages'), { recursive: true })
   fs.writeFileSync(path.join(dir, 'site', 'pages', 'good.html'), LINKS)
   fs.writeFileSync(path.join(dir, 'site', 'pages', 'bad.html'), '<p>no links</p>')
-  // The sandbox site violates nothing but INV-02: the other baselines start empty.
-  const baselines = path.join(dir, 'tests/invariants/baseline')
-  for (const name of fs.readdirSync(baselines)) fs.writeFileSync(path.join(baselines, name), '[]')
+  // The runner is tested with one invariant: the others leave the sandbox.
+  for (const sub of ['checks', 'baseline']) {
+    const folder = path.join(dir, 'tests/invariants', sub)
+    for (const name of fs.readdirSync(folder)) if (!/^inv-02/i.test(name)) fs.rmSync(path.join(folder, name))
+  }
   const file = path.join(dir, 'tests/invariants/baseline/INV-02.json')
   if (baseline === null) fs.rmSync(file)
   else fs.writeFileSync(file, JSON.stringify(baseline))
@@ -89,4 +91,27 @@ test('#239: a baseline that grew compared with the base revision fails', () => {
   assert.equal(box.run('site', '--baseline-may-not-grow', 'base').status, 0)
   fs.rmSync(path.join(base, 'INV-02.json'))
   assert.equal(box.run('site', '--baseline-may-not-grow', 'base').status, 0, 'new invariant: no baseline in the base')
+})
+
+test('#242: a check that cannot measure fails alone, the others still report', () => {
+  const box = sandbox(['pages/bad.html'])
+  fs.writeFileSync(path.join(box.dir, 'tests/invariants/checks/inv-99-broken.mjs'),
+    "export default { id: 'INV-99', title: 'x', prepare() { throw new Error('no browser') }, check() { return null } }")
+  fs.writeFileSync(path.join(box.dir, 'tests/invariants/baseline/INV-99.json'), '[]')
+  const result = box.run('site')
+  assert.equal(result.status, 1)
+  assert.match(result.stdout, /INV-02 ok/)
+  assert.match(result.stdout, /INV-99 FAILED — the pages could not be measured: no browser/)
+})
+
+test('#241, #242: a check gets the site, and prepare runs before it judges', () => {
+  const box = sandbox(['pages/bad.html'])
+  fs.writeFileSync(path.join(box.dir, 'tests/invariants/checks/inv-98-probe.mjs'),
+    `export default { id: 'INV-98', title: 'x',
+       async prepare(siteDir, pages) { this.count = pages.length },
+       check(page, site) { return site.has('pages/good.html') && site.anchorsOf(page.path) && this.count === 2 ? null : 'probe failed' } }`)
+  fs.writeFileSync(path.join(box.dir, 'tests/invariants/baseline/INV-98.json'), '[]')
+  const result = box.run('site')
+  assert.equal(result.status, 0, result.stdout)
+  assert.match(result.stdout, /INV-98 ok/)
 })

@@ -23,8 +23,18 @@ baseline in `invariants/baseline/` that lists the pages known to violate it.
 
 | ID | Invariant |
 |---|---|
+| INV-01 | Content is present without JavaScript: at least 95 % of the text of `<main>` |
 | INV-02 | Every page links to Impressum and Datenschutz |
 | INV-03 | Pages contact only hosts the privacy policy names |
+| INV-07 | No broken internal link or anchor, valid HTML (a small rule set of html-validate) |
+
+### INV-01: content without JavaScript
+
+The check renders every page twice in a browser, with and without JavaScript,
+and compares the length of the visible text of `<main>`. Requests that leave
+the site are refused in both runs, so the result does not depend on the
+network. `npm run check` therefore needs the browser:
+`npx playwright install chromium`.
 
 ### INV-03: allowed hosts
 
