@@ -1,15 +1,21 @@
 import fs from 'node:fs'
 import path from 'node:path'
+import { shareImage } from '../../../scripts/site/share.mjs'
 import { comparable, same, sourcesOfDocument } from '../../../scripts/extract-post-metadata.mjs'
 
 const POST = /^pages\/blog\/([^/]+)\.html$/
+
+const SHARED = new Set(['og:image', 'twitter:image'])
+/** What a place of the page has to say: the record, but a link preview names a raster picture for an SVG hero. */
+const expected = (record, field, source) =>
+  (field === 'image' && SHARED.has(source) && typeof record.image === 'string' ? shareImage(record.image) : record[field])
 
 /** Where the article says something else than its record: "title: <title>, og:title". */
 export function divergence(record, sources) {
   const found = []
   for (const [field, bySource] of Object.entries(sources)) {
     const off = Object.entries(bySource)
-      .filter(([, value]) => value !== undefined && (record[field] === undefined || !same(comparable(field, value), comparable(field, record[field]))))
+      .filter(([source, value]) => value !== undefined && (record[field] === undefined || !same(comparable(field, value), comparable(field, expected(record, field, source)))))
       .map(([source]) => source)
     if (off.length) found.push(`${field}: ${off.join(', ')}`)
   }

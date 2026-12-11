@@ -67,3 +67,14 @@ test('INV-10 (#247): a record that cannot be read fails its page by name', () =>
   assert.match(probe.check(page(article())), /^content\/posts\/a\.json cannot be read: /)
   fs.rmSync(dir, { recursive: true })
 })
+
+test('INV-10 (#251): a post with an SVG hero names the raster fallback in its link preview, and only there', () => {
+  const svg = { ...RECORD, image: 'images/blog/a.svg' }
+  const shared = (preview, hero) => article().replace('https://rdmueller.github.io/images/blog/a.png', preview).replace('../../images/blog/a.png', hero)
+  withRecords([svg], (probe) => {
+    assert.equal(probe.check(page(shared('https://rdmueller.github.io/images/ralf-mueller.jpg', '../../images/blog/a.svg'))), null)
+    assert.match(probe.check(page(shared('https://rdmueller.github.io/images/blog/a.svg', '../../images/blog/a.svg'))), /image: og:image/)
+    assert.match(probe.check(page(shared('https://rdmueller.github.io/images/ralf-mueller.jpg', '../../images/ralf-mueller.jpg'))), /image: /)
+  })
+  withRecords([RECORD], (probe) => assert.match(probe.check(page(article().replace('https://rdmueller.github.io/images/blog/a.png', 'https://rdmueller.github.io/images/ralf-mueller.jpg'))), /image: og:image/))
+})

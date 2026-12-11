@@ -5,11 +5,10 @@
  */
 import { renderSection } from '../render-comments.mjs'
 import { escapeHtml, longDate, jsonForScript } from './html.mjs'
+import { shareImage } from './share.mjs'
 
 export const SITE_URL = 'https://rdmueller.github.io/'
 const AUTHOR = 'Ralf D. Müller'
-/** Link previews of LinkedIn, Facebook and X show no SVG: a post with an SVG hero is shared with this picture. */
-const SHARE_FALLBACK = 'images/ralf-mueller.jpg'
 /** From pages/blog/<slug>.html to the site root. */
 const ROOT = '../../'
 
@@ -52,7 +51,7 @@ function renderHead(post, series, style) {
     inLanguage: post.lang,
     author: { '@type': 'Person', name: AUTHOR, url: SITE_URL },
   }
-  const share = image && /\.svg$/i.test(post.image) ? `${SITE_URL}${SHARE_FALLBACK}` : image
+  const share = image && `${SITE_URL}${shareImage(post.image)}`
   const imageMeta = (property) => (share ? `\n    <meta ${property} content="${escapeHtml(share)}">` : '')
   return `<head>
     <meta charset="UTF-8">
