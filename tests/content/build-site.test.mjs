@@ -12,6 +12,7 @@ import { renderNav, renderPostPage } from '../../scripts/site/post-page.mjs'
 import { activeLabelFor, fillPlaces, pagesFor, rootFor, withFrame, withStyles } from '../../scripts/site/frame.mjs'
 import { longDate, jsonForScript } from '../../scripts/site/html.mjs'
 import { listFiles } from '../lib/site.mjs'
+import { builtSite } from '../lib/built.mjs'
 
 // Story #250: one post travels from its content file through every stage into the built site.
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
@@ -502,4 +503,18 @@ test('#253 AC: no hand-written page carries its own <style>, and every rule set 
   assert.deepEqual(sources.filter(([, html]) => /<style[\s>]/.test(html)).map(([file]) => file), [])
   const asked = new Set(sources.flatMap(([, html]) => [...html.matchAll(/<!-- site:style ([^>]*?) -->/g)].flatMap((found) => found[1].split(' '))))
   assert.deepEqual(Object.keys(loadStyles(REPO)).filter((name) => !asked.has(name)), [])
+})
+
+// Both builds share .cache/images: this proves the pages reproducible, not the image encoder.
+test('#244 INV-09: building twice yields the same site, byte for byte', async () => {
+  const first = await builtSite()
+  const second = fs.mkdtempSync(path.join(os.tmpdir(), 'site-'))
+  try {
+    await build(REPO, second)
+    const files = listFiles(first)
+    assert.deepEqual(listFiles(second), files)
+    assert.deepEqual(files.filter((file) => !fs.readFileSync(path.join(first, file)).equals(fs.readFileSync(path.join(second, file)))), [])
+  } finally {
+    fs.rmSync(second, { recursive: true, force: true })
+  }
 })
