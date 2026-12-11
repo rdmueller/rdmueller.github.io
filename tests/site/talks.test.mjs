@@ -69,6 +69,9 @@ test('#223 AC: with JavaScript the years are tabs: one year shown, roles set, ar
   assert.equal(await tabs.last().getAttribute('aria-selected'), 'true')
   await tab.keyboard.press('Home')
   assert.equal(await tabs.first().getAttribute('aria-selected'), 'true')
+  await tabs.nth(3).focus()
+  await tab.keyboard.press(' ')
+  assert.equal(await tabs.nth(3).getAttribute('aria-selected'), 'true')
   await tabs.nth(2).click()
   assert.equal(await tabs.nth(2).getAttribute('aria-selected'), 'true')
   assert.equal(new URL(tab.url()).hash, '') // a click switches the tab, it does not jump
@@ -79,6 +82,9 @@ test('#223: a link to a year opens that year', async () => {
   const { tab, close } = await open('pages/talks.html#talks-2019')
   assert.equal(await tab.locator('[role="tabpanel"]:not([hidden])').getAttribute('id'), 'talks-2019')
   assert.equal(await tab.locator('[role="tab"][aria-selected="true"]').textContent(), '2019')
+  // The tabs are in view, below the fixed menu bar.
+  const top = await tab.locator('#tabs-nav').evaluate((nav) => nav.getBoundingClientRect().top)
+  assert.ok(top > 50 && top < 300, `tabs at ${top}px`)
   await close()
 })
 

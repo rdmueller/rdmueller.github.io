@@ -9,7 +9,7 @@ import { execFileSync } from 'node:child_process'
 import { build, loadPosts, main, parseArgs, prepareOutput, renderSite, MARKER } from '../../scripts/build-site.mjs'
 import { NOT_SERVED } from '../../scripts/site/files.mjs'
 import { renderNav, renderPostPage } from '../../scripts/site/post-page.mjs'
-import { activeLabelFor, pagesFor, rootFor, withFrame } from '../../scripts/site/frame.mjs'
+import { activeLabelFor, fillPlaces, pagesFor, rootFor, withFrame } from '../../scripts/site/frame.mjs'
 import { longDate, jsonForScript } from '../../scripts/site/html.mjs'
 import { listFiles } from '../lib/site.mjs'
 
@@ -462,4 +462,10 @@ test('#253 AC: a new entry in the one menu file reaches every page with the next
   } finally {
     remove()
   }
+})
+
+test('#223: a place marked twice stops the build; a value is inserted as it is', () => {
+  assert.throws(() => fillPlaces('<!-- site:talks -->\n<p><!-- site:talks --></p>', { talks: 'x' }), /<!-- site:talks --> is marked twice/)
+  assert.equal(fillPlaces('  <!-- site:talks -->\n<p>Über <!-- site:count --> Vorträge</p>', { talks: '<ul>$&</ul>', count: '7' }), '<ul>$&</ul>\n<p>Über 7 Vorträge</p>')
+  assert.equal(fillPlaces('<p>none</p>', { talks: 'x' }), '<p>none</p>')
 })

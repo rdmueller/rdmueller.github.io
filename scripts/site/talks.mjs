@@ -20,12 +20,14 @@ export const newestFirst = (talks) => talks.map((talk, index) => ({ talk, index 
   .sort((a, b) => b.talk.date.localeCompare(a.talk.date) || a.index - b.index).map(({ talk }) => talk)
 
 /**
- * The conferences a talk belongs to: those that name its event as an alias,
+ * The conferences a talk belongs to. A talk that names a conference by id
+ * belongs to that one. Otherwise: those that name its event as an alias,
  * whatever the letter case. An event held by two conferences names both,
  * separated by " / " ("OOP / Code Days"), and belongs to each. The one rule
  * for every page; an alias belongs to one conference (validate-content).
  */
 export function conferencesOf(talk, conferences) {
+  if (talk.conference) return conferences.filter((conference) => conference.id === talk.conference)
   const event = talk.event?.trim().toLowerCase()
   if (!event) return []
   const names = new Set([event, ...event.split(' / ')])
@@ -33,6 +35,8 @@ export function conferencesOf(talk, conferences) {
 }
 
 const isExternal = (url) => /^https?:\/\//.test(url)
+/** An address of the data as a page at `root` has to write it: one on this site is relative to the root. */
+const from = (root, address) => (isExternal(address) ? address : root + address)
 
 // ─── pages/talks.html ────────────────────────────────────────────────────────
 
@@ -40,7 +44,7 @@ function renderTalk(talk, conferences, root) {
   const { day, month } = partsOf(talk.date)
   const conference = conferencesOf(talk, conferences).find((candidate) => candidate.logo)
   const logo = conference
-    ? `<img src="${escapeHtml(root + conference.logo)}" alt="${escapeHtml(conference.name)}" class="talk-conf-logo${conference.inverted ? ' conf-logo-inverted' : ''}" width="120" height="40" loading="lazy">`
+    ? `<img src="${escapeHtml(from(root, conference.logo))}" alt="${escapeHtml(conference.name)}" class="talk-conf-logo${conference.inverted ? ' conf-logo-inverted' : ''}" width="120" height="40" loading="lazy">`
     : ''
   const where = [talk.event, talk.location].filter(Boolean).join(', ')
   const links = []
@@ -52,13 +56,13 @@ function renderTalk(talk, conferences, root) {
   // main.js opens YouTube videos in the lightbox; without JavaScript the link leads to the video.
   if (talk.video) links.push(`<a href="${escapeHtml(talk.video)}" target="_blank" rel="noopener" data-youtube>Video</a>`)
   return `                            <article class="talk-item">
-                                <div class="talk-date"><span class="day">${day}</span><span class="month">${MONTHS_SHORT[Number(month) - 1]}</span></div>
+                                <div class="talk-date"><span class="day">${day}</span> <span class="month">${MONTHS_SHORT[Number(month) - 1]}</span></div>
                                 <div class="talk-logo">${logo}</div>
                                 <div class="talk-info">
                                     <span class="talk-type">${escapeHtml(talk.type)}</span>
                                     <h3 class="talk-title">${escapeHtml(talk.title)}</h3>${where ? `
                                     <p class="talk-event">${escapeHtml(where)}</p>` : ''}${links.length ? `
-                                    <div class="talk-links">${links.join('')}</div>` : ''}
+                                    <div class="talk-links">${links.join(' ')}</div>` : ''}
                                 </div>
                             </article>`
 }
@@ -117,10 +121,11 @@ function renderCard({ conference, stats }, root) {
   const badge = conference.role
     ? `<span class="conf-badge">${escapeHtml(conference.role)}</span>`
     : stats
-      ? `<span class="conf-badge">${stats.count}× Speaker</span><span class="conf-years">${stats.minYear === stats.maxYear ? stats.minYear : `${stats.minYear}–${stats.maxYear}`}</span>`
+      ? `<span class="conf-badge">${stats.count}× Speaker</span> <span class="conf-years">${stats.minYear === stats.maxYear ? stats.minYear : `${stats.minYear}–${stats.maxYear}`}</span>`
       : ''
   return `                <button type="button" class="conference-card" data-conference="${escapeHtml(conference.id)}" aria-label="Details zu ${escapeHtml(conference.name)}">
-                    <img src="${escapeHtml(root + conference.logo)}" alt="${escapeHtml(conference.name)}" class="${logoClass(conference)}" width="150" height="50" loading="lazy">
+                    <img src="${escapeHtml(from(root, conference.logo))}" alt="${escapeHtml(conference.name)}" class="${logoClass(conference)}" width="150" height="50" loading="lazy">
+                    <span class="visually-hidden">${escapeHtml(conference.name)},</span>
                     <span class="conf-location">${escapeHtml(conference.location ?? '')}</span>${badge ? `
                     <span class="conf-stats">${badge}</span>` : ''}
                 </button>`
@@ -138,13 +143,13 @@ function renderDetails({ conference, stats }, root) {
     const { year, month, day } = partsOf(talk.date)
     const title = escapeHtml(talk.title)
     const linked = talk.url
-      ? `<a href="${escapeHtml(isExternal(talk.url) ? talk.url : root + talk.url)}"${isExternal(talk.url) ? ' target="_blank" rel="noopener"' : ''}>${title}</a>`
+      ? `<a href="${escapeHtml(from(root, talk.url))}"${isExternal(talk.url) ? ' target="_blank" rel="noopener"' : ''}>${title}</a>`
       : title
     const video = talk.video ? ` <a href="${escapeHtml(talk.video)}" target="_blank" rel="noopener" class="video-link" aria-label="Video: ${title}">▶</a>` : ''
-    return `<li><span class="talk-date">${day}.${month}.${year}</span><span class="talk-type">${escapeHtml(talk.type)}</span><span class="talk-title">${linked}${video}</span></li>`
+    return `<li><span class="talk-date">${day}.${month}.${year}</span> <span class="talk-type">${escapeHtml(talk.type)}</span> <span class="talk-title">${linked}${video}</span></li>`
   }
   return {
-    header: `<img src="${escapeHtml(root + conference.logo)}" alt="${escapeHtml(conference.name)}" class="${logoClass(conference)}">` +
+    header: `<img src="${escapeHtml(from(root, conference.logo))}" alt="${escapeHtml(conference.name)}" class="${logoClass(conference)}">` +
       `<h3 id="conf-lightbox-title">${escapeHtml(conference.name)}</h3><p>${place}</p>`,
     body: stats ? `<ul class="conf-talks-list">${stats.talks.map(item).join('')}</ul>` : '<p>Keine Talks gefunden.</p>',
   }

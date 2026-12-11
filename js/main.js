@@ -197,6 +197,8 @@
             card.addEventListener('click', function() {
                 opener = card;
                 load().then(all => {
+                    // The reader has moved on while the file was loading: do not pull them back.
+                    if (document.activeElement !== card) return;
                     const entry = all[card.getAttribute('data-conference')];
                     if (!entry) return;
                     // Both parts are HTML the build wrote from the site's own data, escaped there.

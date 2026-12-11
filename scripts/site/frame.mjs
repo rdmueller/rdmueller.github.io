@@ -98,6 +98,7 @@ export const FOOTER_PLACE = /^[ \t]*<!-- site:footer(?: (.*?))? -->$/m
 export function fillPlaces(html, places) {
   let filled = html
   for (const [name, value] of Object.entries(places)) {
+    if (html.split(`<!-- site:${name} -->`).length > 2) throw new Error(`the place <!-- site:${name} --> is marked twice`)
     filled = filled.replace(new RegExp(`^[ \\t]*<!-- site:${name} -->$`, 'gm'), () => value).replaceAll(`<!-- site:${name} -->`, () => value)
   }
   return filled

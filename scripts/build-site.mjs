@@ -18,7 +18,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import sharp from 'sharp'
 import { listFiles, NOT_SERVED } from './site/files.mjs'
 import { renderPostPage } from './site/post-page.mjs'
-import { NAVBAR_PLACE, fillPlaces, withFrame } from './site/frame.mjs'
+import { NAVBAR_PLACE, fillPlaces, rootFor, withFrame } from './site/frame.mjs'
 import { renderConferenceCards, renderConferenceDetails, renderTalksList } from './site/talks.mjs'
 import { renderBlogIndex, renderFeed } from './site/blog-index.mjs'
 import { datesOf, renderButton, renderSitemap, renderTexts } from './site/derived.mjs'
@@ -104,12 +104,12 @@ export async function renderSite(repoDir, { year } = {}) {
   pages.push({ file: 'pages/blog/feed.xml', html: renderFeed(records) })
   const talks = readJson(path.join(repoDir, 'data/talks.json'))
   const conferences = readJson(path.join(repoDir, 'data/conferences.json'))
-  // What a hand-written page may ask for by name. Paths inside are written for the page that uses the place.
-  const places = {
-    talks: renderTalksList(talks, conferences, '../'),
+  // What a hand-written page may ask for by name. Addresses inside are written for the page that asks.
+  const places = (file) => ({
+    talks: renderTalksList(talks, conferences, rootFor(file)),
     'talks-count': String(talks.length),
-    conferences: renderConferenceCards(conferences, talks, ''),
-  }
+    conferences: renderConferenceCards(conferences, talks, rootFor(file)),
+  })
   pages.push({ file: 'data/conference-details.json', html: renderConferenceDetails(conferences, talks, '') })
   const all = htmlPages(repoDir, pages, { navSnippet, year, places })
   const framed = all.filter((page) => page.framed).map(({ file, html }) => ({ file, html }))
@@ -130,7 +130,7 @@ function htmlPages(repoDir, generated, frame) {
     if (built.has(file)) return { file, html: built.get(file), framed: false }
     const source = fs.readFileSync(path.join(repoDir, file), 'utf-8')
     try {
-      return { file, html: withFrame(fillPlaces(source, frame.places), { ...frame, file }), framed: NAVBAR_PLACE.test(source) }
+      return { file, html: withFrame(fillPlaces(source, frame.places(file)), { ...frame, file }), framed: NAVBAR_PLACE.test(source) }
     } catch (error) {
       throw new Error(`${file}: ${error.message} (menu: scripts/nav-snippet.html, rules: scripts/site/frame.mjs)`)
     }

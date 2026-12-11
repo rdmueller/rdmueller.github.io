@@ -33,6 +33,16 @@ test('#223: a talk belongs to the conferences that name its event as an alias; a
   assert.deepEqual(ids(TALKS[5]), []) // "JUG Nowhere" contains no alias as a whole
   assert.deepEqual(ids({ title: 'x', event: 'Land' }), []) // part of a name is no match
   assert.deepEqual(ids(TALKS[6]), [])
+  // A talk that names its conference by id belongs to that one, whatever its event says.
+  assert.deepEqual(ids({ title: 'x', event: 'JavaLand', conference: 'oop' }), ['oop'])
+})
+
+test('#223: a logo on another host keeps its address; one on this site is reached from the page', () => {
+  const far = [{ ...CONFERENCES[0], logo: 'https://cdn.example/land.png' }]
+  assert.equal(cheerio.load(renderTalksList(TALKS, far, '../'))('.talk-logo img').first().attr('src'), 'https://cdn.example/land.png')
+  assert.equal(cheerio.load(renderConferenceCards(far, TALKS, ''))('img').attr('src'), 'https://cdn.example/land.png')
+  assert.match(JSON.parse(renderConferenceDetails(far, TALKS, '')).land.header, /src="https:\/\/cdn\.example\/land\.png"/)
+  assert.equal(cheerio.load(renderConferenceCards(CONFERENCES, TALKS, '../'))('img').first().attr('src'), '../images/c/tv.png')
 })
 
 test('#223 AC: the list shows every talk under its year, newest first, with the values of its entry', () => {
@@ -82,6 +92,8 @@ test('#223 AC: the cards show the conferences with a logo, a role first, then th
   assert.equal(cards.eq(1).attr('aria-label'), 'Details zu Java & Land')
   assert.equal(cards.eq(1).find('img').attr('src'), 'images/c/land.png')
   assert.equal(cards.eq(1).find('.conf-location').text(), 'Brühl')
+  // The name is text of the card, so the text version of the page names the conference.
+  assert.equal(cards.eq(1).text().replace(/\s+/g, ' ').trim(), 'Java & Land, Brühl 3× Speaker 2019–2026')
   assert.deepEqual([cards.eq(1).find('.conf-badge').text(), cards.eq(1).find('.conf-years').text()], ['3× Speaker', '2019–2026'])
   assert.deepEqual([cards.eq(2).find('.conf-badge').text(), cards.eq(2).find('.conf-years').text()], ['1× Speaker', '2020'])
   assert.deepEqual([cards.eq(0).find('.conf-badge').text(), cards.eq(0).find('.conf-years').length], ['Co-Moderator', 0])
@@ -98,6 +110,7 @@ test('#223: what a card opens names the conference and lists its talks with thei
   const body = cheerio.load(details.land.body)
   assert.deepEqual(body('li').map((_, li) => body(li).children().map((__, part) => body(part).text()).get().join('|')).get(),
     ['02.03.2026|Workshop|Twice', '01.01.2026|Keynote|New Year <b> ▶', '19.03.2019|Talk|Old'])
+  assert.equal(body('li').first().text(), '02.03.2026 Workshop Twice')
   assert.equal(body('li').eq(2).find('a').attr('href'), 'https://land.example/old')
   assert.equal(body('.video-link').attr('aria-label'), 'Video: New Year <b>')
   assert.equal(cheerio.load(details.tv.body)('p').text(), 'Keine Talks gefunden.')
@@ -108,7 +121,7 @@ test('#223 AC: dates are the same in every time zone', () => {
   const inZone = (zone) => execFileSync(process.execPath, ['-e', script], { env: { ...process.env, TZ: zone }, encoding: 'utf-8' })
   const west = inZone('America/Los_Angeles')
   assert.equal(west, inZone('Pacific/Kiritimati'))
-  assert.match(west, /id="talks-2026"[^]*<span class="day">01<\/span><span class="month">Jan<\/span>/)
+  assert.match(west, /id="talks-2026"[^]*<span class="day">01<\/span> <span class="month">Jan<\/span>/)
   assert.deepEqual(newestFirst(TALKS).map((talk) => talk.date).slice(0, 3), ['2026-03-02', '2026-01-01', '2026-01-01'])
 })
 

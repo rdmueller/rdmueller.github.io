@@ -1519,7 +1519,17 @@ ul, ol {
     margin: var(--spacing-xl) 0 var(--spacing-md);
 }
 
-.tabs-enhanced .tab-year {
+/* A link to a year scrolls to its section: leave room for the fixed menu bar and, with tabs, for the row of years. */
+.tab-content {
+    scroll-margin-top: 6rem;
+}
+
+.tabs-enhanced .tab-content {
+    scroll-margin-top: 13rem;
+}
+
+.tabs-enhanced .tab-year,
+.visually-hidden {
     position: absolute;
     width: 1px;
     height: 1px;
