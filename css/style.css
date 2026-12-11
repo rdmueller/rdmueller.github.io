@@ -518,6 +518,35 @@ ul, ol {
     height: 100%;
 }
 
+/* A video in an article: a picture from this site, the player only after a click. */
+.video-facade {
+    text-align: center;
+    margin: 1.5em 0;
+}
+
+.video-facade a {
+    position: relative;
+    display: inline-block;
+    max-width: 100%;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    line-height: 0;
+}
+
+.video-facade img {
+    max-width: 100%;
+    height: auto;
+}
+
+.video-facade .play-icon {
+    opacity: 1;
+}
+
+.video-facade a:hover .play-icon,
+.video-facade a:focus-visible .play-icon {
+    background-color: var(--color-primary);
+}
+
 /* --------------------------------------------------------------------------
    Publications Section
    -------------------------------------------------------------------------- */

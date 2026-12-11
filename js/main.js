@@ -128,56 +128,106 @@
         });
     }
 
-    // YouTube Video Lightbox
-    const lightbox = document.getElementById('video-lightbox');
-    const iframe = document.getElementById('video-iframe');
-    const closeBtn = document.querySelector('.video-lightbox-close');
+    // YouTube video lightbox.
+    //
+    // A link with data-youtube opens its video in a lightbox. Without
+    // JavaScript it stays a normal link to YouTube. Nothing is requested
+    // from YouTube before the click; the player comes from
+    // youtube-nocookie.com. Links added later (talks list) work as well,
+    // because the click is caught on the document.
+    const YOUTUBE_ID = /^[\w-]{11}$/;
+    const youtubeIdOf = function(link) {
+        const given = link.getAttribute('data-youtube');
+        if (YOUTUBE_ID.test(given)) return given;
+        try {
+            const url = new URL(link.href);
+            const host = url.hostname.replace(/^www\./, '');
+            let id = null;
+            if (host === 'youtu.be') id = url.pathname.slice(1);
+            else if (host === 'youtube.com' || host === 'youtube-nocookie.com') {
+                id = url.searchParams.get('v') || (url.pathname.match(/^\/(?:embed|shorts|live)\/([^/?]+)/) || [])[1];
+            }
+            return YOUTUBE_ID.test(id) ? id : null;
+        } catch (e) {
+            return null;
+        }
+    };
+
+    let lightbox = null;
+    let lightboxFrame = null;
+    let lightboxClose = null;
     let previouslyFocusedElement = null;
 
-    if (lightbox && iframe) {
-        // Open lightbox on video link click
-        document.querySelectorAll('[data-youtube]').forEach(link => {
-            link.addEventListener('click', function(e) {
-                e.preventDefault();
-                previouslyFocusedElement = document.activeElement;
-                const videoId = this.getAttribute('data-youtube');
-                iframe.src = `https://www.youtube.com/embed/${videoId}?autoplay=1`;
-                lightbox.classList.add('active');
-                lightbox.setAttribute('aria-hidden', 'false');
-                document.body.style.overflow = 'hidden';
-                if (closeBtn) {
-                    closeBtn.focus();
-                }
-            });
-        });
+    const closeLightbox = function() {
+        if (!lightbox || !lightbox.classList.contains('active')) return;
+        lightbox.classList.remove('active');
+        lightbox.setAttribute('aria-hidden', 'true');
+        lightboxFrame.src = '';
+        document.body.style.overflow = '';
+        if (previouslyFocusedElement && typeof previouslyFocusedElement.focus === 'function') {
+            previouslyFocusedElement.focus();
+        }
+    };
 
-        // Close lightbox
-        function closeLightbox() {
-            lightbox.classList.remove('active');
+    // The lightbox is built on first use, so no page has to carry its markup.
+    const ensureLightbox = function() {
+        if (lightbox) return;
+        const english = document.documentElement.lang === 'en';
+        lightbox = document.getElementById('video-lightbox');
+        if (!lightbox) {
+            lightbox = document.createElement('div');
+            lightbox.id = 'video-lightbox';
+            lightbox.className = 'video-lightbox';
             lightbox.setAttribute('aria-hidden', 'true');
-            iframe.src = '';
-            document.body.style.overflow = '';
-            if (previouslyFocusedElement && typeof previouslyFocusedElement.focus === 'function') {
-                previouslyFocusedElement.focus();
-            }
+            const content = document.createElement('div');
+            content.className = 'video-lightbox-content';
+            content.setAttribute('role', 'dialog');
+            content.setAttribute('aria-modal', 'true');
+            content.setAttribute('aria-label', english ? 'Video player' : 'Video-Player');
+            const close = document.createElement('button');
+            close.className = 'video-lightbox-close';
+            close.setAttribute('aria-label', english ? 'Close' : 'Schließen');
+            close.textContent = '\u00d7';
+            const container = document.createElement('div');
+            container.className = 'video-container';
+            const frame = document.createElement('iframe');
+            frame.id = 'video-iframe';
+            frame.title = 'YouTube Video';
+            frame.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture');
+            frame.setAttribute('allowfullscreen', '');
+            container.appendChild(frame);
+            content.appendChild(close);
+            content.appendChild(container);
+            lightbox.appendChild(content);
+            document.body.appendChild(lightbox);
         }
-
-        if (closeBtn) {
-            closeBtn.addEventListener('click', closeLightbox);
-        }
-
+        lightboxFrame = lightbox.querySelector('iframe');
+        lightboxClose = lightbox.querySelector('.video-lightbox-close');
+        if (lightboxClose) lightboxClose.addEventListener('click', closeLightbox);
         lightbox.addEventListener('click', function(e) {
-            if (e.target === lightbox) {
-                closeLightbox();
-            }
+            if (e.target === lightbox) closeLightbox();
         });
+    };
 
-        document.addEventListener('keydown', function(e) {
-            if (e.key === 'Escape' && lightbox.classList.contains('active')) {
-                closeLightbox();
-            }
-        });
-    }
+    document.addEventListener('click', function(e) {
+        const link = e.target.closest ? e.target.closest('a[data-youtube]') : null;
+        // A click with a modifier key means "open elsewhere": leave it to the browser.
+        if (!link || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        const videoId = youtubeIdOf(link);
+        if (!videoId) return;
+        e.preventDefault();
+        ensureLightbox();
+        previouslyFocusedElement = link;
+        lightboxFrame.src = 'https://www.youtube-nocookie.com/embed/' + videoId + '?autoplay=1';
+        lightbox.classList.add('active');
+        lightbox.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
+        if (lightboxClose) lightboxClose.focus();
+    });
+
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') closeLightbox();
+    });
 
     // Heading anchors: auto-generate IDs and hover-visible permalinks on h2/h3
     // inside .article-content. Preserves any pre-existing id attributes.
