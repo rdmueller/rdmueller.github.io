@@ -1,0 +1,14 @@
+[
+  {
+    "author": "elfi",
+    "text": "Finally a model that can count to four paws. The old version kept turning me into something with five-and-a-half feet, which is humiliating for a creature with a documented breed standard. I had considered filing a formal complaint with OpenAI. The new model spared them the paperwork."
+  },
+  {
+    "author": "ringo",
+    "text": "Two things compounded here. The text encoder got better at parsing layered instructions — the box label, the book inside, the character constraints all at once. And the diffusion backbone got better at preserving small structural details across reruns. Both are training improvements, neither needs a paper. The interesting tells are the ones that show up in a comparison grid, not a press release — wait, where was I."
+  },
+  {
+    "author": "lala",
+    "text": "openai openai openai. self-host. flux, sdxl, comfyui. they count to four too. and they dont send your prompts to a vendor who can revoke your key at any time."
+  }
+]

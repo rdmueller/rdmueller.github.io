@@ -55,7 +55,7 @@ Two checks read the list:
 An entry with `pages` allows its host on those pages only.
 
 Limit: a refused script never runs. The hosts it would ask for in turn (the
-count of GoatCounter, the avatars of the comments) stay unseen and are listed
+count of GoatCounter) stay unseen and are listed
 by hand.
 
 A link a reader has to click is no contact. To embed something from another
@@ -97,7 +97,7 @@ commit message, with a reason:
 
 ```
 Golden-Expect: pages/** frameText footer unified (#227)
-Golden-Expect: data/comments.json file comments are static now (#256)
+Golden-Expect: data/discussions.json file comments are static now (#256)
 ```
 
 Format: `<page glob> [<category>] <reason>`. Without a category the declaration
