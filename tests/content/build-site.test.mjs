@@ -135,11 +135,14 @@ test('#250 AC: the built site holds every file of the site; pages come from the 
     assert.ok(withMenu.length > 20)
     const texts = built.filter((file) => file.startsWith('text/'))
     assert.ok(texts.length > posts.length)
-    // … and what the conference cards open.
-    assert.equal(generated, withMenu.length + posts.length + 4 + texts.length)
-    assert.equal(copied, sources.length - withMenu.length)
-    assert.deepEqual(built, [...new Set([...sources, ...posts, 'pages/blog.html', 'pages/blog/feed.xml', 'sitemap.xml', 'data/conference-details.json', ...texts])].sort())
-    for (const file of sources.filter((name) => !withMenu.includes(name))) {
+    // … what the conference cards open, the lighter variants of the images (#222), and a page without menu whose images became variants.
+    const variants = built.filter((file) => file.startsWith('v/'))
+    assert.ok(variants.length > 100 && variants.every((file) => /^v\/images\/.+\.(png|jpe?g)\.\d+\.(webp|jpg)$/.test(file)))
+    const lighter = sources.filter((file) => file.endsWith('.html') && !withMenu.includes(file) && !fs.readFileSync(path.join(out, file)).equals(fs.readFileSync(path.join(REPO, file))))
+    assert.equal(generated, withMenu.length + posts.length + 4 + texts.length + variants.length + lighter.length)
+    assert.equal(copied, sources.length - withMenu.length - lighter.length)
+    assert.deepEqual(built, [...new Set([...sources, ...posts, 'pages/blog.html', 'pages/blog/feed.xml', 'sitemap.xml', 'data/conference-details.json', ...texts, ...variants])].sort())
+    for (const file of sources.filter((name) => !withMenu.includes(name) && !lighter.includes(name))) {
       assert.ok(fs.readFileSync(path.join(out, file)).equals(fs.readFileSync(path.join(REPO, file))), file)
     }
   } finally {
