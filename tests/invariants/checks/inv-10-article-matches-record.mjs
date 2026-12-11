@@ -1,7 +1,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { shareImage } from '../../../scripts/site/share.mjs'
-import { comparable, same, sourcesOfDocument } from '../../../scripts/extract-post-metadata.mjs'
+import { comparable, same, sourcesOfDocument } from '../page-sources.mjs'
 
 const POST = /^pages\/blog\/([^/]+)\.html$/
 

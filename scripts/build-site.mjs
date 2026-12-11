@@ -19,6 +19,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import sharp from 'sharp'
 import { listFiles, NOT_SERVED } from './site/files.mjs'
 import { renderPostPage } from './site/post-page.mjs'
+import { renderBlogIndex, renderFeed } from './site/blog-index.mjs'
 import { format, validateRepo } from './validate-content.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
@@ -86,7 +87,8 @@ export async function renderSite(repoDir, { year } = {}) {
   const characters = Object.fromEntries(readJson(path.join(repoDir, 'data/characters.json')).map((c) => [c.id, c]))
   const navSnippet = fs.readFileSync(path.join(repoDir, 'scripts/nav-snippet.html'), 'utf-8')
   const pages = []
-  for (const { post, body, style, comments } of loadPosts(repoDir)) {
+  const posts = loadPosts(repoDir)
+  for (const { post, body, style, comments } of posts) {
     const hero = await sizeOf(repoDir, post.image)
     try {
       pages.push({ file: `pages/blog/${post.slug}.html`, html: renderPostPage({ post, body, style, hero, comments, characters, navSnippet, year }) })
@@ -94,6 +96,10 @@ export async function renderSite(repoDir, { year } = {}) {
       throw new Error(`content/posts/${post.slug}.json: ${error.message}`)
     }
   }
+  const records = posts.map(({ post }) => post)
+  const hasFile = (file) => fs.existsSync(path.join(repoDir, file))
+  pages.push({ file: 'pages/blog.html', html: renderBlogIndex({ posts: records, navSnippet, hasFile, year }) })
+  pages.push({ file: 'pages/blog/feed.xml', html: renderFeed(records) })
   return pages
 }
 

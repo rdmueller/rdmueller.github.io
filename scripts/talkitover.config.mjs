@@ -5,7 +5,7 @@
  *
  * Der Generator (talkitover-build.mjs) bleibt unverändert. Hier stehen nur die
  * Werte dieser Site und die beiden Stellen, an denen sie ihre Daten hat:
- * die Datumsangaben aus sitemap.xml bzw. data/blog.json und der Knopf auf der
+ * die Datumsangaben aus sitemap.xml und der Knopf auf der
  * Startseite.
  */
 import fs from 'node:fs'

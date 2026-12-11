@@ -6,9 +6,10 @@
 import { renderSection } from '../render-comments.mjs'
 import { escapeHtml, longDate, jsonForScript } from './html.mjs'
 import { shareImage } from './share.mjs'
+import { AUTHOR, SITE_URL, renderFooter, renderNav, renderNavbar } from './frame.mjs'
 
-export const SITE_URL = 'https://rdmueller.github.io/'
-const AUTHOR = 'Ralf D. Müller'
+export { renderNav, SITE_URL }
+
 /** From pages/blog/<slug>.html to the site root. */
 const ROOT = '../../'
 
@@ -22,14 +23,6 @@ const RENDERED = new Set([
 const SERIES = {
   ralf: { suffix: ` | ${AUTHOR}`, navLabel: "Ralf's Corner", back: { href: '../blog.html', de: '← Zurück zum Blog', en: '← Back to Blog' } },
   elfi: { suffix: " | Elfi's Corner", navLabel: "Elfi's Corner", back: { href: '../elfi.html', de: "← Zurück zu Elfi's Corner", en: "← Back to Elfi's Corner" } },
-}
-
-/** The menu of the site for a page at `root`, the entry `activeLabel` marked. */
-export function renderNav(snippet, root, activeLabel) {
-  const list = snippet.slice(snippet.indexOf('<ul')).trim().replaceAll('{ROOT}', root)
-  const marked = list.replace(`>${activeLabel}</a>`, ` class="active">${activeLabel}</a>`)
-  if (activeLabel && marked === list) throw new Error(`the menu has no entry "${activeLabel}"`)
-  return marked
 }
 
 function renderHead(post, series, style) {
@@ -128,17 +121,7 @@ export function renderPostPage({ post, body, style = '', hero = null, comments =
 <html lang="${escapeHtml(post.lang)}">
 ${renderHead(post, series, style)}
 <body>
-    <nav class="navbar">
-        <div class="container">
-            <a href="${ROOT}index.html" class="logo">${AUTHOR}</a>
-            ${renderNav(navSnippet, ROOT, series.navLabel)}
-            <button class="mobile-menu-btn" aria-label="Menü öffnen">
-                <span></span>
-                <span></span>
-                <span></span>
-            </button>
-        </div>
-    </nav>
+${renderNavbar(navSnippet, ROOT, series.navLabel)}
 
     <main class="article-page">
         <article class="container">
@@ -163,15 +146,7 @@ ${tags}
         </article>
     </main>
 
-    <footer class="footer">
-        <div class="container">
-            <p>&copy; <span class="current-year">${year}</span> ${AUTHOR}. Alle Rechte vorbehalten.</p>
-            <nav class="footer-nav">
-                <a href="../impressum.html">Impressum</a>
-                <a href="../datenschutz.html">Datenschutz</a>
-            </nav>
-        </div>
-    </footer>
+${renderFooter('../', year)}
 
     <script src="${ROOT}js/main.js"></script>
 </body>
