@@ -6,6 +6,7 @@
 import { renderSection } from './comments.mjs'
 import { escapeHtml, longDate, jsonForScript } from './html.mjs'
 import { shareImage } from './share.mjs'
+import { withHeadingAnchors } from './headings.mjs'
 import { AUTHOR, SITE_URL, renderFooter, renderNav, renderNavbar } from './frame.mjs'
 
 export { renderNav, SITE_URL }
@@ -101,7 +102,8 @@ function renderDiscuss(post) {
 
 /**
  * @param post        the record (content/schemas/post.schema.json)
- * @param body        the blocks of the article as HTML (div.article-content and what stands beside it), indented as on the page
+ * @param body        the blocks of the article as HTML (div.article-content and what stands beside it), indented as on the page;
+ *                    its h2 and h3 get id and permalink
  * @param style       CSS of this post alone, or ''
  * @param hero        { width, height } of the image, or null
  * @param comments    the comments of the post (content/schemas/comment.schema.json)
@@ -133,7 +135,7 @@ ${renderNavbar(navSnippet, ROOT, series.navLabel, post.lang)}
                 <h1>${escapeHtml(post.title)}</h1>${post.subtitle ? `\n                <p class="article-subtitle">${escapeHtml(post.subtitle)}</p>` : ''}
             </header>
 ${renderHero(post, hero)}
-${body.replace(/\s+$/, '')}
+${withHeadingAnchors(body.replace(/\s+$/, ''), post.lang)}
 
 ${commentsBlock}            <footer class="article-footer">
                 <div class="article-tags">

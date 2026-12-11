@@ -29,12 +29,18 @@
             navLinks.classList.remove('active');
             mobileMenuBtn.classList.remove('active');
             mobileMenuBtn.setAttribute('aria-expanded', 'false');
+            mobileMenuBtn.setAttribute('aria-label', openLabel);
         }
+
+        // The button says what it does next, in the language of the page.
+        const openLabel = mobileMenuBtn.getAttribute('aria-label');
+        const closeLabel = document.documentElement.lang === 'en' ? 'Close menu' : 'Menü schließen';
 
         mobileMenuBtn.addEventListener('click', function() {
             const isActive = navLinks.classList.toggle('active');
             mobileMenuBtn.classList.toggle('active', isActive);
             mobileMenuBtn.setAttribute('aria-expanded', String(isActive));
+            mobileMenuBtn.setAttribute('aria-label', isActive ? closeLabel : openLabel);
         });
 
         // Close menu when clicking a link
@@ -47,36 +53,6 @@
         document.addEventListener('keydown', function(e) {
             if (e.key === 'Escape') {
                 closeMobileMenu();
-            }
-        });
-    }
-
-    // Smooth scroll for anchor links
-    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-        anchor.addEventListener('click', function(e) {
-            e.preventDefault();
-            const target = document.querySelector(this.getAttribute('href'));
-            if (target) {
-                const headerOffset = 80;
-                const elementPosition = target.getBoundingClientRect().top;
-                const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
-
-                window.scrollTo({
-                    top: offsetPosition,
-                    behavior: 'smooth'
-                });
-            }
-        });
-    });
-
-    // Navbar background on scroll
-    const navbar = document.querySelector('.navbar');
-    if (navbar) {
-        window.addEventListener('scroll', function() {
-            if (window.scrollY > 50) {
-                navbar.classList.add('scrolled');
-            } else {
-                navbar.classList.remove('scrolled');
             }
         });
     }
@@ -324,48 +300,4 @@
     document.addEventListener('keydown', function(e) {
         if (e.key === 'Escape') closeLightbox();
     });
-
-    // Heading anchors: auto-generate IDs and hover-visible permalinks on h2/h3
-    // inside .article-content. Preserves any pre-existing id attributes.
-    const articleContent = document.querySelector('.article-content');
-    if (articleContent) {
-        const slugify = function(text) {
-            return text
-                .toLowerCase()
-                .normalize('NFKD').replace(/[̀-ͯ]/g, '')
-                .replace(/ß/g, 'ss')
-                .replace(/[^a-z0-9]+/g, '-')
-                .replace(/^-+|-+$/g, '');
-        };
-        const used = new Set();
-        articleContent.querySelectorAll('h2, h3').forEach(function(h) {
-            let id = h.id;
-            if (!id) {
-                const base = slugify(h.textContent) || 'section';
-                let unique = base;
-                let i = 2;
-                while (used.has(unique) || document.getElementById(unique)) {
-                    unique = base + '-' + i++;
-                }
-                id = unique;
-                h.id = id;
-            }
-            used.add(id);
-            if (!h.querySelector('.heading-anchor')) {
-                const a = document.createElement('a');
-                a.className = 'heading-anchor';
-                a.href = '#' + id;
-                a.setAttribute('aria-label', 'Permalink to "' + h.textContent.trim() + '"');
-                a.textContent = '§';
-                h.appendChild(a);
-            }
-        });
-        // If the URL had a hash that matched a JS-assigned ID, scroll to it now
-        if (window.location.hash && window.location.hash.length > 1) {
-            const target = document.getElementById(window.location.hash.slice(1));
-            if (target) {
-                target.scrollIntoView();
-            }
-        }
-    }
 })();
