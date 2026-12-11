@@ -6,8 +6,10 @@ JavaScript enhances with tag filtering on top.
 An Atom 1.0 feed is generated for feed readers.
 """
 
+import importlib.util
 import json
 import re
+import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
@@ -15,9 +17,23 @@ MONTHS_DE = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun',
              'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez']
 
 ROOT = Path(__file__).parent.parent
+PAGE = "pages/blog.html"
+
+
+def navigation():
+    """The site menu for blog.html, from the one source sync-nav.py owns."""
+    spec = importlib.util.spec_from_file_location(
+        "sync_nav", Path(__file__).with_name("sync-nav.py"))
+    sync_nav = importlib.util.module_from_spec(spec)
+    sys.dont_write_bytecode = True  # no scripts/__pycache__ in the served tree
+    spec.loader.exec_module(sync_nav)
+    root_prefix = "../" * PAGE.count("/")
+    return sync_nav.render_nav(
+        sync_nav.load_snippet(), root_prefix, sync_nav.active_for(PAGE))
+
 
 def main():
-    with open(ROOT / "data" / "blog.json") as f:
+    with open(ROOT / "data" / "blog.json", encoding="utf-8") as f:
         posts = json.load(f)
 
     posts.sort(key=lambda p: p["date"], reverse=True)
@@ -104,19 +120,13 @@ def main():
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script data-goatcounter="https://rdmueller.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
 <body>
     <nav class="navbar">
         <div class="container">
             <a href="../index.html" class="logo">Ralf D. Müller</a>
-            <ul class="nav-links">
-                <li><a href="../index.html#about">Über mich</a></li>
-                <li><a href="../index.html#trainings">Trainings</a></li>
-                <li><a href="talks.html">Vorträge</a></li>
-                <li><a href="../index.html#publications">Publikationen</a></li>
-                <li><a href="blog.html" class="active">Blog</a></li>
-                <li><a href="../index.html#contact">Kontakt</a></li>
-            </ul>
+            {navigation()}
             <button class="mobile-menu-btn" aria-label="Menü öffnen">
                 <span></span>
                 <span></span>
@@ -177,7 +187,7 @@ def main():
 """
 
     output = ROOT / "pages" / "blog.html"
-    output.write_text(html)
+    output.write_text(html, encoding="utf-8")
     print(f"Generated {output} with {len(posts)} posts")
 
     generate_feed(posts)
