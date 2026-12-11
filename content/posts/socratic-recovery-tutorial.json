@@ -1,0 +1,16 @@
+{
+  "slug": "socratic-recovery-tutorial",
+  "title": "From Legacy Code to Spec: A Socratic Code-Theory Recovery Walkthrough",
+  "description": "A hands-on walkthrough of Socratic Code-Theory Recovery: recover the spec and architecture of an undocumented 43,000-line codebase, mark precisely what only a human can answer, and verify the result with independent reviews.",
+  "date": "2026-05-21",
+  "lang": "en",
+  "tags": [
+    "Semantic Anchors",
+    "Brownfield",
+    "arc42",
+    "LLM"
+  ],
+  "image": "images/blog/socratic-recovery-hero.png",
+  "imageAlt": "A branching question tree: a central root node fans out into blue fixed-level nodes and orange adaptive, code-driven nodes.",
+  "series": "ralf"
+}

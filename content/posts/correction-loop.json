@@ -1,0 +1,16 @@
+{
+  "slug": "correction-loop",
+  "title": "My AI Improved Its Own Process",
+  "description": "An LLM reconstructed the docs of a 43,000-line codebase. When the verification failed, the fix was not a better prompt. The AI rewrote the rules it works by. A correction loop, not a prompt.",
+  "date": "2026-05-18",
+  "lang": "en",
+  "tags": [
+    "Semantic Anchors",
+    "LLM",
+    "arc42",
+    "Software Architecture"
+  ],
+  "image": "images/blog/linkedin/correction-loop.png",
+  "imageAlt": "A four-stage loop: Semantic Contracts govern, UnifiedProcess.ai extracts, Socratic Code-Theory Recovery makes the gaps honest, arc42 verification measures. An orange arrow bends the verdict from the last stage back to the first.",
+  "series": "ralf"
+}

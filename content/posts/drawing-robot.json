@@ -1,0 +1,15 @@
+{
+  "slug": "drawing-robot",
+  "title": "A Plastic Toy Drawing Robot Taught Me What GenAI Can Do",
+  "description": "My vacation project: a 3D printed drawing robot with an LLM on top. Claude built the simulator, designed every part in OpenSCAD, planned the fit test and watched the print through my webcams. I ran the printer and made the calls.",
+  "date": "2026-10-05",
+  "lang": "en",
+  "tags": [
+    "GenAI",
+    "Agentic Coding",
+    "3D Printing"
+  ],
+  "image": "images/blog/linkedin/drawing-robot.png",
+  "imageAlt": "Watercolor illustration: a white cat-shaped drawing robot with two blue arms holds a pen over a sheet of paper with a sketch of a cat, while a fluffy Ragdoll cat sits next to it and reaches out with one paw",
+  "series": "ralf"
+}

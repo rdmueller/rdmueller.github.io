@@ -1,0 +1,15 @@
+{
+  "slug": "design-anchors",
+  "title": "A Design Style Is a Name Your LLM Already Knows",
+  "description": "Ten Claude sessions, one prompt, one changed word: Swiss Style, Bauhaus, Tufte, Dieter Rams and six more design anchors restyle my homepage without any description of the style. The name alone pulls in the whole design vocabulary.",
+  "date": "2026-10-29",
+  "lang": "en",
+  "tags": [
+    "Semantic Anchors",
+    "GenAI",
+    "Claude Code"
+  ],
+  "image": "images/blog/linkedin/design-anchors.jpg",
+  "imageAlt": "Collage of six versions of my homepage with identical content: the current design, Swiss Style, Bauhaus, Tufte Style, Dieter Rams and Glassmorphism",
+  "series": "ralf"
+}

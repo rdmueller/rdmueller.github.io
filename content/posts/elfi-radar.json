@@ -1,0 +1,15 @@
+{
+  "slug": "elfi-radar",
+  "title": "The Cat Risk Framework",
+  "description": "Elfi presents a three-tier risk framework field-tested on vacuum cleaners, delivery persons, and one suspicious cucumber.",
+  "date": "2026-04-04",
+  "lang": "en",
+  "tags": [
+    "Elfi's Corner",
+    "Software Architecture",
+    "Risk Management"
+  ],
+  "image": "images/blog/elfi/elfi-radar.png",
+  "imageAlt": "The Cat Risk Framework",
+  "series": "elfi"
+}

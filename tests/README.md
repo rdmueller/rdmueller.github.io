@@ -28,6 +28,7 @@ baseline in `invariants/baseline/` that lists the pages known to violate it.
 | INV-02 | Every page links to Impressum and Datenschutz |
 | INV-03 | Pages contact only hosts the privacy policy names |
 | INV-07 | No broken internal link or anchor, valid HTML (a small rule set of html-validate) |
+| INV-10 | An article says what its record in `content/posts` says (title, description, date, language, tags, image) |
 
 ### INV-01: content without JavaScript
 

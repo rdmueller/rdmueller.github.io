@@ -1,0 +1,13 @@
+{
+  "slug": "tldr-semantic-anchor",
+  "title": "Is TLDR a Semantic Anchor?",
+  "description": "TLDR als Semantic Anchor getestet: Aktiviert es zuverlässig dasselbe Verhalten in verschiedenen LLMs?",
+  "date": "2026-02-12",
+  "lang": "en",
+  "tags": [
+    "Semantic Anchors"
+  ],
+  "image": "images/blog/linkedin/tldr-semantic-anchor.jpg",
+  "imageAlt": "TLDR Semantic Anchor",
+  "series": "ralf"
+}

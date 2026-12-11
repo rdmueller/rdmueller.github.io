@@ -1,0 +1,15 @@
+{
+  "slug": "five-more-stars",
+  "title": "My repo needs five more stars",
+  "description": "The Semantic Anchors repo sits at 495 GitHub stars. At 500 it qualifies for Chip Huyen's Good AI List, so five clicks put more than 230 anchors into an index many people use to find AI tooling.",
+  "date": "2026-10-20",
+  "lang": "en",
+  "tags": [
+    "Semantic Anchors",
+    "LLM",
+    "Open Source"
+  ],
+  "image": "images/blog/linkedin/five-more-stars.png",
+  "imageAlt": "A man stands on a rocky shore at night and looks up at a constellation shaped like an anchor above the sea. Five stars in the anchor's ring are only drawn as outlines, still waiting to light up, and a shooting star is arriving to fill the first gap.",
+  "series": "ralf"
+}

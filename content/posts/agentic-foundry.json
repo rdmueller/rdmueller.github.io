@@ -1,0 +1,15 @@
+{
+  "slug": "agentic-foundry",
+  "title": "My Dark Factory Isn't a Factory. It's a Foundry.",
+  "description": "Dark factory gets the automation right and the factory wrong: nothing in software is made twice. The better word is foundry. The spec is the mould, the agents pour, and the quality of the mould decides the product.",
+  "date": "2026-10-24",
+  "lang": "en",
+  "tags": [
+    "Agentic Coding",
+    "GenAI",
+    "Software Architecture"
+  ],
+  "image": "images/blog/linkedin/agentic-foundry.png",
+  "imageAlt": "Watercolour illustration: two small robots pour glowing molten metal from a crucible into an open sand mould on a workbench, finished castings of different shapes stand beside it, a dark factory hall with the lights off fades into the background. Behind a window on the left, Ralf sits in a lit drafting room drawing the next mould, a Ragdoll cat beside him on the sill",
+  "series": "ralf"
+}

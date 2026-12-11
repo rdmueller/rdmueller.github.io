@@ -1,0 +1,15 @@
+{
+  "slug": "elfi-c4boxes",
+  "title": "Boxes and Lines: A Feline Guide to C4",
+  "description": "A cat's expert perspective on C4 diagrams. Five years of sitting in boxes and walking on lines.",
+  "date": "2026-04-11",
+  "lang": "en",
+  "tags": [
+    "Elfi's Corner",
+    "Software Architecture",
+    "C4"
+  ],
+  "image": "images/blog/elfi/elfi-c4boxes.png",
+  "imageAlt": "Boxes and Lines: A Feline Guide to C4",
+  "series": "elfi"
+}

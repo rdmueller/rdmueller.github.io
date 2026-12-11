@@ -1,0 +1,15 @@
+{
+  "slug": "eichhorst-purpose-vs-task",
+  "title": "Purpose vs. Task: Where the Human-Machine Boundary Actually Sits",
+  "description": "The LLM does not know why you are building this. Purpose vs. Task: the human-machine boundary is not in the code, it is in the question why.",
+  "date": "2026-04-24",
+  "lang": "en",
+  "tags": [
+    "Software Architecture",
+    "GenAI",
+    "Eichhorst's Principle"
+  ],
+  "image": "images/blog/linkedin/eichhorst-purpose-vs-task.png",
+  "imageAlt": "Illustration of purpose vs task boundary in AI-assisted development",
+  "series": "ralf"
+}

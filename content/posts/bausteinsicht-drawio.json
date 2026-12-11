@@ -1,0 +1,14 @@
+{
+  "slug": "bausteinsicht-drawio",
+  "title": "Bausteinsicht: Architecture as Code with draw.io",
+  "description": "Architektur-Diagramme als Code in draw.io: Versionierbar, diffbar, automatisiert generierbar.",
+  "date": "2026-03-05",
+  "lang": "en",
+  "tags": [
+    "Software Architecture",
+    "Documentation"
+  ],
+  "image": "images/blog/linkedin/bausteinsicht-drawio.jpg",
+  "imageAlt": "bausteinsicht-drawio",
+  "series": "ralf"
+}

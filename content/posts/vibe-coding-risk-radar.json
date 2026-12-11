@@ -1,0 +1,14 @@
+{
+  "slug": "vibe-coding-risk-radar",
+  "title": "Vibe-Coding Risk Radar: MECE Risk Framework for AI-Generated Code",
+  "description": "5 Dimensionen, 4 Tiers, konkrete Mitigationsmaßnahmen. Ein Framework zur Risikobewertung von KI-generiertem Code.",
+  "date": "2026-02-10",
+  "lang": "en",
+  "tags": [
+    "Agentic Coding",
+    "Theory"
+  ],
+  "image": "images/blog/linkedin/vibe-coding-risk-radar.jpg",
+  "imageAlt": "Vibe-Coding Risk Radar",
+  "series": "ralf"
+}

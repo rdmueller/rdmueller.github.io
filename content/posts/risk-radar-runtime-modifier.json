@@ -1,0 +1,13 @@
+{
+  "slug": "risk-radar-runtime-modifier",
+  "title": "Your chatbot can run rm -rf. Your linter has no idea.",
+  "description": "The Vibe-Coding Risk Radar now has an LLM Runtime Integration modifier. Build-time and runtime risks live in different dimensions.",
+  "date": "2026-04-15",
+  "lang": "en",
+  "tags": [
+    "LLM"
+  ],
+  "image": "images/blog/linkedin/risk-radar-runtime-modifier.jpg",
+  "imageAlt": "Ralf presenting the Vibe-Coding Risk Radar to a lecture hall, Elfi the Ragdoll cat watching the beamer light beam",
+  "series": "ralf"
+}

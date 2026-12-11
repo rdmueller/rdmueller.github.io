@@ -1,0 +1,15 @@
+{
+  "slug": "yegge-heresy",
+  "title": "Heresy: The Opposite of a Semantic Anchor",
+  "description": "Steve Yegge calls them heresies: wrong beliefs that live in your docs and code, and that every new agent reads back in. They use the same mechanism as Semantic Anchors, pointed the other way. A fresh session doesn't cure them.",
+  "date": "2026-10-03",
+  "lang": "en",
+  "tags": [
+    "Agentic Coding",
+    "Semantic Anchors",
+    "Software Architecture"
+  ],
+  "image": "images/blog/linkedin/yegge-heresy.png",
+  "imageAlt": "Watercolor illustration: small robots on ladders copy one glowing orange note onto more and more documents across library shelves, a small anchor stands in the background and a Ragdoll cat lies on a high shelf",
+  "series": "ralf"
+}

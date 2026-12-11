@@ -1,0 +1,15 @@
+{
+  "slug": "elfi-weiche",
+  "title": "Digital Independence: A Cat's Decision",
+  "description": "Elfi reveals who really made the decision to switch video conferencing tools. Hint: it was not the hooman.",
+  "date": "2026-04-18",
+  "lang": "en",
+  "tags": [
+    "Elfi's Corner",
+    "Digital Independence",
+    "ADR"
+  ],
+  "image": "images/blog/elfi/elfi-weiche.png",
+  "imageAlt": "Digital Independence: A Cat's Decision",
+  "series": "elfi"
+}

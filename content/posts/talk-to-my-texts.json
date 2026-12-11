@@ -1,0 +1,15 @@
+{
+  "slug": "talk-to-my-texts",
+  "title": "I talk to my texts now",
+  "description": "Claude Code built a feedback mode for my Token Explorer: a text box next to every paragraph, a chat window, and one click that posts my notes to a local server which wakes Claude Code. We ran 18 small rounds on the first day, and the site the participants get contains none of it.",
+  "date": "2026-10-23",
+  "lang": "en",
+  "tags": [
+    "Claude Code",
+    "Agentic Coding",
+    "Documentation"
+  ],
+  "image": "images/blog/linkedin/talk-to-my-texts.png",
+  "imageAlt": "Screenshot of the Token Explorer, a training tool, in feedback mode. The German interface shows chapter 1 'Lesen' with the heading 'Ein Sprachmodell liest Tokens' and its opening paragraph on the left. On the right, next to the paragraph, a feedback box with a yellow border holds a dictated note. In the bottom right a chat window titled 'Claude · 1 Nachricht · neu' shows Claude's answer: round 12 is in, version 0.31.0 is ready, please reload. A feedback bar along the bottom reads '1 Block mit Feedback', offers buttons to send the prompt, and says 'Claude wartet auf Feedback'.",
+  "series": "ralf"
+}

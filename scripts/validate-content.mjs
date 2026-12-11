@@ -19,6 +19,8 @@ export const SCHEMA_DIR = path.resolve(HERE, '..', 'content', 'schemas')
 export const COLLECTIONS = [
   { file: 'data/talks.json', entity: 'talk', label: (talk) => [talk.date, talk.title].filter((part) => typeof part === 'string').join(' ') },
   { file: 'data/conferences.json', entity: 'conference', label: (conference) => (typeof conference.name === 'string' ? conference.name : ''), unique: 'id' },
+  // One file per post: the folder is the list.
+  { dir: 'content/posts', file: 'content/posts', entity: 'post', label: (post) => (typeof post.slug === 'string' ? post.slug : ''), unique: 'slug' },
 ]
 
 export function loadValidator(schemaDir = SCHEMA_DIR) {
@@ -107,6 +109,21 @@ export function validateReferences(talks, conferences) {
   return problems
 }
 
+const recordsIn = (dir) => fs.readdirSync(dir).filter((name) => name.endsWith('.json')).sort()
+const readFolder = (dir) => recordsIn(dir).map((name) => {
+  try {
+    return JSON.parse(fs.readFileSync(path.join(dir, name), 'utf-8'))
+  } catch (error) {
+    throw new Error(`${name}: ${error.message}`)
+  }
+})
+
+// A record is found by its file name: content/posts/<slug>.json.
+const misnamed = (dir, { file }) => recordsIn(dir).flatMap((name, index) => {
+  const slug = JSON.parse(fs.readFileSync(path.join(dir, name), 'utf-8'))?.slug
+  return slug === name.slice(0, -5) ? [] : [{ file, entry: `#${index + 1} "${name}"`, field: 'slug', reason: `is ${JSON.stringify(slug)}: must be the file name without .json` }]
+})
+
 export function validateRepo(repoDir, schemaOf = loadValidator()) {
   const loaded = {}
   const problems = []
@@ -115,13 +132,14 @@ export function validateRepo(repoDir, schemaOf = loadValidator()) {
     const file = path.join(repoDir, collection.file)
     let data
     try {
-      data = JSON.parse(fs.readFileSync(file, 'utf-8'))
+      data = collection.dir ? readFolder(file) : JSON.parse(fs.readFileSync(file, 'utf-8'))
     } catch (error) {
       problems.push({ file: collection.file, entry: '(file)', field: '(file)', reason: error.message })
       continue
     }
     entries += Array.isArray(data) ? data.length : 0
     problems.push(...validateEntries(data, collection, schemaOf))
+    if (collection.dir) problems.push(...misnamed(file, collection))
     loaded[collection.entity] = Array.isArray(data) ? data : []
   }
   problems.push(...validateReferences(loaded.talk ?? [], loaded.conference ?? []))

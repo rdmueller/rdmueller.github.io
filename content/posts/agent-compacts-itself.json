@@ -1,0 +1,15 @@
+{
+  "slug": "agent-compacts-itself",
+  "title": "My coding agent just put itself to sleep",
+  "description": "Claude Code compacts its context on its own only when the window runs full. Inside Herdr it typed /compact into its own terminal pane, picked the moment itself, and came back saying 'back again'.",
+  "date": "2026-10-22",
+  "lang": "en",
+  "tags": [
+    "Claude Code",
+    "Herdr",
+    "Agentic Coding"
+  ],
+  "image": "images/blog/linkedin/agent-compacts-itself.png",
+  "imageAlt": "A watercolor split screen. On the left, labelled 'before /compact', a stressed robot holds its head at a desk buried under towering stacks of paper, sticky notes and photos, while a terminal behind it scrolls with log lines; Elfi the cat peeks out from between the piles. On the right, labelled 'after /compact', the same robot sits relaxed at a tidy desk reading a note, in front of an empty terminal prompt, a yellow sticky note on its chest reads 'back again', and Elfi sleeps on a bookshelf.",
+  "series": "ralf"
+}

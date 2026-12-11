@@ -1,0 +1,16 @@
+{
+  "slug": "retro-films-in-code",
+  "title": "There Is No Video File",
+  "description": "I asked Claude for a three-minute film about the history of video games and got JavaScript back. Every pixel and every note is computed in the browser. A film that is really a program can wait for you, loop without repeating and be changed in the middle of a scene.",
+  "date": "2026-11-30",
+  "lang": "en",
+  "tags": [
+    "Claude Code",
+    "WebGL",
+    "GenAI",
+    "Presentations"
+  ],
+  "image": "images/blog/linkedin/retro-films-fable.jpg",
+  "imageAlt": "Frame from the Fable film: a small figure with a round white head and a red cape stands in tall grass, looking across a lake at snowy, eroded mountains in warm sunset light",
+  "series": "ralf"
+}

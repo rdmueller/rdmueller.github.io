@@ -1,0 +1,15 @@
+{
+  "slug": "hemingway-bridge",
+  "title": "Write a Hemingway Bridge",
+  "description": "Before you close a session, ask your LLM for a Hemingway Bridge. A handoff note gives you a to-do list. The bridge also gives you the first move, so the next session starts with an action instead of twenty minutes of reconstruction.",
+  "date": "2026-11-06",
+  "lang": "en",
+  "tags": [
+    "Semantic Anchors",
+    "GenAI",
+    "Claude Code"
+  ],
+  "image": "images/blog/linkedin/hemingway-bridge.jpg",
+  "imageAlt": "Illustration: a vintage typewriter with a sheet of paper stands on a dark wooden desk in warm lamplight, with a dusk sky in the window behind it. A small wooden footbridge leads from the typewriter across to a laptop showing a terminal on a bright white desk in morning sunlight",
+  "series": "ralf"
+}

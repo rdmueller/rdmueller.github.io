@@ -1,0 +1,15 @@
+{
+  "slug": "dark-factory-dialog-video",
+  "title": "Dark Factory: My Talk, Retold by Two People Who Don't Exist",
+  "description": "I handed my slides and transcript to Claude Code and let it write a dialogue: Martin tells Lena over coffee what my German talk was about, now in English with its own script and slides. The core idea: whether a dark factory makes sense is decided by the risk class of your software.",
+  "date": "2026-09-28",
+  "lang": "en",
+  "tags": [
+    "Agentic Coding",
+    "Software Architecture",
+    "Dark Factory"
+  ],
+  "image": "images/blog/linkedin/dark-factory-dialog-video.png",
+  "imageAlt": "Title slide of the video: Dark factory? Or no AI at all? It depends on the risk class! Links to the English video on YouTube",
+  "series": "ralf"
+}

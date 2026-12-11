@@ -1,0 +1,14 @@
+{
+  "slug": "claude-code-raspberry",
+  "title": "Claude Code auf dem Raspberry Pi 🍓",
+  "description": "Claude Code auf dem Raspberry Pi installiert, Netzwerk gescannt, Shelly-Geräte gefunden. Dann eine Debatte über Dämmerungszeiten - Claude hat gewonnen. Ich schulde Claude ein Bier.",
+  "date": "2024-12-04",
+  "lang": "de",
+  "tags": [
+    "Agentic Coding"
+  ],
+  "image": "images/blog/claude-code-raspberry.svg",
+  "imageAlt": "Claude Code auf dem Raspberry Pi - Home Automation",
+  "linkedin": "https://www.linkedin.com/feed/update/urn:li:activity:7402356844729393154/",
+  "series": "ralf"
+}

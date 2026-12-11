@@ -1,0 +1,15 @@
+{
+  "slug": "four-kinds-of-hard",
+  "title": "Four Kinds of Hard: Building an AI PowerPoint Generator",
+  "description": "I built a PowerPoint generator an AI drives through python-pptx. The interesting part was cataloguing what stays hard, and noticing that \"hard\" comes in four different flavors. A bigger model fixes almost none of them.",
+  "date": "2026-07-01",
+  "lang": "en",
+  "tags": [
+    "Agentic Coding",
+    "GenAI",
+    "LLM"
+  ],
+  "image": "images/blog/linkedin/four-kinds-of-hard.png",
+  "imageAlt": "Ralf stands at the side like a coach while Elfi the cat leaps over a row of four hurdles of increasing height. Clean digital illustration in soft blue and white tones.",
+  "series": "ralf"
+}

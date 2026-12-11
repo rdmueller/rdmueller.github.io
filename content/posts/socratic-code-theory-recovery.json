@@ -1,0 +1,15 @@
+{
+  "slug": "socratic-code-theory-recovery",
+  "title": "Socratic Code-Theory Recovery: A Method for LLM-Assisted Brownfield Onboarding",
+  "description": "How to recover the theory behind an existing codebase using an LLM as a structured Socratic interlocutor. Positioned against ArchAgent, Reversa, SoHF, and the Naur debate, with fact-checked references.",
+  "date": "2026-05-14",
+  "lang": "en",
+  "tags": [
+    "Semantic Anchors",
+    "Brownfield",
+    "LLM"
+  ],
+  "image": "images/blog/linkedin/socratic-code-theory-recovery.png",
+  "imageAlt": "Socratic Code-Theory Recovery: Tests and code on the right feed an LLM, which interacts with a human and produces recovered PRD, Spec, and arc42 on the left, while the original Archiv sits orphaned at the bottom.",
+  "series": "ralf"
+}

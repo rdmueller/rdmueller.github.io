@@ -1,0 +1,14 @@
+{
+  "slug": "arc42-ai-cockpit",
+  "title": "arc42: My Cockpit for AI-Generated Code",
+  "description": "We spent 30 years begging developers to write documentation. Now AI writes it for free. And we're still staring at the code. arc42 as verification instrument for AI-generated code.",
+  "date": "2026-03-23",
+  "lang": "en",
+  "tags": [
+    "Software Architecture",
+    "Documentation"
+  ],
+  "image": "images/blog/linkedin/arc42-ai-cockpit.png",
+  "imageAlt": "Split-screen: developer overwhelmed by code review vs. architect calmly reading arc42 dashboard",
+  "series": "ralf"
+}
