@@ -30,6 +30,7 @@ test('#252: a post has the date of its record; another page the date it states i
   assert.equal(DATES.get('pages/blog/new.html'), '2026-05-02') // not the 1999 of its JSON-LD
   assert.equal(DATES.get('pages/principle.html'), '2026-10-03')
   assert.equal(DATES.has('index.html'), false)
+  assert.equal(datesOf([{ file: 'a.html', html: html('A', '', '<script type="application/ld+json">{"datePublished":null}</script>') }], []).size, 0)
   const broken = [{ file: 'a.html', html: html('A', '', '<script type="application/ld+json">{</script>') }]
   assert.throws(() => datesOf(broken, []), /a\.html: the JSON-LD is broken/)
   const vague = [{ file: 'a.html', html: html('A', '', '<script type="application/ld+json">{"datePublished":"May 2026"}</script>') }]
@@ -42,6 +43,11 @@ test('#252: the sitemap lists every page a search engine may list: sections firs
   assert.deepEqual($('url > loc').map((_, el) => $(el).text()).get(), ['index.html', 'pages/blog.html', 'pages/principle.html', 'pages/blog/new.html', 'pages/blog/old.html'].map((file) => SITE + file))
   assert.deepEqual($('url').map((_, el) => $(el).find('lastmod').text()).get(), ['', '', '2026-10-03', '2026-05-02', '2025-01-01'])
   assert.doesNotMatch(xml, /404|blog\/index/)
+  // Any robots meta that says noindex counts, however it is written.
+  const shy = (head) => renderSitemap([{ file: 'a.html', html: html('A', '', head) }], new Map())
+  assert.doesNotMatch(shy('<meta content="NOINDEX" name="ROBOTS">'), /a\.html/)
+  assert.doesNotMatch(shy('<meta name="robots" content="index"><meta name="robots" content="noindex">'), /a\.html/)
+  assert.match(shy('<meta name="robots" content="index, follow">'), /a\.html/)
   assert.equal(renderSitemap([...PAGES].reverse(), DATES), xml)
 })
 
@@ -121,7 +127,7 @@ test('#252: the folder text/ belongs to the build: a file nobody generates is re
     await main(['--sync'], repo)
     await main(['--check'], repo)
     fs.writeFileSync(path.join(repo, 'text/pages-gone.txt'), 'A page that no longer exists.\n')
-    assert.deepEqual(await leftovers(repo), ['text/pages-gone.txt'])
+    assert.deepEqual(leftovers(repo, await renderSite(repo)), ['text/pages-gone.txt'])
     await assert.rejects(main(['--check'], repo), /0 generated page\(s\) stale, 1 left over/)
     await main(['--out', '_site'], repo)
     assert.equal(fs.existsSync(path.join(repo, '_site/text/pages-gone.txt')), false)

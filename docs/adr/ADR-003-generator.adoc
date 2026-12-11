@@ -59,7 +59,7 @@ We build the site with own Node scripts.
 . `npm run build:site` runs the stages validate, render, copy and writes the site into `_site/`. The checks run on the result in CI.
 Sitemap, text versions and the TalkItOver button are a stage of this build since issue #252: it takes the pages as values from the render stage, and the date of a post from its record. The text version of a page is made from its HTML, generated or hand-written; that is the one place where a stage reads markup. `build:comments` still writes into the repository.
 . A layout is a JavaScript function that returns a string. No template language.
-. A new stage reads the content model and writes into the output directory. No stage reads generated HTML (ADR-001).
+. A new stage reads the content model and writes into the output directory. No stage reads generated HTML (ADR-001), but for the text versions named above.
 . Every stage has tests; the golden master compares the result with the site before.
 . No new runtime dependency without an ADR.
 . A post is two files side by side: the record `content/posts/<slug>.json` and the body `content/posts/<slug>.html`.

@@ -7,11 +7,15 @@
  *   node scripts/build-site.mjs --sync          writes the generated pages into the repository
  *
  * Every post is generated from its record content/posts/<slug>.json and its
- * body content/posts/<slug>.html. Every other file of the site is copied as it is.
+ * body content/posts/<slug>.html. From the pages follow the blog index, the feed,
+ * sitemap.xml, the text versions in text/ and the button of the home page.
+ * Every other file of the site is copied as it is.
  *
- * --check and --sync exist for the transition: GitHub Pages still serves the
- * branch, so a generated page is committed and has to match the build.
- * They go when Pages deploys the output of this script.
+ * The folder text/ belongs to the build: a file there that the build does not
+ * generate is never copied, reported by --check and removed by --sync.
+ *
+ * --check and --sync exist for the transition: the checks still run on the
+ * repository, so a generated file is committed and has to match the build.
  */
 import fs from 'node:fs'
 import path from 'node:path'
@@ -175,14 +179,17 @@ export async function build(repoDir, outDir, options) {
 
 /** Generated pages whose committed copy differs from the build. */
 export async function stalePages(repoDir, options) {
-  const pages = await renderSite(repoDir, options)
+  return staleAmong(repoDir, await renderSite(repoDir, options))
+}
+
+function staleAmong(repoDir, pages) {
   const committed = (file) => (fs.existsSync(path.join(repoDir, file)) ? fs.readFileSync(path.join(repoDir, file), 'utf-8') : null)
   return pages.filter((page) => committed(page.file) !== page.html)
 }
 
 /** Files in a directory the build owns that the build no longer generates. */
-export async function leftovers(repoDir, options) {
-  const generated = new Set((await renderSite(repoDir, options)).map((page) => page.file))
+export function leftovers(repoDir, pages) {
+  const generated = new Set(pages.map((page) => page.file))
   return listFiles(repoDir).filter((file) => file.startsWith(TEXT_DIR) && !generated.has(file))
 }
 
@@ -201,8 +208,9 @@ export function parseArgs(argv) {
 }
 
 async function check(repoDir) {
-  const stale = await stalePages(repoDir)
-  const left = await leftovers(repoDir)
+  const pages = await renderSite(repoDir)
+  const stale = staleAmong(repoDir, pages)
+  const left = leftovers(repoDir, pages)
   for (const page of stale) console.error(`${page.file}: differs from what the build generates`)
   for (const file of left) console.error(`${file}: the build no longer generates this file`)
   if (stale.length + left.length) throw new Error(`${stale.length} generated page(s) stale, ${left.length} left over. Run: node scripts/build-site.mjs --sync`)
@@ -210,10 +218,12 @@ async function check(repoDir) {
 }
 
 async function sync(repoDir) {
-  const stale = await stalePages(repoDir)
-  const left = await leftovers(repoDir)
-  writePages(repoDir, stale)
+  const pages = await renderSite(repoDir)
+  const stale = staleAmong(repoDir, pages)
+  // Remove first: where the file system ignores case, a left-over may share its name with a file to write.
+  const left = leftovers(repoDir, pages)
   for (const file of left) fs.rmSync(path.join(repoDir, file))
+  writePages(repoDir, stale)
   console.log(`${stale.length} generated page(s) written into the repository, ${left.length} left over removed.`)
 }
 

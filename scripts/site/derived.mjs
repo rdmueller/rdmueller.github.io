@@ -62,14 +62,17 @@ export function datesOf(pages, posts) {
     } catch (cause) {
       throw new Error(`${file}: the JSON-LD is broken`, { cause })
     }
-    if (date === undefined) continue
+    if (!date) continue
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new Error(`${file}: datePublished is no ISO date`)
     dates.set(file, date)
   }
   return dates
 }
 
-const refusesRobots = (html) => /noindex/i.test(cheerio.load(html)('meta[name="robots"]').attr('content') ?? '')
+function refusesRobots(html) {
+  const $ = cheerio.load(html)
+  return $('meta').toArray().some((meta) => /^robots$/i.test($(meta).attr('name') ?? '') && /noindex/i.test($(meta).attr('content') ?? ''))
+}
 
 /** sitemap.xml: every page a search engine may list. */
 export function renderSitemap(pages, dates) {
