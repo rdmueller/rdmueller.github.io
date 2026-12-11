@@ -9,7 +9,7 @@ import { execFileSync } from 'node:child_process'
 import { build, loadPosts, main, parseArgs, prepareOutput, renderSite, MARKER } from '../../scripts/build-site.mjs'
 import { NOT_SERVED } from '../../scripts/site/files.mjs'
 import { renderNav, renderPostPage } from '../../scripts/site/post-page.mjs'
-import { activeLabelFor, rootFor, withNav } from '../../scripts/site/frame.mjs'
+import { activeLabelFor, pagesFor, rootFor, withFrame } from '../../scripts/site/frame.mjs'
 import { longDate, jsonForScript } from '../../scripts/site/html.mjs'
 import { listFiles } from '../lib/site.mjs'
 
@@ -123,9 +123,9 @@ test('#250 AC: the built site holds every file of the site; pages come from the 
     assert.ok(posts.includes('pages/blog/genai-guide.html'))
     const sources = listFiles(REPO).filter((file) => !NOT_SERVED.has(file))
     const built = listFiles(out)
-    // Every page that carries the menu passes through the build. Generated without a source file:
+    // Every page that marks a place for the frame passes through the build. Generated without a source file:
     // the posts, the blog index, the feed, the sitemap and the text versions.
-    const withMenu = sources.filter((file) => file.endsWith('.html') && fs.readFileSync(path.join(REPO, file), 'utf-8').includes('<ul class="nav-links">'))
+    const withMenu = sources.filter((file) => file.endsWith('.html') && fs.readFileSync(path.join(REPO, file), 'utf-8').includes('<!-- site:navbar -->'))
     assert.ok(withMenu.length > 20)
     const texts = built.filter((file) => file.startsWith('text/'))
     assert.ok(texts.length > posts.length)
@@ -156,10 +156,10 @@ test('#253 AC: the repository contains no generated file', () => {
   assert.deepEqual(generated, [])
   // A page in pages/blog/ without a record would be deployed, but missing from index and feed.
   assert.deepEqual(tracked.filter((file) => file.startsWith('pages/blog/')), ['pages/blog/index.html'])
-  // A hand-written page holds a place for the menu, not a menu; the home page a place for its button.
+  // A hand-written page holds places for menu bar and footer, not the frame itself; the home page a place for its button.
   for (const file of tracked.filter((name) => name.endsWith('.html') && !/^(content|tests|docs|scripts)\//.test(name))) {
     const html = fs.readFileSync(path.join(REPO, file), 'utf-8')
-    assert.doesNotMatch(html, /<ul class="nav-links">\s*<li/, file)
+    assert.doesNotMatch(html, /class="nav-links"|class="navbar"|class="footer"/, file)
   }
   // The dark-factory pages carry a button of their own, written by hand; the one of the home page is built.
   assert.doesNotMatch(fs.readFileSync(path.join(REPO, 'index.html'), 'utf-8'), /<talk-it-over/)
@@ -372,24 +372,50 @@ test('#253: a page marks its own entry of the menu and reaches the root from its
   }
 })
 
-test('#253: a hand-written page gets the menu of the site; everything else of the page stays', () => {
-  const page = '<body><nav><ul class="nav-links">\n<li><a href="old.html">Old $& entry</a></li>\n</ul></nav><main><ul><li>Kept</li></ul></main></body>'
-  const out = withNav(page, NAV, 'pages/talks/x.html')
+const SOURCE = (lang, footer = '<!-- site:footer -->') => `<html lang="${lang}"><body>
+    <!-- site:navbar -->
+    <main><ul><li>Kept $& as it is</li></ul></main>
+    ${footer}
+</body></html>`
+
+test('#253: a hand-written page gets menu bar and footer of the site in the places it marks; the rest stays', () => {
+  const out = withFrame(SOURCE('de'), { navSnippet: NAV, file: 'pages/talks/x.html', year: 2031 })
   const $ = cheerio.load(out)
-  assert.equal($('.nav-links a.active').text(), 'Vorträge')
-  assert.equal($('.nav-links a').first().attr('href'), '../../index.html#about')
-  assert.doesNotMatch(out, /Old/)
-  assert.equal($('main').html(), '<ul><li>Kept</li></ul>')
-  assert.equal(withNav(out, NAV, 'pages/talks/x.html'), out)
-  assert.equal(cheerio.load(withNav(page, NAV, '404.html'))('.nav-links a').first().attr('href'), '/index.html#about')
-  assert.equal(withNav('<p>no menu</p>', NAV, 'a.html'), '<p>no menu</p>')
+  assert.equal($('nav.navbar .nav-links a.active').text(), 'Vorträge')
+  assert.equal($('nav.navbar .nav-links a').first().attr('href'), '../../index.html#about')
+  assert.equal($('nav.navbar .logo').attr('href'), '../../index.html')
+  assert.equal($('.mobile-menu-btn').attr('aria-label'), 'Menü öffnen')
+  assert.equal($('footer.footer p').text(), '© 2031 Ralf D. Müller. Alle Rechte vorbehalten.')
+  assert.deepEqual($('footer.footer a').map((_, a) => $(a).attr('href')).get(), ['../impressum.html', '../datenschutz.html'])
+  assert.equal($('main').html(), '<ul><li>Kept $&amp; as it is</li></ul>')
+  assert.doesNotMatch(out, /site:navbar|site:footer/)
+  assert.equal(withFrame(out, { navSnippet: NAV, file: 'pages/talks/x.html', year: 2031 }), out)
+  assert.equal(withFrame('<p>no frame</p>', { navSnippet: NAV, file: 'a.html', year: 2031 }), '<p>no frame</p>')
+})
+
+test('#253: the language of the page decides the language of its frame; a page may add a credit to the footer', () => {
+  const en = cheerio.load(withFrame(SOURCE('en'), { navSnippet: NAV, file: 'pages/elfi.html', year: 2031 }))
+  assert.equal(en('.mobile-menu-btn').attr('aria-label'), 'Open menu')
+  assert.equal(en('footer.footer p').text(), '© 2031 Ralf D. Müller. All rights reserved.')
+  const home = cheerio.load(withFrame(SOURCE('de', '<!-- site:footer Foto: Johannes Schäfer. -->'), { navSnippet: NAV, file: 'index.html', year: 2031 }))
+  assert.equal(home('footer.footer p').text(), '© 2031 Ralf D. Müller. Alle Rechte vorbehalten. Foto: Johannes Schäfer.')
+  assert.throws(() => withFrame(SOURCE('fr'), { navSnippet: NAV, file: 'a.html', year: 2031 }), /no texts for the language "fr"/)
+  assert.throws(() => withFrame('<html><body>\n<!-- site:navbar -->\n</body></html>', { navSnippet: NAV, file: 'a.html', year: 2031 }), /names no language/)
+  // The posts follow the same rule.
+  assert.equal(cheerio.load(page())('footer.footer p').text(), '© 2026 Ralf D. Müller. All rights reserved.')
+  assert.equal(cheerio.load(page({ post: { ...POST, lang: 'de' } }))('.mobile-menu-btn').attr('aria-label'), 'Menü öffnen')
+})
+
+test('#253: the footer reaches the legal pages from every depth', () => {
+  const cases = { 'index.html': 'pages/', '404.html': '/pages/', 'pages/talks.html': '', 'pages/talks/x.html': '../', 'pages/blog/a.html': '../', 'dark-factory/en/index.html': '../../pages/', 'dark-factory/index.html': '../pages/' }
+  for (const [file, pages] of Object.entries(cases)) assert.equal(pagesFor(file), pages, file)
 })
 
 test('#253 AC: a new entry in the one menu file reaches every page with the next build', async () => {
   const { repo, write, remove } = tempRepo()
   try {
-    write('pages/talks.html', '<html><head><title>Talks</title></head><body><ul class="nav-links"><li>stale</li></ul><main><p>Talks.</p></main></body></html>')
-    write('index.html', '<html><head><title>Home</title></head><body><ul class="nav-links"></ul><main>\n  <!-- talkitover:start -->\n  <!-- talkitover:end -->\n</main></body></html>\n')
+    write('pages/talks.html', '<html lang="de"><head><title>Talks</title></head><body>\n<!-- site:navbar -->\n<main><p>Talks.</p></main>\n<!-- site:footer -->\n</body></html>')
+    write('index.html', '<html lang="de"><head><title>Home</title></head><body>\n<!-- site:navbar -->\n<main>\n  <!-- talkitover:start -->\n  <!-- talkitover:end -->\n</main></body></html>\n')
     write('scripts/nav-snippet.html', NAV.replace('</ul>', '    <li><a href="{ROOT}pages/new.html">Brand new</a></li>\n            </ul>'))
     const pages = new Map((await renderSite(repo)).map((page) => [page.file, page.html]))
     for (const [file, href] of [['index.html', 'pages/new.html'], ['pages/talks.html', '../pages/new.html'], ['pages/blog.html', '../pages/new.html'], ['pages/blog/a.html', '../../pages/new.html']]) {
