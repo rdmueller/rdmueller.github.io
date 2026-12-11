@@ -9,5 +9,6 @@
   ],
   "image": "images/blog/linkedin/semantic-anchors-video.jpg",
   "imageAlt": "Still from the video: Ralf stands in a vast library and watches Elfi the Ragdoll cat, who sits on a pile of books and reaches for a glowing book on the shelf.",
+  "imageInArticle": false,
   "series": "ralf"
 }

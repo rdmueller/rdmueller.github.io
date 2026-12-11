@@ -6,8 +6,8 @@
  *   node scripts/build-site.mjs --check         fails if a generated page in the repository is stale
  *   node scripts/build-site.mjs --sync          writes the generated pages into the repository
  *
- * A post with a body file content/posts/<slug>.html is generated from its
- * record and that body. Every other file of the site is copied as it is.
+ * Every post is generated from its record content/posts/<slug>.json and its
+ * body content/posts/<slug>.html. Every other file of the site is copied as it is.
  *
  * --check and --sync exist for the transition: GitHub Pages still serves the
  * branch, so a generated page is committed and has to match the build.
@@ -27,17 +27,29 @@ export const MARKER = '.built-by-build-site'
 
 const readJson = (file) => JSON.parse(fs.readFileSync(file, 'utf-8'))
 
-/** The posts that are generated: those with a body file next to their record. */
+/**
+ * The posts: every record content/posts/<slug>.json with its body <slug>.html,
+ * its own CSS <slug>.css if it has one, and its comments.
+ * A record without body, and a body or CSS without record, is an error.
+ */
 export function loadPosts(repoDir) {
   const dir = path.join(repoDir, 'content/posts')
-  return fs.readdirSync(dir).filter((name) => name.endsWith('.html')).sort().map((name) => {
-    const slug = name.slice(0, -5)
-    const record = path.join(dir, `${slug}.json`)
-    if (!fs.existsSync(record)) throw new Error(`content/posts/${name}: no record content/posts/${slug}.json`)
+  const names = fs.readdirSync(dir).sort()
+  const slugs = names.filter((name) => name.endsWith('.json')).map((name) => name.slice(0, -5))
+  const known = new Set(slugs)
+  for (const name of names.filter((file) => /\.(html|css)$/.test(file))) {
+    const slug = name.replace(/\.(html|css)$/, '')
+    if (!known.has(slug)) throw new Error(`content/posts/${name}: no record content/posts/${slug}.json`)
+  }
+  return slugs.map((slug) => {
+    const body = path.join(dir, `${slug}.html`)
+    if (!fs.existsSync(body)) throw new Error(`content/posts/${slug}.json: no body content/posts/${slug}.html`)
+    const style = path.join(dir, `${slug}.css`)
     const comments = path.join(repoDir, 'content/comments', `${slug}.json`)
     return {
-      post: readJson(record),
-      body: fs.readFileSync(path.join(dir, name), 'utf-8'),
+      post: readJson(path.join(dir, `${slug}.json`)),
+      body: fs.readFileSync(body, 'utf-8'),
+      style: fs.existsSync(style) ? fs.readFileSync(style, 'utf-8') : '',
       comments: fs.existsSync(comments) ? readJson(comments) : [],
     }
   })
@@ -74,10 +86,10 @@ export async function renderSite(repoDir, { year } = {}) {
   const characters = Object.fromEntries(readJson(path.join(repoDir, 'data/characters.json')).map((c) => [c.id, c]))
   const navSnippet = fs.readFileSync(path.join(repoDir, 'scripts/nav-snippet.html'), 'utf-8')
   const pages = []
-  for (const { post, body, comments } of loadPosts(repoDir)) {
+  for (const { post, body, style, comments } of loadPosts(repoDir)) {
     const hero = await sizeOf(repoDir, post.image)
     try {
-      pages.push({ file: `pages/blog/${post.slug}.html`, html: renderPostPage({ post, body, hero, comments, characters, navSnippet, year }) })
+      pages.push({ file: `pages/blog/${post.slug}.html`, html: renderPostPage({ post, body, style, hero, comments, characters, navSnippet, year }) })
     } catch (error) {
       throw new Error(`content/posts/${post.slug}.json: ${error.message}`)
     }

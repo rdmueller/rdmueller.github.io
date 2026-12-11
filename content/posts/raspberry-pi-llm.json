@@ -1,6 +1,7 @@
 {
   "slug": "raspberry-pi-llm",
   "title": "Can a Raspberry Pi 5 Run a Local LLM for Coding Assistance?",
+  "subtitle": "An experiment in edge AI—and why context size is a deployment constraint",
   "description": "An experiment: can a Raspberry Pi 5 run local LLMs for coding assistance? The showstopper: an 11,000-token system prompt at 5 tok/s means several minutes for the input alone.",
   "date": "2026-02-01",
   "lang": "en",
@@ -9,6 +10,6 @@
   ],
   "image": "images/blog/linkedin/raspberry-pi-llm.jpg",
   "imageAlt": "Raspberry Pi 5 LLM Speed Problem",
-  "linkedin": "https://www.linkedin.com/feed/update/urn:li:activity:7423667299414601728/",
-  "series": "ralf"
+  "series": "ralf",
+  "linkedin": "https://www.linkedin.com/feed/update/urn:li:activity:7423667299414601728/"
 }

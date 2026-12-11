@@ -1,6 +1,7 @@
 {
   "slug": "ki-vs-entwickler",
   "title": "KI vs. Entwickler - Eine andere Perspektive 🤔",
+  "subtitle": "Warum akzeptieren wir Fehler bei Menschen, aber nicht bei KI?",
   "description": "'KI halluziniert heute wie verrückt' → 'Entwickler erzeugen Bugs wie verrückt'. Beide Systeme haben Grenzen und produzieren Fehler - warum akzeptieren wir das bei Menschen, aber nicht bei KI?",
   "date": "2025-05-24",
   "lang": "de",
@@ -9,6 +10,6 @@
   ],
   "image": "images/blog/linkedin/ki-vs-entwickler.jpg",
   "imageAlt": "KI vs Entwickler - Unterschiedliche Maßstäbe",
-  "linkedin": "https://www.linkedin.com/feed/update/urn:li:activity:7332026445587779586/",
-  "series": "ralf"
+  "series": "ralf",
+  "linkedin": "https://www.linkedin.com/feed/update/urn:li:activity:7332026445587779586/"
 }

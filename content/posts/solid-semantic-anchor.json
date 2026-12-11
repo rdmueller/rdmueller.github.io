@@ -9,5 +9,6 @@
   ],
   "image": "images/blog/linkedin/solid-semantic-anchor.jpg",
   "imageAlt": "Still from the video: the Open-Closed Principle as a diagram — a closed module with a padlock, and beside it the same module extended by a plugin.",
+  "imageInArticle": false,
   "series": "ralf"
 }

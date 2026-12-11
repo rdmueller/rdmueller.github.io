@@ -1,0 +1,67 @@
+            <div class="article-content">
+                <p>I built a PowerPoint generator that an AI model drives through python-pptx. The interesting part was not what worked. It was writing down what stays hard, and noticing that "hard" is not one thing. It comes in four very different flavors, and each flavor needs a different answer. A bigger model fixes almost none of them.</p>
+
+                <h2>The tool simply cannot do it</h2>
+
+                <p>Some things fail because python-pptx has no API for them, full stop.</p>
+
+                <ul>
+                    <li><strong>New master and layout designs.</strong> The library fills placeholders, it does not invent slide masters. So a human authorizes the design. That turned into a clean division of labor rather than a limitation.</li>
+                    <li><strong>SmartArt and native diagrams.</strong> Not producible at all. The workaround is a diagram rendered to an image (PlantUML, Mermaid, Graphviz to PNG) and embedded. The cost: it is no longer editable inside PowerPoint.</li>
+                    <li><strong>Animations and transitions.</strong> Practically no support, only raw OOXML. Rarely worth the effort and hard to verify.</li>
+                    <li><strong>Media</strong> (video, audio, animated GIF). Very limited.</li>
+                    <li><strong>Clean SVG embedding.</strong> Only partial, usually rasterized. That hurts most with logos.</li>
+                </ul>
+
+                <p>The pattern here is engineering, not intelligence. You route around the gap: diagrams become images, layouts become a human job.</p>
+
+                <h2>The model has no eye</h2>
+
+                <p>This is the real weakness of a language model, and the most interesting class.</p>
+
+                <ul>
+                    <li><strong>Does the text fit?</strong> Overflow and line breaks only become visible after rendering. There is no built-in way to know in advance.</li>
+                    <li><strong>Aesthetics.</strong> Whitespace, optical balance, "does this look good". No reliable inner judgment.</li>
+                    <li><strong>Too much for one slide.</strong> Knowing when content must be split or cut.</li>
+                    <li><strong>Narrative, arc, and the "so what".</strong> The most important judgment of all.</li>
+                </ul>
+
+                <p>Two answers, not one. For everything visual, the generator renders the slide through a COM or LibreOffice loop and actually looks at the result. That render loop is what gives the model an eye it does not have on its own. For the narrative, no loop helps, so that work moves to a Socratic dialogue with a human up front, before a single slide exists.</p>
+
+                <h2>Determinism fights generation</h2>
+
+                <p>The generator has to produce the same bytes from the same input. Generated images break that promise: create them twice and they differ. So they are frozen and cached, and anything time, random, or network dependent is kept out of the render path. Reproducibility is a design constraint, not an afterthought.</p>
+
+                <h2>Portability is never quite solved</h2>
+
+                <ul>
+                    <li><strong>Fonts.</strong> Exact typography needs the exact fonts installed. Otherwise you get substitution, and substitution changes the line breaks. LibreOffice and PowerPoint disagree. Font embedding is possible but fiddly.</li>
+                    <li><strong>Engine drift.</strong> LibreOffice, PowerPoint, the web version and Mac all render a little differently. The last pixel is never guaranteed.</li>
+                </ul>
+
+                <h2>The useful middle ground</h2>
+
+                <p>Not everything is either trivial or impossible. A few things are half-doable and high-impact.</p>
+
+                <ul>
+                    <li><strong>Charts.</strong> python-pptx can build native bar, line and pie charts from real data. On-brand styling is fiddly, but the data binding is real, and the result stays editable.</li>
+                    <li><strong>Tables.</strong> Possible, but cell styling and merges are tedious.</li>
+                    <li><strong>Image detail.</strong> Contain versus cover cropping, masks, consistent icon sets, and image licensing all need care.</li>
+                    <li><strong>Nested bullets, inline mixed formatting, hyperlinks, auto-numbering.</strong> All doable, all fiddly.</li>
+                    <li><strong>Formulas and code.</strong> Math via OMML is hard, code blocks with syntax highlighting are tedious.</li>
+                    <li><strong>Accessibility.</strong> Alt text, reading order, contrast, tab order. Easy to forget, checked far too rarely.</li>
+                    <li><strong>Brand judgment beyond tokens.</strong> Which accent when, the photo look, the icon style. A color token does not capture taste.</li>
+                </ul>
+
+                <h2>What this means for the design</h2>
+
+                <ul>
+                    <li><strong>Lean on the strengths:</strong> fill master placeholders, native charts, frozen images, and the render loop as a quality gate.</li>
+                    <li><strong>Avoid or offload:</strong> animations, SmartArt, and bespoke per-slide layouts. Diagrams go through an image pipeline. The narrative goes to a human, up front.</li>
+                    <li><strong>Invest where it pays:</strong> native data charts and the diagram-as-image pipeline.</li>
+                </ul>
+
+                <p>The lesson I keep coming back to is simple. A bigger model fixes neither "the tool cannot" nor "the model has no eye". The first is an engineering problem, the second is a feedback-loop problem. The real work was never the slides. It was building the harness around the model: the master, the render loop, the cache, and the human where judgment belongs.</p>
+
+                <p>Which of these walls have you already gotten past?</p>
+            </div>

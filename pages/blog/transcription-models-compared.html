@@ -3,16 +3,16 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Eight transcription models compared. Whisper's bad results came from its settings, not the model, and a two-witness pipeline keeps you vendor-independent.">
+    <meta name="description" content="Eight transcription models compared, five via API and three local. Whisper's bad results came from its settings, not the model, and a two-witness pipeline with a referee keeps the workflow independent of any single vendor.">
     <link rel="canonical" href="https://rdmueller.github.io/pages/blog/transcription-models-compared.html">
     <meta property="og:url" content="https://rdmueller.github.io/pages/blog/transcription-models-compared.html">
     <meta property="og:type" content="article">
     <meta property="og:title" content="Whisper wasn't the problem, my settings were: eight transcription models compared | Ralf D. Müller">
-    <meta property="og:description" content="Eight transcription models compared. Whisper's bad results came from its settings, not the model, and a two-witness pipeline keeps you vendor-independent.">
+    <meta property="og:description" content="Eight transcription models compared, five via API and three local. Whisper's bad results came from its settings, not the model, and a two-witness pipeline with a referee keeps the workflow independent of any single vendor.">
     <meta property="og:image" content="https://rdmueller.github.io/images/blog/linkedin/transcription-models-compared.png">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Whisper wasn't the problem, my settings were: eight transcription models compared | Ralf D. Müller">
-    <meta name="twitter:description" content="Eight transcription models compared. Whisper's bad results came from its settings, not the model, and a two-witness pipeline keeps you vendor-independent.">
+    <meta name="twitter:description" content="Eight transcription models compared, five via API and three local. Whisper's bad results came from its settings, not the model, and a two-witness pipeline with a referee keeps the workflow independent of any single vendor.">
     <meta name="twitter:image" content="https://rdmueller.github.io/images/blog/linkedin/transcription-models-compared.png">
     <title>Whisper wasn't the problem, my settings were: eight transcription models compared | Ralf D. Müller</title>
     <script type="application/ld+json">
@@ -20,21 +20,23 @@
       "@context": "https://schema.org",
       "@type": "BlogPosting",
       "headline": "Whisper wasn't the problem, my settings were: eight transcription models compared",
-      "description": "Eight transcription models compared. Whisper's bad results came from its settings, not the model, and a two-witness pipeline keeps you vendor-independent.",
+      "description": "Eight transcription models compared, five via API and three local. Whisper's bad results came from its settings, not the model, and a two-witness pipeline with a referee keeps the workflow independent of any single vendor.",
       "image": "https://rdmueller.github.io/images/blog/linkedin/transcription-models-compared.png",
       "url": "https://rdmueller.github.io/pages/blog/transcription-models-compared.html",
       "datePublished": "2026-09-18",
       "inLanguage": "en",
       "author": {
-            "@type": "Person",
-            "name": "Ralf D. Müller",
-            "url": "https://rdmueller.github.io/"
+        "@type": "Person",
+        "name": "Ralf D. Müller",
+        "url": "https://rdmueller.github.io/"
       }
     }
     </script>
     <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
     <link rel="stylesheet" href="../../css/style.min.css">
-    <style>.article-content .table-wide{--gutter:2.5rem;width:calc(100vw - 2*var(--gutter));max-width:none;margin:var(--spacing-xl) 0 var(--spacing-xl) calc(var(--gutter) - var(--container-padding) - (100vw - min(var(--container-max),100vw))/2);overflow-x:auto}.article-content .table-wide table{width:100%;border-collapse:collapse;font-size:.85em;line-height:1.4}.article-content .table-wide th,.article-content .table-wide td{padding:.4em .6em;border-bottom:1px solid #e5e7eb;vertical-align:top;text-align:left}.article-content .table-wide th{background:#f3f4f6}.article-content .table-wide td.num,.article-content .table-wide td:nth-child(2){white-space:nowrap}.article-content .table-wide small{font-weight:400;color:#6b7280;font-size:.85em}.article-content .table-notes{font-size:.8em;color:#6b7280;margin:.5em 0 var(--spacing-xl) 1.2em;line-height:1.4}.article-content .table-wide sup{font-size:.7em}.bar{display:inline-block;width:6rem;height:.6em;background:#eee;vertical-align:middle;margin-right:.4em}.bar i{display:block;height:100%;width:var(--w);background:#2b6cb0}@media (max-width:768px){.article-content .table-wide{--gutter:1rem}.article-content .table-wide .bar{width:3.5rem}.article-content .table-wide td:first-child,.article-content .table-wide th:first-child{position:sticky;left:0;background:#fff;box-shadow:2px 0 0 #e5e7eb}.article-content .table-wide th:first-child{background:#f3f4f6}}</style>
+    <style>
+.article-content .table-wide{--gutter:2.5rem;width:calc(100vw - 2*var(--gutter));max-width:none;margin:var(--spacing-xl) 0 var(--spacing-xl) calc(var(--gutter) - var(--container-padding) - (100vw - min(var(--container-max),100vw))/2);overflow-x:auto}.article-content .table-wide table{width:100%;border-collapse:collapse;font-size:.85em;line-height:1.4}.article-content .table-wide th,.article-content .table-wide td{padding:.4em .6em;border-bottom:1px solid #e5e7eb;vertical-align:top;text-align:left}.article-content .table-wide th{background:#f3f4f6}.article-content .table-wide td.num,.article-content .table-wide td:nth-child(2){white-space:nowrap}.article-content .table-wide small{font-weight:400;color:#6b7280;font-size:.85em}.article-content .table-notes{font-size:.8em;color:#6b7280;margin:.5em 0 var(--spacing-xl) 1.2em;line-height:1.4}.article-content .table-wide sup{font-size:.7em}.bar{display:inline-block;width:6rem;height:.6em;background:#eee;vertical-align:middle;margin-right:.4em}.bar i{display:block;height:100%;width:var(--w);background:#2b6cb0}@media (max-width:768px){.article-content .table-wide{--gutter:1rem}.article-content .table-wide .bar{width:3.5rem}.article-content .table-wide td:first-child,.article-content .table-wide th:first-child{position:sticky;left:0;background:#fff;box-shadow:2px 0 0 #e5e7eb}.article-content .table-wide th:first-child{background:#f3f4f6}}
+    </style>
     <script data-goatcounter="https://rdmueller.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body>
@@ -64,13 +66,13 @@
             <header class="article-header">
                 <div class="article-meta">
                     <span class="lang-badge">EN</span>
-                    <span class="article-date">18 September 2026</span>
+                    <time class="article-date" datetime="2026-09-18">18 September 2026</time>
                 </div>
                 <h1>Whisper wasn't the problem, my settings were: eight transcription models compared</h1>
             </header>
 
             <figure class="article-hero">
-                <img src="../../images/blog/linkedin/transcription-models-compared.png" alt="Two microphones on a desk feeding two paper transcripts, a small referee with a whistle comparing the sheets and pointing at a highlighted word">
+                <img src="../../images/blog/linkedin/transcription-models-compared.png" width="1536" height="1024" alt="Two microphones on a desk feeding two paper transcripts, a small referee with a whistle comparing the sheets and pointing at a highlighted word">
             </figure>
 
             <div class="article-content">
@@ -326,7 +328,9 @@
                     <span class="blog-tag">Tooling</span>
                     <span class="blog-tag">Software Architecture</span>
                 </div>
-                <a href="../blog.html" class="back-link">Alle Artikel</a>
+                <nav class="article-nav">
+                    <a href="../blog.html" class="back-link">← Back to Blog</a>
+                </nav>
             </footer>
         </article>
     </main>

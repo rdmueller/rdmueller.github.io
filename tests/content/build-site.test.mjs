@@ -9,7 +9,7 @@ import { execFileSync } from 'node:child_process'
 import { build, loadPosts, main, parseArgs, prepareOutput, renderSite, stalePages, MARKER } from '../../scripts/build-site.mjs'
 import { NOT_SERVED } from '../../scripts/site/files.mjs'
 import { renderNav, renderPostPage } from '../../scripts/site/post-page.mjs'
-import { germanDate, jsonForScript } from '../../scripts/site/html.mjs'
+import { longDate, jsonForScript } from '../../scripts/site/html.mjs'
 import { listFiles } from '../lib/site.mjs'
 
 // Story #250: one post travels from its content file through every stage into the built site.
@@ -21,7 +21,7 @@ const POST = {
   tags: ['GenAI', 'R&D'], image: 'images/a.jpg', imageAlt: 'A "cat"', series: 'ralf',
 }
 const page = (overrides = {}) => renderPostPage({
-  post: POST, body: '                <p>Body.</p>\n', hero: { width: 1200, height: 800 }, navSnippet: NAV, year: 2026, ...overrides,
+  post: POST, body: '            <div class="article-content">\n                <p>Body.</p>\n            </div>\n', hero: { width: 1200, height: 800 }, navSnippet: NAV, year: 2026, ...overrides,
 })
 
 test('#250: every place of the page states the value of the record', () => {
@@ -40,7 +40,8 @@ test('#250: every place of the page states the value of the record', () => {
   assert.equal($('meta[property="og:image"]').attr('content'), 'https://rdmueller.github.io/images/a.jpg')
   assert.equal($('h1').text(), POST.title)
   assert.equal($('time.article-date').attr('datetime'), '2026-01-05')
-  assert.equal($('time.article-date').text(), '5. Januar 2026')
+  assert.equal($('time.article-date').text(), '5 January 2026')
+  assert.equal(cheerio.load(page({ post: { ...POST, lang: 'de' } }))('time.article-date').text(), '5. Januar 2026')
   assert.equal($('.lang-badge').text(), 'EN')
   assert.deepEqual($('.article-tags .blog-tag').map((_, tag) => $(tag).text()).get(), POST.tags)
   const hero = $('.article-hero img')
@@ -53,9 +54,9 @@ test('#250: every place of the page states the value of the record', () => {
 })
 
 test('#250: the body passes through unchanged, and values of the record cannot break out of the markup', () => {
-  const body = '                <p class="lead">Raw <em>HTML</em> &amp; {{ braces }}</p>\n                <figure><img src="x.png" alt=""></figure>\n'
+  const body = '            <div class="article-content">\n                <p class="lead">Raw <em>HTML</em> &amp; {{ braces }}</p>\n            </div>\n            <aside class="series-info">More</aside>\n'
   const html = page({ body })
-  assert.ok(html.includes(`            <div class="article-content">\n${body}            </div>`))
+  assert.ok(html.includes(`            </figure>\n\n${body}\n            <footer class="article-footer">`))
   assert.ok(html.includes('<h1>Tom &amp; &quot;Jerry&quot; &lt;live&gt;</h1>'))
   assert.ok(html.includes('alt="A &quot;cat&quot;"'))
   assert.ok(html.includes('<span class="blog-tag">R&amp;D</span>'))
@@ -83,6 +84,8 @@ test('#250: the series decides title suffix, active menu entry and back link', (
   const ralf = cheerio.load(page())
   assert.equal(ralf('.nav-links a.active').text(), "Ralf's Corner")
   assert.equal(ralf('.back-link').attr('href'), '../blog.html')
+  assert.equal(ralf('nav.article-nav .back-link').text(), '← Back to Blog')
+  assert.equal(cheerio.load(page({ post: { ...POST, lang: 'de' } }))('.back-link').text(), '← Zurück zum Blog')
   const elfi = cheerio.load(page({ post: { ...POST, series: 'elfi' } }))
   assert.equal(elfi('.nav-links a.active').text(), "Elfi's Corner")
   assert.equal(elfi('.back-link').attr('href'), '../elfi.html')
@@ -102,8 +105,8 @@ test('#250: dates come from the string, in every time zone', () => {
   const zone = process.env.TZ
   process.env.TZ = 'America/Los_Angeles'
   try {
-    assert.equal(germanDate('2026-01-01'), '1. Januar 2026')
-    assert.equal(germanDate('2026-12-31'), '31. Dezember 2026')
+    assert.equal(longDate('2026-01-01', 'de'), '1. Januar 2026')
+    assert.equal(longDate('2026-12-31', 'en'), '31 December 2026')
   } finally {
     if (zone === undefined) delete process.env.TZ
     else process.env.TZ = zone
@@ -176,7 +179,7 @@ function tempRepo(record = {}) {
     slug: 'a', title: 'A', description: 'About A, in enough words to satisfy the schema of a post record.', date: '2031-02-03', lang: 'en',
     tags: ['GenAI'], image: 'images/photo.png', imageAlt: 'A photo', series: 'ralf', ...record,
   })
-  write('content/posts/a.html', '                <p>Body.</p>\n')
+  write('content/posts/a.html', '            <div class="article-content">\n                <p>Body.</p>\n            </div>\n')
   write('index.html', '<p>home</p>')
   return { repo, write, remove: () => fs.rmSync(repo, { recursive: true, force: true }) }
 }
@@ -192,7 +195,7 @@ test('#250: --check fails on a stale or missing page, --sync repairs it, and the
     await main(['--check'], repo)
     const html = fs.readFileSync(path.join(repo, 'pages/blog/a.html'), 'utf-8')
     assert.ok(html.includes('<span class="current-year">2031</span>'))
-    write('content/posts/a.html', '                <p>Changed.</p>\n')
+    write('content/posts/a.html', '            <div class="article-content">\n                <p>Changed.</p>\n            </div>\n')
     await assert.rejects(main(['--check'], repo), /stale/)
   } finally {
     ;[console.log, console.error] = silenced
@@ -211,9 +214,9 @@ test('#250: check and sync validate too: a record that breaks the schema never r
   }
 })
 
-test('#250: without the schema the layout still escapes lang, slug and date; an impossible date is an error', () => {
-  const html = page({ post: { ...POST, lang: 'e"n', slug: 'a"b' } })
-  assert.ok(html.includes('<html lang="e&quot;n">'))
+test('#250: without the schema the layout still escapes slug and image, and refuses an unknown language or an impossible date', () => {
+  const html = page({ post: { ...POST, slug: 'a"b' } })
+  assert.throws(() => page({ post: { ...POST, lang: 'e"n' } }), /language/)
   assert.ok(html.includes('href="https://rdmueller.github.io/pages/blog/a&quot;b.html"'))
   assert.throws(() => page({ post: { ...POST, date: '2026-13-45' } }), /is no date/)
   assert.throws(() => page({ post: { ...POST, date: '2026-01-05"x' } }), /is no date/)
@@ -223,8 +226,70 @@ test('#250: without the schema the layout still escapes lang, slug and date; an 
   assert.ok(page().includes('<meta name="description" content="What it &quot;is&quot; &amp; &lt;why&gt;.">'))
 })
 
-test('#250: a field the layout does not render yet stops the build by name', () => {
-  assert.throws(() => page({ post: { ...POST, linkedin: 'https://www.linkedin.com/posts/x' } }), /does not render the field\(s\) linkedin yet/)
+test('#250: a field the layout does not render stops the build by name', () => {
+  assert.throws(() => page({ post: { ...POST, comments: [] } }), /does not render the field\(s\) comments yet/)
+})
+
+test('#251: subtitle, LinkedIn button, caption, link and style of a post are rendered from its content files', () => {
+  const full = { ...POST, subtitle: 'Sub & title', linkedin: 'https://www.linkedin.com/posts/x?a=1&b=2', imageCaption: 'A <caption>', imageLink: 'https://youtu.be/x' }
+  const $ = cheerio.load(page({ post: full, style: '        .mine { color: red; }\n' }))
+  assert.equal($('.article-header h1 + p.article-subtitle').text(), 'Sub & title')
+  assert.equal($('.article-footer .article-tags + .article-discuss a').attr('href'), full.linkedin)
+  assert.equal($('.article-discuss a').text().trim(), '💬 Discuss on LinkedIn')
+  assert.equal($('.article-hero > a').attr('href'), 'https://youtu.be/x')
+  assert.equal($('.article-hero > a > img').length, 1)
+  assert.equal($('.article-hero figcaption').text(), 'A <caption>')
+  assert.equal($('head style').text().trim(), '.mine { color: red; }')
+  assert.equal(cheerio.load(page({ post: { ...full, lang: 'de' } }))('.article-discuss a').text().trim(), '💬 Auf LinkedIn diskutieren')
+  const plain = cheerio.load(page())
+  assert.equal(plain('.article-subtitle, .article-discuss, figcaption, head style').length, 0)
+  assert.throws(() => page({ style: 'a{}</style><script>' }), /must not contain/)
+})
+
+test('#251: a post whose image is for index and previews only shows no hero, but keeps the image meta', () => {
+  const $ = cheerio.load(page({ post: { ...POST, imageInArticle: false } }))
+  assert.equal($('.article-hero').length, 0)
+  assert.equal($('meta[property="og:image"]').attr('content'), 'https://rdmueller.github.io/images/a.jpg')
+})
+
+test('#251: a post with an SVG hero is shared with a raster picture; JSON-LD keeps the hero', () => {
+  const $ = cheerio.load(page({ post: { ...POST, image: 'images/drawing.SVG' }, hero: null }))
+  assert.equal($('meta[property="og:image"]').attr('content'), 'https://rdmueller.github.io/images/ralf-mueller.jpg')
+  assert.equal($('meta[name="twitter:image"]').attr('content'), 'https://rdmueller.github.io/images/ralf-mueller.jpg')
+  assert.equal(JSON.parse($('script[type="application/ld+json"]').text()).image, 'https://rdmueller.github.io/images/drawing.SVG')
+  assert.equal($('.article-hero img').attr('src'), '../../images/drawing.SVG')
+  assert.ok(fs.existsSync(path.join(REPO, 'images/ralf-mueller.jpg')))
+})
+
+test('#251: a language the layout has no texts for is an error, not English', () => {
+  assert.throws(() => page({ post: { ...POST, lang: 'fr' } }), /language "fr"/)
+  assert.throws(() => longDate('2026-01-05', 'fr'), /no date format for the language "fr"/)
+  assert.equal(cheerio.load(page({ post: { ...POST, series: 'elfi' } }))('.back-link').text(), "← Back to Elfi's Corner")
+  assert.equal(cheerio.load(page({ style: '  \n' }))('head style').length, 0)
+  assert.throws(() => page({ style: 'a{}</STYLE>' }), /must not contain/)
+})
+
+test('#251: a record without body, and a body or CSS without record, stop the build by name; a post reads its own CSS', async () => {
+  const { repo, write, remove } = tempRepo()
+  try {
+    write('content/posts/a.css', '        .mine { color: red; }\n')
+    assert.equal(loadPosts(repo)[0].style, '        .mine { color: red; }\n')
+    assert.ok((await renderSite(repo))[0].html.includes('<style>\n        .mine { color: red; }\n    </style>'))
+    write('content/posts/orphan.css', 'a{}')
+    assert.throws(() => loadPosts(repo), /content\/posts\/orphan\.css: no record content\/posts\/orphan\.json/)
+    fs.rmSync(path.join(repo, 'content/posts/orphan.css'))
+    fs.rmSync(path.join(repo, 'content/posts/a.html'))
+    assert.throws(() => loadPosts(repo), /content\/posts\/a\.json: no body content\/posts\/a\.html/)
+  } finally {
+    remove()
+  }
+})
+
+test('#251 AC: every post of the site is generated: record, body and page exist for each', () => {
+  const generated = new Set(loadPosts(REPO).map(({ post }) => post.slug))
+  const records = fs.readdirSync(path.join(REPO, 'content/posts')).filter((name) => name.endsWith('.json')).map((name) => name.slice(0, -5))
+  assert.deepEqual(records.filter((slug) => !generated.has(slug)), [])
+  assert.ok(records.length >= 101)
 })
 
 test('#250: the hero of a raster image carries its size, an SVG none; a missing image is an error', async () => {

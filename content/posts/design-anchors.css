@@ -1,0 +1,4 @@
+        .anchor-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: var(--spacing-lg); margin: var(--spacing-2xl) 0; }
+        .anchor-gallery figure { margin: 0; }
+        .anchor-gallery img { width: 100%; height: auto; display: block; border: 1px solid var(--color-border); border-radius: var(--radius-md, 6px); }
+        .anchor-gallery figcaption { font-weight: 600; color: var(--color-text); }
