@@ -61,6 +61,18 @@ by hand.
 A link a reader has to click is no contact. To embed something from another
 host, load it only after a click.
 
+## Build
+
+`npm run build:site` builds the site into `_site/` (ADR-003): validate, render,
+copy. A post with a body file `content/posts/<slug>.html` next to its record
+is generated through the layout `scripts/site/post-page.mjs`; every other file
+is copied as it is.
+
+Transition: GitHub Pages still serves the branch, so a generated page is
+committed as well. After a change to a record, a body or the layout run
+`node scripts/build-site.mjs --sync`; CI fails with `--check` otherwise. Edit
+the content files, never the generated page.
+
 ## Golden master
 
 Rule: **nothing disappears undeclared.** Compared with a recorded state, added

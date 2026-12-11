@@ -61,6 +61,10 @@ We build the site with own Node scripts.
 . A stage reads the content model and writes into the output directory. No stage reads generated HTML (ADR-001).
 . Every stage has tests; the golden master compares the result with the site before.
 . No new runtime dependency without an ADR.
+. A post is two files side by side: the record `content/posts/<slug>.json` and the body `content/posts/<slug>.html`.
+This refines point 5 of ADR-001 ("one file: front matter, then the body").
+Front matter would need a parser and leave each half without editor support; as two files the record is plain JSON under its schema and the body plain HTML.
+. Until GitHub Pages deploys the build output, a generated page is committed as well, and CI fails when it differs from the build.
 
 == Alternatives considered
 
@@ -109,4 +113,5 @@ Negative:
 == Verification
 
 * The walking skeleton (issue #250) renders `genai-guide` from its content file; the golden master shows no undeclared loss.
+* `tests/content/build-site.test.mjs` holds the rules of the layout and of the build.
 * The Pugh matrix is checked again at the review trigger.
