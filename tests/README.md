@@ -67,7 +67,7 @@ host, load it only after a click.
 copy. Every post is generated through the layout `scripts/site/post-page.mjs`
 from its content files in `content/posts/`: the record `<slug>.json`, the body
 `<slug>.html` (the blocks between hero and comments) and, where a post needs
-styles of its own, `<slug>.css`. Every other file is copied as it is.
+styles of its own, `<slug>.css`. A hand-written page gets the menu of the site; every other file is copied as it is.
 
 The build also generates the blog index and the feed (`scripts/site/blog-index.mjs`)
 and what follows from the pages (`scripts/site/derived.mjs`): `sitemap.xml`,

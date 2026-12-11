@@ -9,7 +9,7 @@
  * Every post is generated from its record content/posts/<slug>.json and its
  * body content/posts/<slug>.html. From the pages follow the blog index, the feed,
  * sitemap.xml, the text versions in text/ and the button of the home page.
- * Every other file of the site is copied as it is.
+ * A hand-written page gets the menu of the site. Every other file is copied as it is.
  *
  * The folder text/ belongs to the build: a file there that the build does not
  * generate is never copied, reported by --check and removed by --sync.
@@ -23,7 +23,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import sharp from 'sharp'
 import { listFiles, NOT_SERVED } from './site/files.mjs'
 import { renderPostPage } from './site/post-page.mjs'
-import { withNav } from './site/frame.mjs'
+import { NAV, withNav } from './site/frame.mjs'
 import { renderBlogIndex, renderFeed } from './site/blog-index.mjs'
 import { TEXT_DIR, datesOf, renderButton, renderSitemap, renderTexts } from './site/derived.mjs'
 import { format, validateRepo } from './validate-content.mjs'
@@ -124,8 +124,11 @@ function htmlPages(repoDir, generated, navSnippet) {
   return [...files].filter((file) => file.endsWith('.html')).sort().map((file) => {
     if (built.has(file)) return { file, html: built.get(file), framed: false }
     const source = fs.readFileSync(path.join(repoDir, file), 'utf-8')
-    const html = withNav(source, navSnippet, file)
-    return { file, html, framed: html !== source || /<ul class="nav-links">/.test(source) }
+    try {
+      return { file, html: withNav(source, navSnippet, file), framed: NAV.test(source) }
+    } catch (error) {
+      throw new Error(`${file}: ${error.message} (menu: scripts/nav-snippet.html, rules: scripts/site/frame.mjs)`)
+    }
   })
 }
 

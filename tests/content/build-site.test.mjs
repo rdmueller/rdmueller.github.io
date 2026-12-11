@@ -392,6 +392,11 @@ test('#253 AC: a new entry in the one menu file reaches every page with the next
     // The home page is one page: with the menu and with its button.
     assert.equal(cheerio.load(pages.get('index.html'))('talk-it-over').length, 1)
     assert.equal([...pages.keys()].filter((file) => file === 'index.html').length, 1)
+    // A page whose entry the menu no longer has stops the build, by name.
+    write('scripts/nav-snippet.html', NAV.replace('>Vorträge</a>', '>Talks</a>'))
+    await assert.rejects(renderSite(repo), /pages\/talks\.html: the menu has no entry "Vorträge"/)
+    write('scripts/nav-snippet.html', `<!-- a <ul in a comment -->\n${NAV}\n<p>after</p>`)
+    assert.doesNotMatch((await renderSite(repo)).find((page) => page.file === 'pages/talks.html').html, /after|in a comment/)
   } finally {
     remove()
   }

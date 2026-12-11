@@ -4,9 +4,14 @@
 export const SITE_URL = 'https://rdmueller.github.io/'
 export const AUTHOR = 'Ralf D. Müller'
 
+/** The menu as a page or the menu file carries it. */
+export const NAV = /<ul class="nav-links">[\s\S]*?<\/ul>/
+
 /** The menu of the site for a page at `root`, the entry `activeLabel` marked. */
 export function renderNav(snippet, root, activeLabel) {
-  const list = snippet.slice(snippet.indexOf('<ul')).trim().replaceAll('{ROOT}', root)
+  const found = NAV.exec(snippet)
+  if (!found) throw new Error('the menu file holds no <ul class="nav-links">')
+  const list = found[0].replaceAll('{ROOT}', root)
   const marked = list.replace(`>${activeLabel}</a>`, ` class="active">${activeLabel}</a>`)
   if (activeLabel && marked === list) throw new Error(`the menu has no entry "${activeLabel}"`)
   return marked
@@ -32,7 +37,6 @@ const FROM_ROOT = new Set(['404.html'])
 /** From a page to the root of the site: "" at the root, "../" in pages/, "/" where the depth is unknown. */
 export const rootFor = (file) => (FROM_ROOT.has(file) ? '/' : '../'.repeat(file.split('/').length - 1))
 
-const NAV = /<ul class="nav-links">[\s\S]*?<\/ul>/
 /** A hand-written page with the menu of the site in place of the one it carries. A page without menu stays as it is. */
 export function withNav(html, snippet, file) {
   if (!NAV.test(html)) return html
