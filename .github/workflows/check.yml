@@ -1,0 +1,88 @@
+name: Check
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Tests, invariants, golden master
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Site invariants
+        run: npm run check
+
+      # Nothing the base had may disappear undeclared. The base is recorded
+      # with the extractor of this pull request, so both sides are read alike.
+      - name: Golden master against the base of the pull request
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          git worktree add --detach "$RUNNER_TEMP/base" "$BASE_SHA"
+          npm run golden:record -- "$RUNNER_TEMP/base" "$RUNNER_TEMP/base.json"
+          npm run golden:compare -- "$RUNNER_TEMP/base.json" . --expect-from-git "$BASE_SHA..$HEAD_SHA"
+
+  screenshots:
+    name: Screenshots (label visual-diff)
+    # A tool for the eye, not a gate: run on demand only.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'visual-diff'))
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies and browser
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+
+      - name: Shoot base and head, compare
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          git worktree add --detach "$RUNNER_TEMP/base" "${BASE_SHA:-origin/main}"
+          npm run golden:screenshots -- shoot "$RUNNER_TEMP/base" "$RUNNER_TEMP/shots/base"
+          npm run golden:screenshots -- shoot . "$RUNNER_TEMP/shots/head"
+          npm run golden:screenshots -- diff "$RUNNER_TEMP/shots/base" "$RUNNER_TEMP/shots/head" "$RUNNER_TEMP/shots/diff"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: screenshots
+          path: ${{ runner.temp }}/shots
+          retention-days: 7
