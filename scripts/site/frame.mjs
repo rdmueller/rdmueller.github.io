@@ -185,18 +185,13 @@ export function withStyles(html, styles) {
   return styled
 }
 
-/**
- * A hand-written page with the frame of the site: menu bar and footer in the
- * places it marks with <!-- site:navbar --> and <!-- site:footer -->. The
- * language of the page decides the language of the frame. A page without
- * these places stays as it is.
- */
 /** The <main> of a framed page gets the id the skip link leads to. */
 function withMainId(html) {
-  const main = /<main\b([^>]*)>/.exec(html)
-  if (!main) throw new Error('a page with the menu bar has a <main>: the skip link leads there')
-  if (/\sid="/.test(main[1])) throw new Error(`<main> carries no id of its own: the build names it "${MAIN_ID}"`)
-  return html.replace(main[0], `<main id="${MAIN_ID}"${main[1]}>`)
+  const mains = [...html.matchAll(/<main(?=[\s>])([^>]*)>/gi)]
+  if (mains.length !== 1) throw new Error(`a page with the menu bar has one <main>, this one has ${mains.length}: the skip link leads there`)
+  const [whole, attributes] = mains[0]
+  if (/\sid\s*=/i.test(attributes)) throw new Error(`<main> carries no id of its own: the build names it "${MAIN_ID}"`)
+  return html.replace(whole, () => `<main id="${MAIN_ID}"${attributes}>`)
 }
 
 /** The language a page names in <html lang>. */
@@ -206,6 +201,12 @@ export function langOf(html) {
   return lang
 }
 
+/**
+ * A hand-written page with the frame of the site: menu bar and footer in the
+ * places it marks with <!-- site:navbar --> and <!-- site:footer -->. The
+ * language of the page decides the language of the frame. A page without
+ * these places stays as it is.
+ */
 export function withFrame(html, { navSnippet, file, year }) {
   if (!ANY_PLACE.test(html)) return html
   if (!NAVBAR_PLACE.test(html) || !FOOTER_PLACE.test(html)) {

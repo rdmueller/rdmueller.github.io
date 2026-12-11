@@ -74,17 +74,18 @@ function refusesRobots(html) {
   return $('meta').toArray().some((meta) => /^robots$/i.test($(meta).attr('name') ?? '') && /noindex/i.test($(meta).attr('content') ?? ''))
 }
 
+/** The address of a page: an index.html is its folder, as its canonical says. */
+export const addressOf = (file) => SITE_URL + file.replace(/(^|\/)index\.html$/, '$1')
+
 /** sitemap.xml: every page a search engine may list. */
 export function renderSitemap(pages, dates) {
   const listed = pages.filter((page) => !refusesRobots(page.html)).sort(byRankThenDate(rankIn(SITEMAP_FIRST), dates))
-  // An index.html is listed as its folder: the address its canonical names.
-  const address = (file) => SITE_URL + file.replace(/(^|\/)index\.html$/, '$1')
   const lines = listed.map(({ file }) =>
-    (dates.has(file) ? `  <url><loc>${address(file)}</loc><lastmod>${dates.get(file)}</lastmod></url>` : `  <url><loc>${address(file)}</loc></url>`))
+    (dates.has(file) ? `  <url><loc>${addressOf(file)}</loc><lastmod>${dates.get(file)}</lastmod></url>` : `  <url><loc>${addressOf(file)}</loc></url>`))
   return ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">', ...lines, '</urlset>', ''].join('\n')
 }
 
-const asText = (page) => `# ${page.title}\nPage: ${page.url}\n\n${page.text}\n`
+const asText = (page) => `# ${page.title}\nPage: ${addressOf(page.file)}\n\n${page.text}\n`
 
 /**
  * The text versions: one file per page, bundles for the pages the prompt

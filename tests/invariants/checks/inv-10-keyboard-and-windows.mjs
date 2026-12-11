@@ -12,11 +12,14 @@ export default {
     const { $ } = page
     const problems = []
     if ($('nav.navbar').length) {
-      const target = ($('body a[href]').first().attr('href') ?? '').replace(/^#/, '')
       const first = $('body a[href]').first().attr('href') ?? ''
-      if (!first.startsWith('#') || !target || !$('main').is((_, el) => $(el).attr('id') === target)) problems.push('no skip link to <main> as its first link')
+      const leads = first.startsWith('#') && first.length > 1 && $('main').is((_, el) => $(el).attr('id') === first.slice(1))
+      if (!leads) problems.push('no skip link to <main> as its first link')
     }
-    const open = $('a[target="_blank"]').filter((_, el) => !/(^|\s)noopener(\s|$)/.test($(el).attr('rel') ?? '')).map((_, el) => $(el).attr('href')).get()
+    // rel is a list of words in any case; noreferrer implies noopener.
+    const safe = (rel) => rel.toLowerCase().split(/\s+/).some((word) => word === 'noopener' || word === 'noreferrer')
+    const open = $('a[target], area[target], form[target]').filter((_, el) => $(el).attr('target').toLowerCase() === '_blank' && !safe($(el).attr('rel') ?? ''))
+      .map((_, el) => $(el).attr('href') ?? $(el).attr('action') ?? '(no address)').get()
     if (open.length) problems.push(`${open.length} link(s) into a new window without rel="noopener": ${[...new Set(open)].slice(0, 3).join(', ')}`)
     return problems.length ? problems.join('; ') : null
   },

@@ -31,7 +31,7 @@ test('#226: only the article is touched, a second run changes nothing, an unknow
   assert.throws(() => withHeadingAnchors(page, 'fr'), /no permalink label for the language "fr"/)
   assert.equal(slugOf('  Déjà vu — 2× Straße '), 'deja-vu-2-strasse')
   // Ids of the frame and of the scripts are taken; entities are read as the browser reads them.
-  assert.match(withHeadingAnchors(article('<h2>Character comments</h2><h2>Gr&ouml;&szlig;e</h2>'), 'de'), /<h2 id="character-comments-2">.*<h2 id="grosse">/)
+  assert.match(withHeadingAnchors(article('<h2>Character comments</h2><h2>Gr&ouml;&szlig;e</h2><h2>Main</h2>'), 'de'), /<h2 id="character-comments-2">.*<h2 id="grosse">.*<h2 id="main-2">/)
   assert.throws(() => withHeadingAnchors(article('<h2>a &foo; b</h2>'), 'de'), /the entity &foo;/)
   assert.throws(() => withHeadingAnchors(article('<h2 id="">a</h2>'), 'de'), /empty id/)
 })

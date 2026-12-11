@@ -7,6 +7,8 @@
  * The headings are found by pattern, not by parsing: a heading inside a
  * comment, <pre> or <script> would count as one. No article has such a heading.
  */
+import { MAIN_ID } from './frame.mjs'
+
 const CONTENT = /class="(?:[^"]*\s)?article-content(?:\s[^"]*)?"/
 const HEADING = /<(h[23])\b([^>]*)>([\s\S]*?)<\/\1>/g
 const ID = /\sid="([^"]*)"/
@@ -17,7 +19,7 @@ const NAMED = {
 }
 const LABEL = { de: 'Link zu diesem Abschnitt', en: 'Link to this section' }
 /** Ids the frame of a page and the scripts use: no heading may take one. */
-const RESERVED = ['linkedwild-comments', 'character-comments', 'primary-navigation', 'video-lightbox', 'video-iframe', 'conf-lightbox-title', 'tabs-nav']
+const RESERVED = [MAIN_ID, 'linkedwild-comments', 'character-comments', 'primary-navigation', 'video-lightbox', 'video-iframe', 'conf-lightbox-title', 'tabs-nav']
 
 /** The text a reader sees: without tags, entities as characters. */
 function textOf(html) {

@@ -413,7 +413,12 @@ test('#227: the first link of a framed page skips the menu and leads to its <mai
   assert.equal(cheerio.load(withFrame(SOURCE('en'), frame))('.skip-link').text(), 'Skip to content')
   assert.equal(cheerio.load(withFrame(SOURCE('de').replace('<main>', '<main class="page-content">'), frame))('main#main').attr('class'), 'page-content')
   assert.throws(() => withFrame(SOURCE('de').replace('<main>', '<main id="own">'), frame), /<main> carries no id of its own/)
-  assert.throws(() => withFrame(SOURCE('de').replace(/<main>[\s\S]*<\/main>/, '<div></div>'), frame), /has a <main>/)
+  assert.throws(() => withFrame(SOURCE('de').replace('<main>', "<main ID='own'>"), frame), /<main> carries no id of its own/)
+  assert.throws(() => withFrame(SOURCE('de').replace(/<main>[\s\S]*<\/main>/, '<div></div>'), frame), /has one <main>, this one has 0/)
+  assert.throws(() => withFrame(SOURCE('de').replace('</main>', '</main><main></main>'), frame), /has one <main>, this one has 2/)
+  // Attributes pass as they are, and an element that only starts like <main> is none.
+  assert.match(withFrame(SOURCE('de').replace('<main>', () => '<main data-x="$&">'), frame), /<main id="main" data-x="\$&">/)
+  assert.throws(() => withFrame(SOURCE('de').replace(/<main>[\s\S]*<\/main>/, '<main-teaser></main-teaser>'), frame), /this one has 0/)
   const post = cheerio.load(page())
   assert.equal(post('body a').first().attr('href'), '#main')
   assert.equal(post('main#main').length, 1)

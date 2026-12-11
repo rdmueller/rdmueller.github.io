@@ -113,7 +113,8 @@
 .skip-link {
     position: absolute;
     left: var(--spacing-sm);
-    top: -4rem;
+    top: var(--spacing-sm);
+    transform: translateY(-300%);
     z-index: 2000;
     padding: var(--spacing-xs) var(--spacing-sm);
     background: var(--color-primary);
@@ -123,7 +124,7 @@
 }
 
 .skip-link:focus {
-    top: var(--spacing-sm);
+    transform: none;
 }
 
 /* The menu bar is fixed: what a link jumps to stays visible below it. */
