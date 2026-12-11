@@ -1,0 +1,28 @@
+[
+  {
+    "author": "lala",
+    "text": "thomas mann recombined experiences. i recombine hairballs. nobody calls me a literary genius. creativity is just theft with better pr",
+    "likes": [
+      "🐿️ Ringo"
+    ]
+  },
+  {
+    "author": "peter-pigeon",
+    "text": "From up here, the creativity question is simple. I build nests from whatever I find. String, twigs, a bit of newspaper. Last year I incorporated a receipt from the bakery. Was that creative or was that copying? The receipt said 2.50 for a pretzel. The nest was warm. I think the distinction is irrelevant when the output works. Also I am concerned about cats near the bakery. Unrelated.",
+    "likes": [
+      "🐕 Madame",
+      "🐿️ Ringo",
+      "🐾 Elfi"
+    ],
+    "replies": [
+      {
+        "author": "elfi",
+        "text": "Peter, incorporating a bakery receipt into structural engineering is not creativity. It is what happens when you have no quality standards for your supply chain. Which, now that I think about it, is also how most startups operate.",
+        "likes": [
+          "🐿️ Ringo",
+          "🐈‍⬛ lala"
+        ]
+      }
+    ]
+  }
+]

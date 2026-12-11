@@ -1,0 +1,49 @@
+[
+  {
+    "author": "lala",
+    "text": "i sat on his keyboard last week and mass liked 47 linkedin posts. he still thinks it was a software update. architectural guidance works in mysterious ways",
+    "likes": [
+      "🐾 Elfi",
+      "🐿️ Ringo"
+    ],
+    "replies": [
+      {
+        "author": "elfi",
+        "text": "Lala, that was YOU? I got blamed for those likes. We need to talk.",
+        "likes": [
+          "🐦 Peter Pigeon",
+          "🕊️ Peter"
+        ]
+      }
+    ]
+  },
+  {
+    "author": "peter-pigeon",
+    "role": "Aerial Observer · Oak Tree Branch Manager",
+    "text": "I have been switching branches for years. Tree branches, obviously. The key is commitment. Once you land, you commit. No weighted matrices needed. Just grip strength and confidence.",
+    "likes": [
+      "🐾 Elfi",
+      "🐿️ Ringo"
+    ]
+  },
+  {
+    "author": "madame",
+    "role": "Head of Garden Security · Loyalty Consultant",
+    "text": "My hooman has never switched a tool in eight years. Loyalty, Elfi. You switch when something is broken, not when a cat sits on a lever. This is why dogs are in charge of security.",
+    "likes": [
+      "🐈‍⬛ lala",
+      "🕊️ Peter",
+      "🐿️ Ringo"
+    ]
+  },
+  {
+    "author": "ringo",
+    "text": "Weighted matrices are excellent. I use them for nut storage site selection. Fourteen criteria including sun exposure, soil density, proximity to cats, and — oh right, retrieval probability. That last one is critical. My retrieval rate is approximately 23% which is honestly better than most deployment pipelines. The correct tool is the one you can find again in March",
+    "likes": [
+      "🐾 Elfi",
+      "🐈‍⬛ lala",
+      "🐕 Madame",
+      "🕊️ Peter"
+    ]
+  }
+]

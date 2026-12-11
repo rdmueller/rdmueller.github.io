@@ -20,6 +20,7 @@ export const COLLECTIONS = [
   { file: 'data/talks.json', entity: 'talk', label: (talk) => [talk.date, talk.title].filter((part) => typeof part === 'string').join(' ') },
   { file: 'data/conferences.json', entity: 'conference', label: (conference) => (typeof conference.name === 'string' ? conference.name : ''), unique: 'id' },
   { file: 'data/tags.json', entity: 'tag', label: (tag) => (typeof tag.name === 'string' ? tag.name : ''), unique: 'name' },
+  { file: 'data/characters.json', entity: 'character', label: (character) => (typeof character.name === 'string' ? character.name : ''), unique: 'id' },
   // One file per post: the folder is the list.
   { dir: 'content/posts', file: 'content/posts', entity: 'post', label: (post) => (typeof post.slug === 'string' ? post.slug : ''), unique: 'slug' },
 ]
@@ -164,6 +165,43 @@ const misnamed = (dir, { file }) => recordsIn(dir).flatMap((name, index) => {
   return slug === name.slice(0, -5) ? [] : [{ file, entry: `#${index + 1} "${slug}" (${name})`, field: 'slug', reason: `is ${JSON.stringify(slug)}: must be the file name without .json` }]
 })
 
+export const COMMENTS_DIR = 'content/comments'
+const withReplies = (comment) => [comment, ...(Array.isArray(comment?.replies) ? comment.replies.flatMap(withReplies) : [])]
+
+/**
+ * The comments of a post lie next to it: content/comments/<slug>.json, a list.
+ * Each comment is by a character (data/characters.json), each file belongs to a post.
+ */
+export function validateComments(repoDir, schemaOf, posts, characters) {
+  const dir = path.join(repoDir, COMMENTS_DIR)
+  const problems = []
+  let entries = 0
+  if (!fs.existsSync(dir)) return { problems, entries }
+  const slugs = posts && new Set(posts.map((post) => post?.slug))
+  const ids = characters && new Set(characters.map((character) => character?.id))
+  for (const name of recordsIn(dir)) {
+    const file = `${COMMENTS_DIR}/${name}`
+    let comments
+    try {
+      comments = JSON.parse(fs.readFileSync(path.join(dir, name), 'utf-8'))
+    } catch (error) {
+      problems.push({ file, entry: '(file)', field: '(file)', reason: error.message })
+      continue
+    }
+    if (slugs && !slugs.has(name.slice(0, -5))) problems.push({ file, entry: '(file)', field: '(file)', reason: `no post has the slug "${name.slice(0, -5)}"` })
+    problems.push(...validateEntries(comments, { file, entity: 'comment', label: () => '' }, schemaOf))
+    if (!Array.isArray(comments)) continue
+    comments.forEach((comment, index) => {
+      const all = withReplies(comment)
+      entries += all.length
+      for (const { author } of all.filter((one) => typeof one?.author === 'string')) {
+        if (ids && !ids.has(author)) problems.push({ file, entry: `#${index + 1}`, field: 'author', reason: `is ${JSON.stringify(author)}: no character has this id` })
+      }
+    })
+  }
+  return { problems, entries }
+}
+
 export function validateRepo(repoDir, schemaOf = loadValidator()) {
   const loaded = {}
   const problems = []
@@ -185,7 +223,9 @@ export function validateRepo(repoDir, schemaOf = loadValidator()) {
   problems.push(...validateReferences(loaded.talk ?? [], loaded.conference ?? []))
   // Without a vocabulary every tag would be wrong: the file's own problem says enough.
   if (loaded.tag) problems.push(...validateTags(loaded.post ?? [], loaded.tag))
-  return { problems, entries }
+  const comments = validateComments(repoDir, schemaOf, loaded.post, loaded.character)
+  problems.push(...comments.problems)
+  return { problems, entries: entries + comments.entries }
 }
 
 export const format = (problem) => `${problem.file}: entry ${problem.entry}: field ${problem.field} ${problem.reason}`
@@ -197,5 +237,5 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     for (const problem of problems) console.error(`  ${format(problem)}`)
     process.exit(1)
   }
-  console.log(`Content is valid — ${entries} entries in ${COLLECTIONS.map((c) => c.file).join(', ')}.`)
+  console.log(`Content is valid — ${entries} entries in ${[...COLLECTIONS.map((c) => c.file), COMMENTS_DIR].join(', ')}.`)
 }

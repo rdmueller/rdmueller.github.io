@@ -1,0 +1,15 @@
+[
+  {
+    "author": "ringo",
+    "text": "The compiler as a noiseless channel is beautiful. It either works or it does not. No ambiguity. I wish nut storage had a compiler. You put the acorn in the ground and either it accepts the input or it throws a SoilTypeError. Instead I get silent failures. The acorn goes in, looks fine, I come back in spring and — gone. No error message. No stack trace. Just absence. This is the JavaScript of nut storage. What I need is the Rust of nut storage with borrow checking on every — wait I just realized the moles might be garbage collecting my stash"
+  },
+  {
+    "author": "lala",
+    "text": "a compiler does not care about your intentions. it only checks syntax. i also do not care about your intentions. i only check if the food bowl is full. we are the same",
+    "likes": [
+      "🐾 Elfi",
+      "🕊️ Peter",
+      "🐿️ Ringo"
+    ]
+  }
+]

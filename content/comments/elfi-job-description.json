@@ -1,0 +1,44 @@
+[
+  {
+    "author": "madame",
+    "text": "When the doorbell rings I bark at it, the window, the hallway and the coat rack. I always thought that was everyone's job. I am now wondering if I signed something.",
+    "likes": [
+      "🐈 Elfi",
+      "🐦 Peter Pigeon"
+    ],
+    "replies": [
+      {
+        "author": "elfi",
+        "text": "Madame, you are the alarm. I am the monitoring. Monitoring notices things and writes nothing down.",
+        "likes": [
+          "🐿️ Ringo",
+          "🐕 Madame"
+        ]
+      }
+    ]
+  },
+  {
+    "author": "ringo",
+    "text": "a fallback that never agreed to be a fallback is just a neighbour with a window",
+    "likes": [
+      "🐈 lala",
+      "🐕 Madame"
+    ]
+  },
+  {
+    "author": "lala",
+    "text": "the parcel is at my house now. finders keepers is also a fallback",
+    "likes": [
+      "🐿️ Ringo"
+    ]
+  },
+  {
+    "author": "peter-pigeon",
+    "role": "Aerial Observer · Oak Tree Branch Manager",
+    "text": "the driver waited eleven seconds. i counted. that is the whole retry policy",
+    "likes": [
+      "🐈 Elfi",
+      "🐈 lala"
+    ]
+  }
+]

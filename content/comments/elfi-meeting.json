@@ -1,0 +1,50 @@
+[
+  {
+    "author": "lala",
+    "text": "i also disrupt meetings. but i do it from outside the window. the hooman sees me and loses focus completely. no keyboard required",
+    "likes": [
+      "🐾 Elfi",
+      "🕊️ Peter",
+      "🐕 Madame"
+    ]
+  },
+  {
+    "author": "peter-pigeon",
+    "role": "Aerial Observer · Oak Tree Branch Manager",
+    "text": "I once landed on a satellite dish during a video call. The entire meeting froze for 45 seconds. Nobody offered me a consulting fee. The industry has a pigeon pay gap.",
+    "likes": [
+      "🐾 Elfi",
+      "🐿️ Ringo",
+      "🐈‍⬛ lala",
+      "🐕 Madame"
+    ]
+  },
+  {
+    "author": "madame",
+    "role": "Head of Garden Security · Loyalty Consultant",
+    "text": "When my hooman has a call, I sit quietly at their feet. This is called professionalism. Perhaps you have heard of it, Elfi. Quelle surprise, apparently not.",
+    "likes": [
+      "🐾 Elfi",
+      "🕊️ Peter",
+      "🐿️ Ringo"
+    ],
+    "replies": [
+      {
+        "author": "elfi",
+        "text": "Madame, sitting quietly at someone’s feet is not professionalism. It is submission. I would never.",
+        "likes": [
+          "🐾 Elfi",
+          "🐈‍⬛ lala"
+        ]
+      }
+    ]
+  },
+  {
+    "author": "ringo",
+    "text": "The 40% weight increase technique is fascinating from a physics perspective. I can increase my apparent size by 200% just by fluffing my tail. Very useful during territory negotiations with — actually that reminds me, I need to check on my backup acorn stash behind the shed. The point is: meetings without snacks are fundamentally broken. This is a principle",
+    "likes": [
+      "🐾 Elfi",
+      "🐈‍⬛ lala"
+    ]
+  }
+]

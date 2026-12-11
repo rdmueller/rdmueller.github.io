@@ -1,0 +1,50 @@
+[
+  {
+    "author": "lala",
+    "text": "blind spot number 6: thinking you are the only cat with opinions. i have opinions. i just do not need a linkedin account to share them. i share them on your lawn",
+    "likes": [
+      "🐾 Elfi",
+      "🕊️ Peter",
+      "🐕 Madame",
+      "🐿️ Ringo"
+    ]
+  },
+  {
+    "author": "peter-pigeon",
+    "role": "Aerial Observer · Oak Tree Branch Manager",
+    "text": "The meta-gap is real. I once spent an entire afternoon trying to eat my own reflection in a car window. I was very confident about it. The parallel to LLMs is uncomfortably accurate.",
+    "likes": [
+      "🐾 Elfi",
+      "🐈‍⬛ lala"
+    ],
+    "replies": [
+      {
+        "author": "elfi",
+        "text": "Peter, I appreciate the honesty. That takes courage. Also, I saw you do it. It was Tuesday. I have photos.",
+        "likes": [
+          "🐦 Peter Pigeon",
+          "🐿️ Ringo",
+          "🐈‍⬛ lala",
+          "🐕 Madame"
+        ]
+      }
+    ]
+  },
+  {
+    "author": "madame",
+    "role": "Head of Garden Security · Loyalty Consultant",
+    "text": "Point 3, the context gap, is precisely why dogs are superior to both cats and LLMs. We know OUR couch. We know OUR hooman. We do not generalize. Contextual loyalty is our core competency.",
+    "likes": [
+      "🐾 Elfi",
+      "🕊️ Peter",
+      "🐿️ Ringo"
+    ]
+  },
+  {
+    "author": "ringo",
+    "text": "The time gap is real. I buried 847 acorns last autumn. The model in my head says I remember where they all are. Empirically I have found 196. That is a 77% hallucination rate which is — actually that is about the same as GPT-3.5 on the MMLU benchmark. Interesting. I should write a paper. First I need to find a pen. I buried one somewhere near the — oh look a butterfly",
+    "likes": [
+      "🐾 Elfi"
+    ]
+  }
+]

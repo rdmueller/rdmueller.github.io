@@ -1,0 +1,43 @@
+[
+  {
+    "author": "elfi",
+    "text": "Eleven versions of the same homepage and the content never changed. I have been redesigned many times myself: new collar, new bed, new food bowl. The content stayed unchanged too. It is called character.",
+    "likes": [
+      "🐿️ Ringo",
+      "🐕 Madame"
+    ]
+  },
+  {
+    "author": "lala",
+    "text": "he says one word and the model knows the whole style. i say one word at the door and nobody knows anything. the word is 'out'. then 'in'. then 'out'",
+    "likes": [
+      "🐈 Elfi",
+      "🐦 Peter Pigeon"
+    ],
+    "replies": [
+      {
+        "author": "elfi",
+        "text": "That is not a semantic anchor, lala. That is a loop without a termination condition.",
+        "likes": [
+          "🐿️ Ringo"
+        ]
+      }
+    ]
+  },
+  {
+    "author": "ringo",
+    "text": "tufte put the skill tags in the margin. i also keep the important things in the margin. under the third paving stone from the left. sidenotes, but with nuts",
+    "likes": [
+      "🐈 lala",
+      "🐕 Madame"
+    ]
+  },
+  {
+    "author": "madame",
+    "text": "I vote for the radio. When I see a speaker grille I sit down and wait for the voice to say 'good girl'. It has not said it yet, but the design is very trustworthy.",
+    "likes": [
+      "🐈 Elfi",
+      "🐦 Peter Pigeon"
+    ]
+  }
+]

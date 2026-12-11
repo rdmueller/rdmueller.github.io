@@ -4,7 +4,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { COLLECTIONS, SCHEMA_DIR, format, loadValidator, validateEntries, validateReferences, validateRepo, validateTags } from '../../scripts/validate-content.mjs'
+import { COLLECTIONS, SCHEMA_DIR, format, loadValidator, validateEntries, validateComments, validateReferences, validateRepo, validateTags } from '../../scripts/validate-content.mjs'
 
 // Story #246: the content model as schemas, and a validation that names file, entry and field.
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
@@ -90,6 +90,7 @@ test('#246: a file that is no list, or no JSON, is a problem and not a crash', (
   fs.writeFileSync(path.join(dir, 'data/talks.json'), '[{"title": ')
   fs.writeFileSync(path.join(dir, 'data/conferences.json'), '[]')
   fs.writeFileSync(path.join(dir, 'data/tags.json'), '[]')
+  fs.writeFileSync(path.join(dir, 'data/characters.json'), '[]')
   fs.mkdirSync(path.join(dir, 'content/posts'), { recursive: true })
   fs.writeFileSync(path.join(dir, 'content/posts/a.json'), '{"slug": ')
   const { problems } = validateRepo(dir, schemaOf)
@@ -103,6 +104,7 @@ test('#247: the posts are one record per file, and a record is named after its s
   fs.mkdirSync(path.join(dir, 'data'))
   for (const file of ['talks', 'conferences']) fs.writeFileSync(path.join(dir, `data/${file}.json`), '[]')
   fs.writeFileSync(path.join(dir, 'data/tags.json'), '[{"name": "A"}]')
+  fs.writeFileSync(path.join(dir, 'data/characters.json'), '[]')
   fs.mkdirSync(path.join(dir, 'content/posts'), { recursive: true })
   const post = { slug: 'a', title: 'A', description: 'x'.repeat(60), date: '2026-01-02', lang: 'de', tags: ['A'], image: 'images/a.png', imageAlt: 'A', series: 'ralf' }
   fs.writeFileSync(path.join(dir, 'content/posts/a.json'), JSON.stringify(post))
@@ -121,6 +123,8 @@ test('#246: the data of the site is valid', () => {
   assert.equal(entries, JSON.parse(fs.readFileSync(path.join(REPO, 'data/talks.json'), 'utf-8')).length +
     JSON.parse(fs.readFileSync(path.join(REPO, 'data/conferences.json'), 'utf-8')).length +
     JSON.parse(fs.readFileSync(path.join(REPO, 'data/tags.json'), 'utf-8')).length +
+    JSON.parse(fs.readFileSync(path.join(REPO, 'data/characters.json'), 'utf-8')).length +
+    validateComments(REPO, schemaOf).entries +
     fs.readdirSync(path.join(REPO, 'content/posts')).filter((name) => name.endsWith('.json')).length)
 })
 
@@ -181,6 +185,7 @@ test('#248: two tags must not share a name; a post in the repository with an unk
   fs.mkdirSync(path.join(dir, 'data'))
   for (const file of ['talks', 'conferences']) fs.writeFileSync(path.join(dir, `data/${file}.json`), '[]')
   fs.writeFileSync(path.join(dir, 'data/tags.json'), JSON.stringify(VOCABULARY))
+  fs.writeFileSync(path.join(dir, 'data/characters.json'), '[]')
   fs.mkdirSync(path.join(dir, 'content/posts'), { recursive: true })
   const post = { slug: 'a', title: 'A', description: 'x'.repeat(60), date: '2026-01-02', lang: 'de', tags: ['Ai Coding'], image: 'images/a.png', imageAlt: 'A', series: 'ralf' }
   fs.writeFileSync(path.join(dir, 'content/posts/a.json'), JSON.stringify(post))
@@ -201,9 +206,61 @@ test('#248: a broken vocabulary is one problem, not one per post', () => {
   fs.mkdirSync(path.join(dir, 'data'))
   for (const file of ['talks', 'conferences']) fs.writeFileSync(path.join(dir, `data/${file}.json`), '[]')
   fs.writeFileSync(path.join(dir, 'data/tags.json'), '[{"name": ')
+  fs.writeFileSync(path.join(dir, 'data/characters.json'), '[]')
   fs.mkdirSync(path.join(dir, 'content/posts'), { recursive: true })
   const post = { slug: 'a', title: 'A', description: 'x'.repeat(60), date: '2026-01-02', lang: 'de', tags: ['GenAI'], image: 'images/a.png', imageAlt: 'A', series: 'ralf' }
   fs.writeFileSync(path.join(dir, 'content/posts/a.json'), JSON.stringify(post))
   assert.deepEqual(validateRepo(dir, schemaOf).problems.map((p) => [p.file, p.entry]), [['data/tags.json', '(file)']])
+  fs.rmSync(dir, { recursive: true })
+})
+
+function commentsRepo(files) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'validate-'))
+  fs.mkdirSync(path.join(dir, 'content/comments'), { recursive: true })
+  for (const [name, content] of Object.entries(files)) fs.writeFileSync(path.join(dir, 'content/comments', name), typeof content === 'string' ? content : JSON.stringify(content))
+  return dir
+}
+const POSTS = [{ slug: 'a' }]
+const CHARACTERS = [{ id: 'elfi' }, { id: 'ringo' }]
+
+test('#249: the comments of a post are a list by characters; replies count', () => {
+  const dir = commentsRepo({ 'a.json': [{ author: 'elfi', text: 'One.', likes: ['🐿️ Ringo'], replies: [{ author: 'ringo', role: 'Guest', text: 'Two.' }] }, { author: 'ringo', text: 'Three.' }] })
+  assert.deepEqual(validateComments(dir, schemaOf, POSTS, CHARACTERS), { problems: [], entries: 3 })
+  fs.rmSync(dir, { recursive: true })
+})
+
+test('#249: a comment by nobody, for no post, without text or in a broken file is a problem', () => {
+  const dir = commentsRepo({
+    'a.json': [{ author: 'elfi', text: 'One.', replies: [{ author: 'lala', text: 'Two.' }] }, { author: 'ringo' }, { author: 'Elfi Wang', text: 'x' }],
+    'b.json': [{ author: 'elfi', text: 'One.' }],
+    'c.json': '[{"author": ',
+    'd.json': { author: 'elfi', text: 'no list' },
+  })
+  const { problems } = validateComments(dir, schemaOf, [...POSTS, { slug: 'c' }, { slug: 'd' }], CHARACTERS)
+  assert.deepEqual(problems.map((p) => [p.file, p.entry, p.field]), [
+    ['content/comments/a.json', '#2', 'text'],
+    ['content/comments/a.json', '#3', 'author'],
+    ['content/comments/a.json', '#1', 'author'],
+    ['content/comments/a.json', '#3', 'author'],
+    ['content/comments/b.json', '(file)', '(file)'],
+    ['content/comments/c.json', '(file)', '(file)'],
+    ['content/comments/d.json', '(file)', '(file)'],
+  ])
+  assert.match(problems[2].reason, /is "lala": no character has this id/)
+  assert.match(problems[4].reason, /no post has the slug "b"/)
+  assert.equal(problems[6].reason, 'must be a list')
+  fs.rmSync(dir, { recursive: true })
+})
+
+test('#249: two characters must not share an id', () => {
+  const character = { id: 'elfi', name: 'Elfi Wang', avatar: 'images/blog/elfi/avatar-elfi.png', role: 'Author' }
+  const problems = validateEntries([character, { ...character, name: 'Other' }], COLLECTIONS.find((c) => c.entity === 'character'), schemaOf)
+  assert.match(problems[0].reason, /is used by #1 "Elfi Wang" already/)
+})
+
+test('#249: an answer has no answers of its own — the page would not show them', () => {
+  const dir = commentsRepo({ 'a.json': [{ author: 'elfi', text: 'One.', replies: [{ author: 'ringo', text: 'Two.', replies: [{ author: 'elfi', text: 'Three.' }] }] }] })
+  const { problems } = validateComments(dir, schemaOf, POSTS, CHARACTERS)
+  assert.deepEqual(problems.map((p) => [p.entry, p.field]), [['#1', 'replies.0.replies']])
   fs.rmSync(dir, { recursive: true })
 })

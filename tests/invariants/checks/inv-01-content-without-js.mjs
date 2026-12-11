@@ -31,7 +31,7 @@ export function verdict(withJs, withoutJs) {
  *
  * Limit: what a script would fetch from another host is therefore not
  * counted. Today that is the comments from the GitHub API (#256); a post
- * shows up here only if data/comments.json holds comments for it, too.
+ * shows up here only if content/comments holds comments for it, too.
  */
 export default {
   id: 'INV-01',

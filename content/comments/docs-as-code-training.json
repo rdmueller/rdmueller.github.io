@@ -1,0 +1,19 @@
+[
+  {
+    "author": "madame",
+    "role": "Head of Garden Security · Loyalty Consultant",
+    "text": "Training. Structure. Discipline. These are words I understand. When I was a puppy I was trained with consistency and patience. The result: impeccable garden security for eight years. Documentation should receive the same treatment. Bravo to anyone who takes training seriously. It is a sign of bon caractere.",
+    "likes": [
+      "🐿️ Ringo"
+    ]
+  },
+  {
+    "author": "peter-pigeon",
+    "role": "Aerial Observer · Oak Tree Branch Manager",
+    "text": "Documentation pipelines are fascinating from above. The hoomans write words, the machines transform the words, other machines publish the words. Nobody reads the words. I have data. My documentation system is simpler: I coo. Everyone understands. No CI/CD required. No arc42. Just coo.",
+    "likes": [
+      "🐾 Elfi",
+      "🐕 Madame"
+    ]
+  }
+]

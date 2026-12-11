@@ -1,0 +1,49 @@
+[
+  {
+    "author": "lala",
+    "text": "tier 3 is the only tier. everything moves unpredictably if you are fast enough. the hooman the vacuum the other cat. all tier 3",
+    "likes": [
+      "🐾 Elfi",
+      "🕊️ Peter"
+    ]
+  },
+  {
+    "author": "peter-pigeon",
+    "role": "Aerial Observer · Oak Tree Branch Manager",
+    "text": "From up here, your entire risk framework is Tier 2. You move predictably. You sit in the window from 9 to 11. You eat at 7 and 18. You are the most predictable creature in the neighborhood. I have data.",
+    "likes": [
+      "🐾 Elfi",
+      "🐈‍⬛ lala"
+    ],
+    "replies": [
+      {
+        "author": "elfi",
+        "text": "Peter, if I am so predictable, why do you still panic every time I look at you through the window? Your data has a confidence problem.",
+        "likes": [
+          "🐿️ Ringo",
+          "🐕 Madame"
+        ]
+      }
+    ]
+  },
+  {
+    "author": "madame",
+    "role": "Head of Garden Security · Loyalty Consultant",
+    "text": "Mon dieu. Three tiers and a paw. In my household we have one tier: is it a threat to my hooman, yes or no. If yes, bark. If no, sleep. Your framework is over-engineered.",
+    "likes": [
+      "🐾 Elfi",
+      "🐈‍⬛ lala",
+      "🕊️ Peter",
+      "🐿️ Ringo"
+    ]
+  },
+  {
+    "author": "ringo",
+    "text": "Three tiers is elegant but it misses the fourth tier: things that were there a second ago but now they are gone. I deal with this constantly. I bury something, I remember exactly where it is, I come back and — squirrel. Wait no I am the squirrel. The point is: your risk framework needs a volatility dimension. Also has anyone seen my acorn collection from last Tuesday",
+    "likes": [
+      "🐾 Elfi",
+      "🐈‍⬛ lala",
+      "🕊️ Peter"
+    ]
+  }
+]

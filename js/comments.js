@@ -1,7 +1,8 @@
 /**
  * LinkedWild Comments — fetches from GitHub Discussions REST API.
- * Falls back to data/comments.json if API fails.
- * Version: 3.0.0
+ * Falls back to the post's own file content/comments/<slug>.json if the API fails.
+ * Who the characters are says data/characters.json.
+ * Version: 3.1.0
  */
 (function() {
     'use strict';
@@ -22,20 +23,27 @@
 
     var REPO = 'rdmueller/rdmueller.github.io';
     var CHARACTER_BOT = 'raifdmueller';
-    var IMG_BASE = basePath + 'images/blog/elfi/';
-
-    var CHARACTERS = {
-        'Elfi Wang':    { avatar: 'avatar-elfi.png',   role: 'Chief Keyboard Officer' },
-        'lala':         { avatar: 'avatar-lala.png',    role: 'Freelance Territory Disruptor' },
-        'Peter Pigeon': { avatar: 'avatar-peter.png',   role: 'Oak Tree Branch Manager' },
-        'Madame':       { avatar: 'avatar-madame.png',  role: 'Head of Garden Security' },
-        'Ringo':        { avatar: 'avatar-ringo.png',   role: 'Principal Nut Architect' }
-    };
+    // name -> character, for comments from the API; id -> character, for the post's own file.
+    var CHARACTERS = {};
+    var CHARACTER_BY_ID = {};
 
     var titleWithHtml = 'pages/blog/' + slug + '.html';
     var titleWithout = 'pages/blog/' + slug;
 
-    fetch(basePath + 'data/discussions.json')
+    fetch(basePath + 'data/characters.json')
+        .then(function(r) {
+            if (!r.ok) throw new Error('No characters');
+            return r.json();
+        })
+        // Without the characters the comments still show, under the name the source gives.
+        .catch(function() { return []; })
+        .then(function(characters) {
+            characters.forEach(function(character) {
+                CHARACTERS[character.name] = character;
+                CHARACTER_BY_ID[character.id] = character;
+            });
+            return fetch(basePath + 'data/discussions.json');
+        })
         .then(function(r) { return r.json(); })
         .then(function(mapping) {
             var num = mapping[titleWithHtml] || mapping[titleWithout];
@@ -127,7 +135,7 @@
         var displayName, avatarSrc, role, text;
         if (detected) {
             displayName = detected.name;
-            avatarSrc = IMG_BASE + detected.char.avatar;
+            avatarSrc = basePath + detected.char.avatar;
             role = detected.char.role;
             text = cleanText(detected.text);
         } else {
@@ -187,12 +195,15 @@
     }
 
     function fetchFromJSON() {
-        return fetch(basePath + 'data/comments.json')
-            .then(function(r) { return r.json(); })
-            .then(function(data) {
-                if (!data[slug] || data[slug].length === 0) return;
+        return fetch(basePath + 'content/comments/' + slug + '.json')
+            .then(function(r) {
+                // A post without comments has no file.
+                return r.ok ? r.json() : [];
+            })
+            .then(function(comments) {
+                if (!comments.length) return;
                 var fragment = document.createDocumentFragment();
-                data[slug].forEach(function(c) {
+                comments.forEach(function(c) {
                     fragment.appendChild(buildFallback(c, false));
                     (c.replies || []).forEach(function(r) {
                         fragment.appendChild(buildFallback(r, true));
@@ -203,15 +214,18 @@
     }
 
     function buildFallback(c, isReply) {
+        var character = CHARACTER_BY_ID[c.author] || { name: c.author, avatar: '', role: '' };
         var div = document.createElement('div');
         div.className = isReply ? 'comment comment-reply' : 'comment';
 
         var avatarDiv = document.createElement('div');
         avatarDiv.className = 'comment-avatar';
-        var img = document.createElement('img');
-        img.src = IMG_BASE + c.avatar;
-        img.alt = c.author;
-        avatarDiv.appendChild(img);
+        if (character.avatar) {
+            var img = document.createElement('img');
+            img.src = basePath + character.avatar;
+            img.alt = character.name;
+            avatarDiv.appendChild(img);
+        }
 
         var bodyDiv = document.createElement('div');
         bodyDiv.className = 'comment-body';
@@ -219,10 +233,10 @@
         headerDiv.className = 'comment-header';
         var strong = document.createElement('strong');
         strong.className = 'comment-author';
-        strong.textContent = c.author;
+        strong.textContent = character.name;
         var span = document.createElement('span');
         span.className = 'comment-role';
-        span.textContent = c.role;
+        span.textContent = c.role || character.role;
         headerDiv.appendChild(strong);
         headerDiv.appendChild(span);
         var p = document.createElement('p');

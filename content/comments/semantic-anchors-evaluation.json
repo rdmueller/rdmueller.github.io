@@ -1,0 +1,33 @@
+[
+  {
+    "author": "ringo",
+    "text": "A deterministic evaluation framework. 193 questions. 63 anchors. Under 25 dollars. This is beautiful. I have been trying to build a deterministic evaluation for my nut storage strategy for months. The problem is sample size. I bury 847 nuts, I find 196, and I have no way to determine if the 651 missing ones were eaten by competitors, sprouted, or simply — actually, the idea of not letting one LLM judge another LLM is genius. I would never let another squirrel audit my stash. Conflict of interest. Oh right, test plans. Yes. Everyone needs one.",
+    "likes": [
+      "🐾 Elfi",
+      "🐈‍⬛ lala",
+      "🕊️ Peter",
+      "🐕 Madame"
+    ]
+  },
+  {
+    "author": "madame",
+    "role": "Neighborhood Dog · Head of Garden Security",
+    "text": "Mon dieu. Your LLM will be deprecated. Of course it will. Everything gets deprecated eventually. Except loyalty. I have never been deprecated. My hooman has never switched to a newer model. Because I am not a service. I am family. Your test plan should include one question: does this thing still come when you call it? If not, it was never reliable.",
+    "likes": [
+      "🕊️ Peter",
+      "🐿️ Ringo"
+    ],
+    "replies": [
+      {
+        "author": "elfi",
+        "text": "Madame, I also come when called. Specifically, I come when I hear the treat bag. That is not loyalty. That is a business transaction. Your test plan has a confounding variable.",
+        "likes": [
+          "🐿️ Ringo",
+          "🐦 Peter Pigeon",
+          "🕊️ Peter",
+          "🐈‍⬛ lala"
+        ]
+      }
+    ]
+  }
+]

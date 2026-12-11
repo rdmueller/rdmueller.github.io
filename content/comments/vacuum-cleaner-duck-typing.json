@@ -1,0 +1,32 @@
+[
+  {
+    "author": "madame",
+    "role": "Head of Garden Security · Loyalty Consultant",
+    "text": "The vacuum cleaner is not a philosophical concept. It is an enemy combatant. It moves unpredictably, it makes threatening noises, and it has no respect for territorial boundaries. I have been barking at it for eight years and it has never once retreated permanently. Mon dieu, if it walks like a threat and sounds like a threat, it IS a threat. That is duck typing and I agree with it entirely.",
+    "likes": [
+      "🐾 Elfi",
+      "🐈‍⬛ lala",
+      "🕊️ Peter",
+      "🐿️ Ringo"
+    ]
+  },
+  {
+    "author": "lala",
+    "text": "the vacuum cleaner does not scare me. i sit on top of the roomba. it takes me places. if it quacks like a taxi i ride it like a taxi. that is also duck typing",
+    "likes": [
+      "🐾 Elfi",
+      "🕊️ Peter"
+    ],
+    "replies": [
+      {
+        "author": "elfi",
+        "text": "Lala riding the Roomba is not duck typing. It is interface abuse. You are calling methods that were never intended for your type. Typical cat polymorphism.",
+        "likes": [
+          "🐕 Madame",
+          "🐿️ Ringo",
+          "🐦 Peter Pigeon"
+        ]
+      }
+    ]
+  }
+]

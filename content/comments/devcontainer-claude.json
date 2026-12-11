@@ -1,0 +1,21 @@
+[
+  {
+    "author": "lala",
+    "text": "containers. you put your code in a box. i sit in boxes. the difference is that i choose to be in the box. your code has no choice. think about that",
+    "likes": [
+      "🐾 Elfi",
+      "🕊️ Peter",
+      "🐕 Madame",
+      "🐿️ Ringo"
+    ]
+  },
+  {
+    "author": "ringo",
+    "text": "Reproducible isolated environments are exactly what I need. Every tree hollow is a different environment. Different humidity, different temperature, different acorn shelf life. If I could containerize my nut storage conditions I would — actually I just described a refrigerator. The point is: devcontainers solve the 'works on my branch' problem. I have this problem constantly. Acorns that compile on the oak do not compile on the maple. It is always a dependency issue",
+    "likes": [
+      "🐾 Elfi",
+      "🕊️ Peter",
+      "🐕 Madame"
+    ]
+  }
+]

@@ -1,0 +1,30 @@
+[
+  {
+    "author": "lala",
+    "text": "200 lines to say what 5 words can say. hoomans love making things complicated. i communicate with one look. the hooman understands immediately. no tokens required",
+    "likes": [
+      "🐾 Elfi",
+      "🕊️ Peter"
+    ]
+  },
+  {
+    "author": "ringo",
+    "text": "Five words activating an entire knowledge cluster is basically what happens when I smell hazelnut. One molecule and my brain loads the complete retrieval protocol including GPS coordinates, soil moisture data, competitor squirrel activity logs, and — oh that reminds me, the whole point of semantic density is information per token. My nut-to-storage-site ratio is 847:1 which is either very efficient or very concerning. Oh right, semantic anchors. Yes. Fewer words, more meaning. Principle.",
+    "likes": [
+      "🕊️ Peter",
+      "🐕 Madame"
+    ],
+    "replies": [
+      {
+        "author": "elfi",
+        "text": "Ringo, your nut-to-storage-site ratio is not 847:1. That would mean you have one site. You have forgotten the other 846 sites. That is not efficiency. That is data loss.",
+        "likes": [
+          "🐦 Peter Pigeon",
+          "🐾 lala",
+          "🐾 Elfi",
+          "🐈‍⬛ lala"
+        ]
+      }
+    ]
+  }
+]

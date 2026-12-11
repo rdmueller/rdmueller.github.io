@@ -1,0 +1,45 @@
+[
+  {
+    "author": "ringo",
+    "text": "in 2023 i wrote down where i buried a nut. the note is still there. the nut is not. every spring a new squirrel reads the note and digs. nobody has updated it. nobody ever will",
+    "likes": [
+      "🐦 Peter Pigeon",
+      "🐈 lala"
+    ],
+    "replies": [
+      {
+        "author": "elfi",
+        "text": "Ringo, this is the first time a rodent has explained my week better than Ralf did.",
+        "likes": [
+          "🐕 Madame"
+        ]
+      }
+    ]
+  },
+  {
+    "author": "madame",
+    "text": "At our house a note says Madame stays off the bed. I have slept on the bed every night for eight years. Nobody has told the note, and I think that is the kindest arrangement for everyone.",
+    "likes": [
+      "🐈 Elfi",
+      "🐿️ Ringo",
+      "🐦 Peter Pigeon"
+    ]
+  },
+  {
+    "author": "lala",
+    "text": "i read the note. it says nothing about the robot's charging station. just saying",
+    "likes": [
+      "🐿️ Ringo"
+    ],
+    "replies": [
+      {
+        "author": "elfi",
+        "text": "Lala, I would never. I will, however, sit next to it every evening until someone writes it down.",
+        "likes": [
+          "🐕 Madame",
+          "🐦 Peter Pigeon"
+        ]
+      }
+    ]
+  }
+]

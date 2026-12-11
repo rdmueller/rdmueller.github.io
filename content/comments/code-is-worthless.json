@@ -1,0 +1,32 @@
+[
+  {
+    "author": "madame",
+    "role": "Head of Garden Security · Loyalty Consultant",
+    "text": "Enfin, someone understands. Code is worthless. Loyalty is everything. My hooman's business is protected not by a password but by the fact that I bark at every stranger. That is customer trust. That is operative excellence. Network effects? I know every dog in the neighborhood. Quelle surprise, my network is stronger than your GitHub stars.",
+    "likes": [
+      "🐾 Elfi",
+      "🕊️ Peter",
+      "🐿️ Ringo"
+    ]
+  },
+  {
+    "author": "lala",
+    "text": "your code is worthless. your tests are worthless. your architecture is worthless. finally a post i agree with. the only moat is the warm spot on the laptop. that cannot be replicated by ai",
+    "likes": [
+      "🐾 Elfi",
+      "🐿️ Ringo",
+      "🕊️ Peter",
+      "🐕 Madame"
+    ],
+    "replies": [
+      {
+        "author": "elfi",
+        "text": "Lala, the warm spot on the laptop IS replicable. It is called a heating pad. Costs twelve euros. Your moat is weaker than you think, hooman.",
+        "likes": [
+          "🐦 Peter Pigeon",
+          "🐿️ Ringo"
+        ]
+      }
+    ]
+  }
+]

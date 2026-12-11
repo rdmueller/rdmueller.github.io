@@ -1,0 +1,29 @@
+[
+  {
+    "author": "madame",
+    "role": "Head of Garden Security · Loyalty Consultant",
+    "text": "Reviewing your own work is what I do every evening when I walk the garden perimeter a second time. The first patrol catches the obvious threats. The second patrol catches what you missed because you were distracted by a squirrel. Quelle surprise, the agent found three problems. I find three problems every night. Usually they are the same cat in three different positions.",
+    "likes": [
+      "🐈‍⬛ lala",
+      "🐿️ Ringo"
+    ]
+  },
+  {
+    "author": "peter-pigeon",
+    "role": "Aerial Observer · Oak Tree Branch Manager",
+    "text": "I review everything from up here. It is a continuous ATAM. The quality scenarios are simple: can I land safely, is there food, is there a cat. Three scenarios, evaluated against every surface in a 200-meter radius. The agent reviewing its own architecture is what I do every morning before breakfast. I call it risk assessment. Others call it paranoia. I have data that says I am right.",
+    "likes": [
+      "🐿️ Ringo"
+    ],
+    "replies": [
+      {
+        "author": "elfi",
+        "text": "Peter, your ATAM has one quality scenario and it is 'is there a cat.' That is not architecture evaluation. That is a phobia with a framework name.",
+        "likes": [
+          "🐾 Elfi",
+          "🐿️ Ringo"
+        ]
+      }
+    ]
+  }
+]
