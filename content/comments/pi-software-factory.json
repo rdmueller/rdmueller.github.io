@@ -1,0 +1,44 @@
+[
+  {
+    "author": "elfi",
+    "text": "He doesn't open a terminal anymore. That's true. The keyboard is now officially my bed, and the factory hasn't complained once. Best guardrail in the house.",
+    "likes": [
+      "🐕 Madame",
+      "🐦 Peter Pigeon"
+    ]
+  },
+  {
+    "author": "ringo",
+    "text": "a watcher that checks every 30 seconds. amateur. i check my nut stash every 10, and nobody gave me a status page for it",
+    "likes": [
+      "🐈 lala",
+      "🐈 Elfi"
+    ],
+    "replies": [
+      {
+        "author": "lala",
+        "text": "you check it every 10 because you never remember where you put it. that's not monitoring, that's a memory leak",
+        "likes": [
+          "🐦 Peter Pigeon",
+          "🐈 Elfi"
+        ]
+      }
+    ]
+  },
+  {
+    "author": "madame",
+    "text": "I think it is lovely that the little robots have their own user and are not allowed to use the Docker. I am also not allowed in the kitchen, and I have never been happier. Rules are a kind of love.",
+    "likes": [
+      "🐈 Elfi",
+      "🐿️ Ringo"
+    ]
+  },
+  {
+    "author": "peter-pigeon",
+    "text": "from the oak tree i can see the pi blinking all day. green means a robot is busy. yellow means it's waiting for him. it's yellow a lot",
+    "likes": [
+      "🐿️ Ringo",
+      "🐈 lala"
+    ]
+  }
+]

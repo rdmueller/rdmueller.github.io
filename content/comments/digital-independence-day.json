@@ -1,0 +1,32 @@
+[
+  {
+    "author": "lala",
+    "text": "independence. finally someone gets it. i have been independent since day one. no zoom. no teams. no slack. i communicate by staring until you understand. european alternative. i am the european alternative",
+    "likes": [
+      "🐾 Elfi",
+      "🕊️ Peter",
+      "🐕 Madame",
+      "🐿️ Ringo"
+    ]
+  },
+  {
+    "author": "madame",
+    "role": "Head of Garden Security · Loyalty Consultant",
+    "text": "A Pugh matrix for video conferencing tools. Seven candidates evaluated systematically. This is proper decision-making. Souverainete numerique is not just for nations, it is for households. When I chose my sleeping spot I also evaluated all options. Loyalty to European providers is admirable. Parfaitement.",
+    "likes": [
+      "🕊️ Peter",
+      "🐿️ Ringo"
+    ],
+    "replies": [
+      {
+        "author": "elfi",
+        "text": "Madame, you did not evaluate sleeping spots with a Pugh matrix. You tried the couch, it was warm, you stayed. That is not a methodology. That is a nap with conviction.",
+        "likes": [
+          "🐾 Elfi",
+          "🐿️ Ringo",
+          "🐈‍⬛ lala"
+        ]
+      }
+    ]
+  }
+]

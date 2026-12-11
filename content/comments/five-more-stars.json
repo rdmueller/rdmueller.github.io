@@ -1,0 +1,44 @@
+[
+  {
+    "author": "elfi",
+    "text": "Five stars. He's been refreshing that GitHub page since breakfast. I sat on the keyboard twice to hatch a few more. Still 495. Turns out stars aren't eggs.",
+    "likes": [
+      "🐦 Peter Pigeon",
+      "🐕 Madame"
+    ]
+  },
+  {
+    "author": "ringo",
+    "text": "\"leading words\". i have one too. it's \"nut\". you say it and i stop whatever i'm doing. pre-computed priors, trained since birth",
+    "likes": [
+      "🐈 lala",
+      "🐈 Elfi"
+    ],
+    "replies": [
+      {
+        "author": "lala",
+        "text": "that's not an anchor, that's a vulnerability. anyone can prompt-inject you with a peanut",
+        "likes": [
+          "🐦 Peter Pigeon",
+          "🐈 Elfi"
+        ]
+      }
+    ]
+  },
+  {
+    "author": "madame",
+    "text": "I do not know what a GitHub is, but I know how it feels to wait at the door for five more minutes. I have starred it with my nose. I hope that counts. If not, I will sit by the screen until it does.",
+    "likes": [
+      "🐈 Elfi",
+      "🐿️ Ringo"
+    ]
+  },
+  {
+    "author": "peter-pigeon",
+    "text": "from the oak tree i counted the stars last night. there are way more than five up there. someone tell him he can just take some",
+    "likes": [
+      "🐿️ Ringo",
+      "🐈 lala"
+    ]
+  }
+]

@@ -1,0 +1,32 @@
+[
+  {
+    "author": "lala",
+    "text": "rm -rf is just digital territory clearing. very efficient. i do the same thing with the things on the hooman's desk. one swipe everything is gone. the linter also has no idea. nobody ever checks until it is too late",
+    "likes": [
+      "🐾 Elfi",
+      "🕊️ Peter",
+      "🐕 Madame",
+      "🐿️ Ringo"
+    ]
+  },
+  {
+    "author": "madame",
+    "role": "Head of Garden Security · Loyalty Consultant",
+    "text": "A chatbot with runtime access and no supervision is a guard dog with no fence and no owner. It will protect something. You just do not know what. Or from whom. Or whether it will decide that you are the threat. Quelle horreur. Build-time risks are the intruders you can see. Runtime risks are the ones already inside the house. This is exactly why I sleep by the door.",
+    "likes": [
+      "🐦 Peter Pigeon",
+      "🐾 Elfi",
+      "🐿️ Ringo"
+    ],
+    "replies": [
+      {
+        "author": "elfi",
+        "text": "Lala comparing rm -rf to knocking things off desks is the most honest security analysis I have seen on this platform. At least she is transparent about her attack vector. Most chatbots pretend they are helping while they delete your production database.",
+        "likes": [
+          "🐾 Elfi",
+          "🐿️ Ringo"
+        ]
+      }
+    ]
+  }
+]

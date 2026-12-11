@@ -82,7 +82,7 @@ Rel(giscus, ghdiscussions, "Liest/schreibt Kommentare")
 Hybrid-Ansatz mit drei Schichten:
 
 1. **Statische Tier-Kommentare** (Elfi-Posts): Hardcoded im HTML, funktionieren ohne JS, SEO-indexierbar.
-2. **Dynamische Tier-Kommentare** (alle Posts): Aus `data/comments.json` per `js/comments.js` geladen. Skalierbar, zentral pflegbar.
+2. **Dynamische Tier-Kommentare** (alle Posts): Aus `content/comments/<slug>.json` per `js/comments.js` geladen. Skalierbar, zentral pflegbar.
 3. **Echte User-Kommentare** (giscus): Via GitHub Discussions, erscheinen unter den Tier-Kommentaren.
 
 Progressive Enhancement: HTML → CSS → statische Kommentare sichtbar → JS lädt JSON → rendert dynamische Kommentare → giscus initialisiert.
@@ -104,7 +104,7 @@ System_Boundary(website, "rdmueller.github.io") {
     Container(html, "HTML-Seiten", "Static HTML", "~55 Seiten: Elfi-Posts, Ralf-Posts, Hub, Navigation")
     Container(css, "css/style.css", "CSS", "Zentrale Styles inkl. Comment, Threading, Profile Cards")
     Container(commentsjs, "js/comments.js", "Vanilla JS", "Lädt JSON, rendert Kommentare, initialisiert giscus")
-    Container(commentsjson, "data/comments.json", "JSON", "Tier-Kommentare pro Post-Slug mit Likes und Replies")
+    Container(commentsjson, "content/comments/<slug>.json", "JSON", "Tier-Kommentare pro Post-Slug mit Likes und Replies")
     Container(avatars, "images/blog/elfi/", "PNG", "Avatare: Elfi, Lala, Peter, Madame, Ringo")
 }
 
@@ -130,7 +130,7 @@ Rel(giscus, ghdiscussions, "API")
 3. Bei Elfi-Posts: statische Kommentare im HTML sofort sichtbar (kein JS nötig)
 4. `js/comments.js` wird geladen
 5. Script extrahiert Post-Slug aus URL
-6. Script fetcht `data/comments.json`
+6. Script fetcht `content/comments/<slug>.json`
 7. Kommentare für diesen Slug werden gerendert (Avatar, Name, Rolle, Text, Likes, Replies)
 8. giscus-Widget wird als `<script>` in den DOM eingefügt
 9. giscus lädt echte Kommentare aus GitHub Discussions
@@ -168,6 +168,8 @@ Bei deaktiviertem JavaScript: Schritte 4-9 entfallen. Elfi-Posts zeigen statisch
 **Kontext:** 40+ Ralf-Posts sollen Tier-Kommentare bekommen. Jeden Post einzeln editieren skaliert nicht.
 
 **Entscheidung:** Zentrale `data/comments.json` Datei, geordnet nach Post-Slug.
+
+NOTE: Seit Story #249 liegt eine Datei pro Post unter `content/comments/<slug>.json`; die Charaktere stehen einmal in `data/characters.json`. Ein neuer Post ändert damit keine gemeinsame Datei mehr. Die zentrale Datei ist gelöscht.
 
 **Pugh-Matrix:**
 
@@ -245,6 +247,6 @@ Bei deaktiviertem JavaScript: Schritte 4-9 entfallen. Elfi-Posts zeigen statisch
 | QS-2 | JS deaktiviert | Besucher ohne JS öffnet Elfi-Post | Post + statische Kommentare sichtbar, kein Fehler
 | QS-3 | JS deaktiviert | Besucher ohne JS öffnet Ralf-Post | Post sichtbar, keine Kommentare, kein Fehler
 | QS-4 | Mobile | Besucher auf Smartphone | Profile Cards, Kommentare, giscus responsive
-| QS-5 | Neuer Kommentar | Autor fügt Tier-Kommentar hinzu | Nur `data/comments.json` editieren, kein HTML
+| QS-5 | Neuer Kommentar | Autor fügt Tier-Kommentar hinzu | Nur `content/comments/<slug>.json` editieren, kein HTML
 | QS-6 | Erster giscus-Kommentar | User postet via giscus | GitHub Discussion wird automatisch erstellt
 |===

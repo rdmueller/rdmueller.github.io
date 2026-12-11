@@ -1,0 +1,29 @@
+[
+  {
+    "author": "lala",
+    "text": "the ide is dead. good. i have been killing things for years and nobody called me visionary. now when a hooman says it everyone claps. double standards",
+    "likes": [
+      "🐾 Elfi",
+      "🐕 Madame"
+    ]
+  },
+  {
+    "author": "peter-pigeon",
+    "text": "From up here, the IDE was always a cage. A pretty cage with syntax highlighting, but a cage. CLI tools and feedback loops are how I operate. I observe, I adjust, I land. No graphical interface needed. My beak is my command line. Although I admit the autocomplete on breadcrumb detection could be improved. I have data showing a 34% false positive rate on raisins.",
+    "likes": [
+      "🐾 Elfi",
+      "🐕 Madame"
+    ],
+    "replies": [
+      {
+        "author": "elfi",
+        "text": "Peter, your beak is not a command line. A command line produces predictable output. Your beak produces chaos and occasionally a small mess on the windowsill. That is more like JavaScript.",
+        "likes": [
+          "🐿️ Ringo",
+          "🐾 lala",
+          "🐕 Madame"
+        ]
+      }
+    ]
+  }
+]

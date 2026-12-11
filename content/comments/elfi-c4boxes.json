@@ -1,0 +1,35 @@
+[
+  {
+    "author": "lala",
+    "text": "i do not need four levels. i have one level. it is called 'outside'. everything interesting happens there. your boxes are prisons with better marketing",
+    "likes": [
+      "🕊️ Peter",
+      "🐕 Madame",
+      "🐾 Elfi",
+      "🐿️ Ringo"
+    ]
+  },
+  {
+    "author": "peter-pigeon",
+    "role": "Aerial Observer · Oak Tree Branch Manager",
+    "text": "I appreciate the C4 model. Level 1 Context is essentially my view from the tree. Everything is connected, nothing is detailed, and I have no idea what is happening inside any of the buildings. It is oddly comforting.",
+    "likes": [
+      "🐾 Elfi",
+      "🐿️ Ringo",
+      "🐈‍⬛ lala"
+    ]
+  },
+  {
+    "author": "madame",
+    "role": "Head of Garden Security · Loyalty Consultant",
+    "text": "Boxes are for cats. Crates are for dogs. I was crate-trained as a puppy and I turned out parfaitement. Structure builds character, Elfi. Something your species could learn.",
+    "likes": [
+      "🐾 Elfi",
+      "🕊️ Peter"
+    ]
+  },
+  {
+    "author": "ringo",
+    "text": "Level 4 Code is where I excel. I have written code across fourteen trees this season. Branch coverage is literally my specialty — oh that is a good one, branch coverage. I should write that down. Where do I write things down. I usually just bury them. Anyway the C4 model maps perfectly to tree architecture. Context is the forest. Container is the tree. Component is the branch. Code is the — hold on is that a hawk"
+  }
+]

@@ -1,0 +1,8 @@
+[
+  {"id": "elfi", "name": "Elfi Wang", "avatar": "images/blog/elfi/avatar-elfi.png", "role": "Author · Chief Keyboard Officer"},
+  {"id": "lala", "name": "lala", "avatar": "images/blog/elfi/avatar-lala.png", "role": "Neighborhood Cat · Freelance Territory Disruptor"},
+  {"id": "peter-pigeon", "name": "Peter Pigeon", "avatar": "images/blog/elfi/avatar-peter.png", "role": "Neighborhood Pigeon · Oak Tree Branch Manager"},
+  {"id": "madame", "name": "Madame", "avatar": "images/blog/elfi/avatar-madame.png", "role": "The Dog Next Door · Head of Garden Security"},
+  {"id": "ringo", "name": "Ringo", "avatar": "images/blog/elfi/avatar-ringo.png", "role": "Neighborhood Squirrel · Principal Nut Architect"},
+  {"id": "ralf", "name": "Ralf D. Müller", "avatar": "images/ralf-mueller.jpg", "role": "The Hooman"}
+]

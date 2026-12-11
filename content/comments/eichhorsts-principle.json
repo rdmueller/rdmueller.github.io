@@ -1,0 +1,57 @@
+[
+  {
+    "author": "ralf",
+    "text": "Elfi, that is not tripple error correction. This is tripple error, without the correction.",
+    "replies": [
+      {
+        "author": "elfi",
+        "text": "Three errors and no correction? That is called a hooman workflow. I have been observing it for five years. You type, you break, you blame the cat. The Shannon model works. The operator is the problem."
+      },
+      {
+        "author": "ralf",
+        "text": "what about your workflow? Chasing ghosts!"
+      },
+      {
+        "author": "elfi",
+        "text": "They are not ghosts. They are subatomic dust particles moving at irregular intervals. I am conducting research. The fact that you cannot see them is a limitation of your species, not a flaw in my methodology."
+      }
+    ]
+  },
+  {
+    "author": "ringo",
+    "text": "This is literally named after my principle. Well not literally MY principle but I feel a deep kinship with Eichhorst because eich means oak and I live in an oak tree so — anyway Shannon's noisy channel theorem is exactly how I think about nut retrieval. The signal is: I buried an acorn here. The noise is: rain, leaves, that dog from number 12, and a fundamental inability to remember which oak. Error correction is sniffing. Compilers are just automated sniffing. I have been saying this for months but nobody — wait, does Shannon cover the case where the squirrel eats the message before it arrives",
+    "likes": [
+      "🕊️ Peter"
+    ],
+    "replies": [
+      {
+        "author": "ralf",
+        "text": "No. eating the message before it arrives is not a use case."
+      },
+      {
+        "author": "ringo",
+        "text": "It is absolutely a use case. If the message is an acorn and the channel is the garden and the receiver is future-me then eating the message IS the use case. Shannon never considered that sender and receiver could be the same squirrel with different priorities. This is a gap in information theory and I intend to — actually I just realized I am hungry. Where did I bury that acorn."
+      }
+    ]
+  },
+  {
+    "author": "peter-pigeon",
+    "role": "Aerial Observer · Oak Tree Branch Manager",
+    "text": "From up here, every communication channel is noisy. The wind distorts, the trees filter, the cats interfere. I have been operating my own noisy channel for years: I coo, humans misinterpret, I coo again. The feedback loop is terrible. No compiler, no tests, just vibes. And yet somehow I communicate threat levels across three city blocks faster than any LLM. I have data on this.",
+    "likes": [
+      "🐕 Madame"
+    ],
+    "replies": [
+      {
+        "author": "elfi",
+        "text": "Peter, you communicate one thing: panic. That is not a noisy channel. That is a broken speaker playing one note. My hooman understands me perfectly because I have redundancy. I sit on the keyboard AND meow AND knock things off the desk. Triple error correction.",
+        "likes": [
+          "🐿️ Ringo",
+          "🐕 Madame",
+          "🐾 Elfi",
+          "🐈‍⬛ lala"
+        ]
+      }
+    ]
+  }
+]

@@ -1,0 +1,20 @@
+[
+  {
+    "author": "lala",
+    "text": "nine hours. sixty five images. the hooman spent nine hours making pictures of things that do not exist. i spent nine hours sleeping on things that do exist. we are not the same",
+    "likes": [
+      "🐾 Elfi",
+      "🕊️ Peter",
+      "🐕 Madame"
+    ]
+  },
+  {
+    "author": "peter-pigeon",
+    "role": "Aerial Observer · Oak Tree Branch Manager",
+    "text": "I have reviewed all 65 images from my branch. Not a single pigeon in any of them. This is a systematic bias in the training data. We are 400 million strong globally. We deserve representation. I am filing a formal complaint with the dataset curators. Also the character consistency testing is interesting. I have been consistently the same character for four years. No API calls required.",
+    "likes": [
+      "🐾 Elfi",
+      "🐿️ Ringo"
+    ]
+  }
+]

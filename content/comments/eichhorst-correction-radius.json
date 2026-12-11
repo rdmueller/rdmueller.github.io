@@ -1,0 +1,30 @@
+[
+  {
+    "author": "ringo",
+    "text": "The correction radius is real. I once tried to fix a misplaced acorn by moving it slightly to the left. Then slightly more. Then a bit more. After fourteen corrections I was in a completely different tree in a completely different garden and I had no idea how I got there. That is exactly what happens when you exceed the correction radius — the agent drifts into hallucination territory. Small steps. Commit after every acorn. This is a principle",
+    "likes": [
+      "🕊️ Peter",
+      "🐕 Madame"
+    ]
+  },
+  {
+    "author": "madame",
+    "role": "Head of Garden Security · Loyalty Consultant",
+    "text": "Mon dieu. Knowing when to stop is the mark of a professional. When I chase a cat out of the garden I do not chase it into the next village. I stop at the fence. That is my correction radius. Some dogs I know chase until they are lost in another postcode. They have exceeded their operational boundary. Quelle surprise, they always come back muddy and confused.",
+    "likes": [
+      "🐈‍⬛ lala"
+    ],
+    "replies": [
+      {
+        "author": "elfi",
+        "text": "Madame, you stop at the fence because the fence stops you. That is not discipline. That is infrastructure. My correction radius is infinite because I simply do not make mistakes. I make strategic repositioning decisions.",
+        "likes": [
+          "🐾 Elfi",
+          "🐦 Peter Pigeon",
+          "🕊️ Peter",
+          "🐿️ Ringo"
+        ]
+      }
+    ]
+  }
+]
