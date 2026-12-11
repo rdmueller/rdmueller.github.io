@@ -20,7 +20,7 @@ import { listFiles, NOT_SERVED } from './site/files.mjs'
 import { withImages } from './site/images.mjs'
 import { renderPostPage } from './site/post-page.mjs'
 import { withHeadingAnchors } from './site/headings.mjs'
-import { NAVBAR_PLACE, fillPlaces, rootFor, withFrame, withPageData, withStyles } from './site/frame.mjs'
+import { NAVBAR_PLACE, fillPlaces, langOf, rootFor, withFrame, withPageData, withStyles } from './site/frame.mjs'
 import { renderConferenceCards, renderConferenceDetails, renderTalksList } from './site/talks.mjs'
 import { renderBlogIndex, renderFeed } from './site/blog-index.mjs'
 import { datesOf, renderButton, renderSitemap, renderTexts } from './site/derived.mjs'
@@ -142,7 +142,7 @@ function htmlPages(repoDir, generated, frame) {
     try {
       const framed = NAVBAR_PLACE.test(source)
       const html = withFrame(withStyles(fillPlaces(source, frame.places(file)), frame.styles), { ...frame, file })
-      return { file, html: framed ? withHeadingAnchors(withPageData(html), /<html[^>]*\slang="([^"]*)"/.exec(html)[1]) : html, framed }
+      return { file, html: framed ? withHeadingAnchors(withPageData(html), langOf(html)) : html, framed }
     } catch (error) {
       throw new Error(`${file}: ${error.message} (menu: scripts/nav-snippet.html, rules: scripts/site/frame.mjs)`)
     }

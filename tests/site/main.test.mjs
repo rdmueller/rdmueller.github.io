@@ -33,11 +33,12 @@ const topOf = (tab, selector) => tab.evaluate(async (sel) => {
 test('#226 AC: a link into the page sets the address, the target stands below the menu bar, Back returns', async () => {
   const { tab, close } = await open('index.html')
   try {
-    await tab.locator('a[href="#contact"]').first().click()
-    assert.equal(new URL(tab.url()).hash, '#contact')
+    // #talks stands in the middle of the page: without the rule it would land under the menu bar.
+    await tab.locator('a[href="#talks"]').first().click()
+    assert.equal(new URL(tab.url()).hash, '#talks')
     const bar = await tab.evaluate(() => document.querySelector('.navbar').getBoundingClientRect().bottom)
-    const top = await topOf(tab, '#contact')
-    assert.ok(top >= bar - 1 && top < 200, `#contact at ${top}px, menu bar ends at ${bar}px`)
+    const top = await topOf(tab, '#talks')
+    assert.ok(top >= bar && top < 200, `#talks at ${top}px, menu bar ends at ${bar}px`)
     await tab.goBack()
     assert.equal(new URL(tab.url()).hash, '')
     await tab.waitForFunction(() => window.scrollY === 0)

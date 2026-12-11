@@ -50,9 +50,9 @@ const FROM_ROOT = new Set(['404.html'])
 export const rootFor = (file) => (FROM_ROOT.has(file) ? '/' : '../'.repeat(file.split('/').length - 1))
 
 const TEXT = {
-  de: { menu: 'Menü öffnen', rights: 'Alle Rechte vorbehalten.', legal: '' },
+  de: { menu: 'Menü öffnen', close: 'Menü schließen', rights: 'Alle Rechte vorbehalten.', legal: '' },
   // The legal pages are German and keep their German names: marked, so a screen reader pronounces them right.
-  en: { menu: 'Open menu', rights: 'All rights reserved.', legal: ' lang="de"' },
+  en: { menu: 'Open menu', close: 'Close menu', rights: 'All rights reserved.', legal: ' lang="de"' },
 }
 /**
  * What the frame says in one language and not in the other: the labels of the
@@ -78,7 +78,7 @@ export function renderNavbar(navSnippet, root, activeLabel, lang = 'de') {
         <div class="container">
             <a href="${root}index.html" class="logo">${AUTHOR}</a>
             ${renderNav(navSnippet, root, activeLabel, lang)}
-            <button class="mobile-menu-btn" aria-label="${textFor(lang).menu}">
+            <button class="mobile-menu-btn" aria-label="${textFor(lang).menu}" data-close-label="${textFor(lang).close}">
                 <span></span>
                 <span></span>
                 <span></span>
@@ -184,13 +184,19 @@ export function withStyles(html, styles) {
  * language of the page decides the language of the frame. A page without
  * these places stays as it is.
  */
+/** The language a page names in <html lang>. */
+export function langOf(html) {
+  const lang = /<html[^>]*\slang="([^"]*)"/.exec(html)?.[1]
+  if (!lang) throw new Error('the page names no language (<html lang>)')
+  return lang
+}
+
 export function withFrame(html, { navSnippet, file, year }) {
   if (!ANY_PLACE.test(html)) return html
   if (!NAVBAR_PLACE.test(html) || !FOOTER_PLACE.test(html)) {
     throw new Error('a page marks both places, <!-- site:navbar --> and <!-- site:footer -->, each alone on its line')
   }
-  const lang = /<html[^>]*\slang="([^"]*)"/.exec(html)?.[1]
-  if (!lang) throw new Error('the page names no language (<html lang>)')
+  const lang = langOf(html)
   const framed = html
     .replace(NAVBAR_PLACE, () => renderNavbar(navSnippet, rootFor(file), activeLabelFor(file), lang))
     .replace(FOOTER_PLACE, (_, credit) => renderFooter(pagesFor(file), year, lang, credit))

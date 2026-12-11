@@ -34,7 +34,7 @@
 
         // The button says what it does next, in the language of the page.
         const openLabel = mobileMenuBtn.getAttribute('aria-label');
-        const closeLabel = document.documentElement.lang === 'en' ? 'Close menu' : 'Menü schließen';
+        const closeLabel = mobileMenuBtn.getAttribute('data-close-label') || openLabel;
 
         mobileMenuBtn.addEventListener('click', function() {
             const isActive = navLinks.classList.toggle('active');
