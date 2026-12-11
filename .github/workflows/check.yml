@@ -45,22 +45,9 @@ jobs:
       - name: Unit tests
         run: npm test
 
-      # Generated files are committed: they must match what the generators
-      # produce, and every page must carry the one menu.
-      # Transition (#250): Pages serves the branch, so a generated page is committed too.
-      - name: Generated pages match the build
-        run: |
-          node scripts/build-site.mjs --check || {
-            echo "::error::A generated page differs from the build. Run: node scripts/build-site.mjs --sync"
-            exit 1
-          }
-
-      - name: Comments are rendered into the pages
-        run: |
-          node scripts/render-comments.mjs --check || {
-            echo "::error::A page shows other comments than content/comments. Run: node scripts/render-comments.mjs"
-            exit 1
-          }
+      # The repository holds no generated page: every check below reads the built site.
+      - name: Build the site
+        run: npm run build:site
 
       - name: Site invariants
         if: github.event_name != 'pull_request'
@@ -70,7 +57,10 @@ jobs:
       # base, HEAD^2 the head of the pull request.
       - name: Check out the base
         if: github.event_name == 'pull_request'
-        run: git worktree add --detach "$RUNNER_TEMP/base" HEAD^1
+        run: |
+          git worktree add --detach "$RUNNER_TEMP/base" HEAD^1
+          ln -s "$PWD/node_modules" "$RUNNER_TEMP/base/node_modules"
+          node "$RUNNER_TEMP/base/scripts/build-site.mjs" --out "$RUNNER_TEMP/base-site"
 
       - name: Site invariants (baselines may only shrink)
         if: github.event_name == 'pull_request'
@@ -81,8 +71,9 @@ jobs:
       - name: Hosts contacted on page load
         run: npm run check:hosts
 
-      # Nothing the base had may disappear undeclared. The base is recorded
-      # with the extractor of this pull request, so both sides are read alike.
+      # Nothing the base had may disappear undeclared. Both sides are built
+      # sites; the base is recorded with the extractor of this pull request,
+      # so both are read alike.
       # The step fails only for structural changes (tooling, or many pages);
       # for a content change it reports.
       - name: Golden master against the base
@@ -90,8 +81,8 @@ jobs:
         env:
           GOLDEN_PR_BODY: ${{ github.event.pull_request.body }}
         run: |
-          npm run golden:record -- "$RUNNER_TEMP/base" "$RUNNER_TEMP/base.json"
-          npm run golden:compare -- "$RUNNER_TEMP/base.json" . \
+          npm run golden:record -- "$RUNNER_TEMP/base-site" "$RUNNER_TEMP/base.json"
+          npm run golden:compare -- "$RUNNER_TEMP/base.json" _site \
             --expect-from-git HEAD^1..HEAD^2 \
             --expect-from-env GOLDEN_PR_BODY \
             --gate-on-structural HEAD^1..HEAD
@@ -124,8 +115,11 @@ jobs:
           BASE: ${{ github.event_name == 'pull_request' && 'HEAD^1' || 'origin/main' }}
         run: |
           git worktree add --detach "$RUNNER_TEMP/base" "$BASE"
-          npm run golden:screenshots -- shoot "$RUNNER_TEMP/base" "$RUNNER_TEMP/shots/base"
-          npm run golden:screenshots -- shoot . "$RUNNER_TEMP/shots/head"
+          ln -s "$PWD/node_modules" "$RUNNER_TEMP/base/node_modules"
+          node "$RUNNER_TEMP/base/scripts/build-site.mjs" --out "$RUNNER_TEMP/base-site"
+          npm run build:site
+          npm run golden:screenshots -- shoot "$RUNNER_TEMP/base-site" "$RUNNER_TEMP/shots/base"
+          npm run golden:screenshots -- shoot _site "$RUNNER_TEMP/shots/head"
           npm run golden:screenshots -- diff "$RUNNER_TEMP/shots/base" "$RUNNER_TEMP/shots/head" "$RUNNER_TEMP/shots/diff"
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

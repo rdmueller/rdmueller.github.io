@@ -57,7 +57,7 @@ export async function hostsContacted(siteDir, { workers = 4 } = {}) {
   return result
 }
 
-async function main(siteDir = '.') {
+async function main(siteDir = '_site') {
   const allowed = readAllowedHosts()
   const root = path.resolve(siteDir)
   const contacted = await hostsContacted(root)

@@ -3,19 +3,14 @@
  * Builds the site into an output directory (story #250, ADR-003).
  *
  *   node scripts/build-site.mjs [--out _site]   validate → render → copy
- *   node scripts/build-site.mjs --check         fails if a generated page in the repository is stale
- *   node scripts/build-site.mjs --sync          writes the generated pages into the repository
  *
  * Every post is generated from its record content/posts/<slug>.json and its
  * body content/posts/<slug>.html. From the pages follow the blog index, the feed,
  * sitemap.xml, the text versions in text/ and the button of the home page.
  * A hand-written page gets the menu of the site. Every other file is copied as it is.
  *
- * The folder text/ belongs to the build: a file there that the build does not
- * generate is never copied, reported by --check and removed by --sync.
- *
- * --check and --sync exist for the transition: the checks still run on the
- * repository, so a generated file is committed and has to match the build.
+ * The repository holds no generated page: the site exists in the output
+ * directory only, and every check reads it there.
  */
 import fs from 'node:fs'
 import path from 'node:path'
@@ -25,7 +20,7 @@ import { listFiles, NOT_SERVED } from './site/files.mjs'
 import { renderPostPage } from './site/post-page.mjs'
 import { NAV, withNav } from './site/frame.mjs'
 import { renderBlogIndex, renderFeed } from './site/blog-index.mjs'
-import { TEXT_DIR, datesOf, renderButton, renderSitemap, renderTexts } from './site/derived.mjs'
+import { datesOf, renderButton, renderSitemap, renderTexts } from './site/derived.mjs'
 import { format, validateRepo } from './validate-content.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
@@ -120,7 +115,7 @@ export async function renderSite(repoDir, { year } = {}) {
  */
 function htmlPages(repoDir, generated, navSnippet) {
   const built = new Map(generated.map((page) => [page.file, page.html]))
-  const files = new Set([...listFiles(repoDir).filter((file) => !file.startsWith(TEXT_DIR)), ...built.keys()])
+  const files = new Set([...listFiles(repoDir), ...built.keys()])
   return [...files].filter((file) => file.endsWith('.html')).sort().map((file) => {
     if (built.has(file)) return { file, html: built.get(file), framed: false }
     const source = fs.readFileSync(path.join(repoDir, file), 'utf-8')
@@ -147,8 +142,7 @@ function renderDerived(pages, posts) {
 /** Copies every file of the site that is not generated. Returns how many. */
 export function copySite(repoDir, outDir, generated) {
   const skip = new Set(generated)
-  // A file in a directory the build owns is either generated or left over.
-  const files = listFiles(repoDir).filter((file) => !skip.has(file) && !NOT_SERVED.has(file) && !file.startsWith(TEXT_DIR))
+  const files = listFiles(repoDir).filter((file) => !skip.has(file) && !NOT_SERVED.has(file))
   for (const file of files) {
     const target = path.join(outDir, file)
     fs.mkdirSync(path.dirname(target), { recursive: true })
@@ -193,60 +187,20 @@ export async function build(repoDir, outDir, options) {
   return { generated: pages.length, copied }
 }
 
-/** Generated pages whose committed copy differs from the build. */
-export async function stalePages(repoDir, options) {
-  return staleAmong(repoDir, await renderSite(repoDir, options))
-}
-
-function staleAmong(repoDir, pages) {
-  const committed = (file) => (fs.existsSync(path.join(repoDir, file)) ? fs.readFileSync(path.join(repoDir, file), 'utf-8') : null)
-  return pages.filter((page) => committed(page.file) !== page.html)
-}
-
-/** Files in a directory the build owns that the build no longer generates. */
-export function leftovers(repoDir, pages) {
-  const generated = new Set(pages.map((page) => page.file))
-  return listFiles(repoDir).filter((file) => file.startsWith(TEXT_DIR) && !generated.has(file))
-}
-
-/** { mode: 'build' | 'check' | 'sync', out } — or an error for anything else. */
+/** { out } — or an error for anything else. */
 export function parseArgs(argv) {
   const args = [...argv]
-  let mode = 'build'
   let out = '_site'
   while (args.length) {
     const arg = args.shift()
-    if (arg === '--check' || arg === '--sync') mode = arg.slice(2)
-    else if (arg === '--out' && args.length && !args[0].startsWith('--')) out = args.shift()
-    else throw new Error(`Unknown or incomplete argument "${arg}". Usage: build-site.mjs [--out <dir>] | --check | --sync`)
+    if (arg === '--out' && args.length && !args[0].startsWith('--')) out = args.shift()
+    else throw new Error(`Unknown or incomplete argument "${arg}". Usage: build-site.mjs [--out <dir>]`)
   }
-  return { mode, out }
-}
-
-async function check(repoDir) {
-  const pages = await renderSite(repoDir)
-  const stale = staleAmong(repoDir, pages)
-  const left = leftovers(repoDir, pages)
-  for (const page of stale) console.error(`${page.file}: differs from what the build generates`)
-  for (const file of left) console.error(`${file}: the build no longer generates this file`)
-  if (stale.length + left.length) throw new Error(`${stale.length} generated page(s) stale, ${left.length} left over. Run: node scripts/build-site.mjs --sync`)
-  console.log('Generated pages in the repository are current.')
-}
-
-async function sync(repoDir) {
-  const pages = await renderSite(repoDir)
-  const stale = staleAmong(repoDir, pages)
-  // Remove first: where the file system ignores case, a left-over may share its name with a file to write.
-  const left = leftovers(repoDir, pages)
-  for (const file of left) fs.rmSync(path.join(repoDir, file))
-  writePages(repoDir, stale)
-  console.log(`${stale.length} generated page(s) written into the repository, ${left.length} left over removed.`)
+  return { out }
 }
 
 export async function main(argv, repoDir = ROOT) {
-  const { mode, out } = parseArgs(argv)
-  if (mode === 'check') return check(repoDir)
-  if (mode === 'sync') return sync(repoDir)
+  const { out } = parseArgs(argv)
   const started = performance.now()
   const { generated, copied } = await build(repoDir, path.resolve(repoDir, out))
   console.log(`Site built in ${out}: ${generated} page(s) generated, ${copied} file(s) copied, ${Math.round(performance.now() - started)} ms.`)

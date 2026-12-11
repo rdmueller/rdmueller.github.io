@@ -26,6 +26,9 @@ jobs:
       - name: Build CSS
         run: npm run build:css
 
+      - name: Build the site
+        run: npm run build:site
+
       - name: Run Lighthouse CI
         run: npm run lhci
         env:

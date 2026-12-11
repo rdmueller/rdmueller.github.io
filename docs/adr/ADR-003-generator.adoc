@@ -57,7 +57,7 @@ All candidates::
 We build the site with own Node scripts.
 
 . `npm run build:site` runs the stages validate, render, copy and writes the site into `_site/`. The checks run on the result in CI.
-Sitemap, text versions and the TalkItOver button are a stage of this build since issue #252: it takes the pages as values from the render stage, and the date of a post from its record. The text version of a page is made from its HTML, generated or hand-written; that is the one place where a stage reads markup. `build:comments` still writes into the repository.
+Sitemap, text versions and the TalkItOver button are a stage of this build since issue #252: it takes the pages as values from the render stage, and the date of a post from its record. The text version of a page is made from its HTML, generated or hand-written; that is the one place where a stage reads markup. Since issue #253 the repository holds no generated page: comments, menu and button are written into the output only, and every check reads the built site.
 . A layout is a JavaScript function that returns a string. No template language.
 . A new stage reads the content model and writes into the output directory. No stage reads generated HTML (ADR-001), but for the text versions named above.
 . Every stage has tests; the golden master compares the result with the site before.
@@ -66,7 +66,7 @@ Sitemap, text versions and the TalkItOver button are a stage of this build since
 This replaces point 5 of ADR-001 ("one file: front matter, then the body") and weakens two rows of its Pugh matrix: the author no longer sees text and metadata in one file, and a new post is two files, three with comments.
 The decision of ADR-001 stands: its alternative A still wins against B and C without those two points.
 Front matter would need a parser and leave each half without editor support; as two files the record is plain JSON under its schema and the body plain HTML.
-. Until GitHub Pages deploys the build output, a generated page is committed as well, and CI fails when it differs from the build.
+. GitHub Pages deploys the build output. Since issue #253 the repository holds no generated page; before, a generated page was committed as well and CI compared it with the build.
 
 == Alternatives considered
 
@@ -102,7 +102,7 @@ It is built for documentation microsites and not released; the site would be its
 Positive:
 
 * A build needs Node and `npm ci`, nothing else; of the packages it uses `ajv` for validation and `sharp` for image sizes. It takes well under a second.
-* The scripts the repository has (`validate-content`, `render-comments`) become stages as they are.
+* The scripts the repository has (`validate-content`, `render-comments`) become stages as they are (`render-comments` is `scripts/site/comments.mjs` since issue #253).
 * An upgrade of a generator can never break the site.
 
 Negative:

@@ -25,7 +25,7 @@ const CHECKS_DIR = path.join(HERE, 'checks')
 const BASELINE_DIR = path.join(HERE, 'baseline')
 
 function parseArgs(args) {
-  const options = { siteDir: '.', prune: false, init: null, base: null }
+  const options = { siteDir: '_site', prune: false, init: null, base: null }
   for (let i = 0; i < args.length; i++) {
     if (args[i] === '--prune') options.prune = true
     else if (args[i] === '--init' || args[i] === '--baseline-may-not-grow') {

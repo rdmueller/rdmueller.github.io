@@ -1,12 +1,12 @@
 # Checks
 
-Everything here runs against the site as it is served — today the repository
-root, later the build output. Needs Node 22.
+Everything here runs against the site as it is served: the build output in
+`_site/`. The repository holds the sources only. Needs Node 22.
 
 ```bash
 npm run validate  # content against its schemas (content/schemas, docs/adr/ADR-001)
 npm test          # unit tests of the checks themselves
-npm run check     # site invariants, with ratchet baselines
+npm run check     # builds the site, then: site invariants, with ratchet baselines
 ```
 
 ## Site invariants
@@ -28,7 +28,6 @@ baseline in `invariants/baseline/` that lists the pages known to violate it.
 | INV-02 | Every page links to Impressum and Datenschutz |
 | INV-03 | Pages contact only hosts the privacy policy names |
 | INV-07 | No broken internal link or anchor, valid HTML (a small rule set of html-validate) |
-| INV-10 | An article says what its record in `content/posts` says (title, description, date, language, tags, image) |
 
 ### INV-01: content without JavaScript
 
@@ -73,13 +72,13 @@ The build also generates the blog index and the feed (`scripts/site/blog-index.m
 and what follows from the pages (`scripts/site/derived.mjs`): `sitemap.xml`,
 the text versions in `text/` and the TalkItOver button between the two markers
 of `index.html`. Every hand-written page gets the menu from
-`scripts/nav-snippet.html` (`scripts/site/frame.mjs`). The folder `text/` belongs to the build: a file there that the
-build no longer generates is removed by `--sync` and reported by `--check`.
+`scripts/nav-snippet.html` (`scripts/site/frame.mjs`).
 
-Transition: the checks still run on the repository, so a generated file is
-committed as well. After a change to a record, a body or the layout run
-`node scripts/build-site.mjs --sync`; CI fails with `--check` otherwise. Edit
-the content files, never the generated page.
+The repository contains no generated file. A post has no page in `pages/blog/`,
+a hand-written page holds an empty `<ul class="nav-links">` in place of the
+menu, and `index.html` holds two empty markers in place of its button. To see
+the site, build it and open `_site/`. GitHub Pages deploys the build output
+(`.github/workflows/deploy.yml`).
 
 ## Golden master
 
@@ -127,19 +126,22 @@ covers every loss on the matching pages — name one when the glob is wide.
 
 ```bash
 git worktree add --detach ../base origin/main
-npm run golden:record -- ../base          # writes .tmp/golden/base.json
-npm run golden:compare -- .tmp/golden/base.json
+ln -s "$PWD/node_modules" ../base/node_modules
+node ../base/scripts/build-site.mjs --out ../base-site
+npm run golden:record -- ../base-site .tmp/golden/base.json
+npm run build:site
+npm run golden:compare -- .tmp/golden/base.json _site
 ```
 
-Keep the worktree outside the repository, or the site's own generators will
-read it as pages.
+Both sides are built sites. Keep the worktree outside the repository, or the
+build will read it as pages.
 
 **Screenshots** are a tool for the eye, not a gate. Label a pull request
 `visual-diff` to get base and head screenshots plus a pixel diff as an artefact,
 or run it yourself:
 
 ```bash
-npm run golden:screenshots -- shoot ../base .tmp/shots/base
-npm run golden:screenshots -- shoot . .tmp/shots/head
+npm run golden:screenshots -- shoot ../base-site .tmp/shots/base
+npm run golden:screenshots -- shoot _site .tmp/shots/head
 npm run golden:screenshots -- diff .tmp/shots/base .tmp/shots/head .tmp/shots/diff
 ```

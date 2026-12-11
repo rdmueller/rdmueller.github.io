@@ -8,7 +8,7 @@ import { externalHost, hostsInCss, hostsInMarkup, notAllowed, readAllowedHosts }
 import inv03 from './inv-03-allowed-hosts.mjs'
 
 // Story #240, guards #225.
-const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..')
+import { builtSite } from '../../lib/built.mjs'
 const check = (html) => inv03.check(parsePage('pages/blog/a.html', html))
 
 test('INV-03: a font from fonts.googleapis.com fails and names the host', () => {
@@ -75,13 +75,14 @@ test('INV-03: notAllowed returns what the list does not cover', () => {
   assert.deepEqual(notAllowed(['b.example', 'gc.zgo.at', 'a.example'], [{ host: 'gc.zgo.at' }]), ['a.example', 'b.example'])
 })
 
-test('INV-03: every allowed host names a section of the privacy policy that exists', () => {
+test('INV-03: every allowed host names a section of the privacy policy that exists', async () => {
+  const site = await builtSite()
   for (const entry of readAllowedHosts()) {
     assert.match(entry.policy ?? '', /^pages\/datenschutz\.html#.+/, `${entry.host} names no section`)
     const [file, anchor] = entry.policy.split('#')
-    const page = parsePage(file, fs.readFileSync(path.join(REPO, file), 'utf-8'))
+    const page = parsePage(file, fs.readFileSync(path.join(site, file), 'utf-8'))
     assert.equal(page.$(`[id="${anchor}"]`).length, 1, `${entry.host}: no element with id "${anchor}" in ${file}`)
-    for (const allowedPage of entry.pages ?? []) assert.ok(fs.existsSync(path.join(REPO, allowedPage)), `${allowedPage} is gone`)
+    for (const allowedPage of entry.pages ?? []) assert.ok(fs.existsSync(path.join(site, allowedPage)), `${allowedPage} is gone`)
     assert.ok(page.$(`[id="${anchor}"]`).text().includes(entry.host),
       `${entry.host} is not named in section #${anchor}`)
   }

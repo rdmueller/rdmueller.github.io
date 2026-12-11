@@ -2,16 +2,15 @@ import { test, before, after } from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import path from 'node:path'
-import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright'
 import { serve } from '../lib/serve.mjs'
+import { REPO, builtSite } from '../lib/built.mjs'
 
 // Story #256: a reader sees the comments of a post without JavaScript, and the browser asks no other host.
-const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 let server, browser, origin
 
 before(async () => {
-  server = await serve(REPO)
+  server = await serve(await builtSite())
   origin = `http://127.0.0.1:${server.address().port}`
   browser = await chromium.launch()
 })
@@ -84,8 +83,8 @@ test('#256 AC: the browser asks only this site, and for no comments file or scri
 })
 
 test('#256: a post without comments file shows no comments block', async () => {
-  const slug = fs.readdirSync(path.join(REPO, 'pages/blog'))
-    .filter((name) => name.endsWith('.html') && name !== 'index.html').map((name) => name.slice(0, -5))
+  const slug = fs.readdirSync(path.join(REPO, 'content/posts'))
+    .filter((name) => name.endsWith('.json')).map((name) => name.slice(0, -5))
     .find((name) => !fs.existsSync(path.join(REPO, `content/comments/${name}.json`)))
   if (!slug) return // every post has comments: nothing to show
   const { comments, sections } = await visit(slug)

@@ -1,16 +1,14 @@
 import { test, before, after } from 'node:test'
 import assert from 'node:assert/strict'
-import path from 'node:path'
-import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright'
 import { serve } from '../lib/serve.mjs'
+import { builtSite } from '../lib/built.mjs'
 
 // Story #257: the video lightbox, on the site as it is served.
-const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 let server, browser, origin
 
 before(async () => {
-  server = await serve(REPO)
+  server = await serve(await builtSite())
   origin = `http://127.0.0.1:${server.address().port}`
   browser = await chromium.launch()
 })

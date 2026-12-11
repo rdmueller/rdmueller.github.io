@@ -30,6 +30,8 @@ Comments are content of the post.
 . A post without a comments file carries no block.
 . The browser runs no script for comments and asks no other host.
 . CI fails when a page shows other comments than its file (`--check`).
++
+Since issues #251 and #253 the layout of the post renders the comments (`scripts/site/comments.mjs`), and the page exists in the build output only. The script `render-comments.mjs` and its `--check` are gone.
 . The discussions on GitHub stay as an archive. Nothing reads them.
 
 == Alternatives considered
@@ -67,13 +69,12 @@ Positive:
 Negative:
 
 * Readers cannot comment on the site. They answer where the post is announced, for example on LinkedIn.
-* A changed comments file needs `node scripts/render-comments.mjs` before the commit. CI says so when it was forgotten.
-* Until the pipeline generates whole pages (issue #236), the script rewrites one block inside hand-written pages.
+* Until issue #253 a changed comments file needed `node scripts/render-comments.mjs` before the commit, and the script rewrote one block inside hand-written pages. Both are gone: the build renders the comments.
 * The text versions in `text/` do not carry the comments yet. They were stale before this change and are rebuilt with the pipeline (issue #236).
 * Where a post had a discussion, readers saw the character's default role and no likes. They now see what the file says: likes and a role given for that comment.
 
 == Verification
 
-* `tests/content/render-comments.test.mjs` holds the rules of the rendering.
+* `tests/content/comments.test.mjs` holds the rules of the rendering.
 * `tests/site/comments.test.mjs` opens posts with JavaScript disabled and compares the comments with the file.
 * `npm run check:hosts` fails when a page asks `api.github.com` again.
