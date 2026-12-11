@@ -7,14 +7,23 @@ export const AUTHOR = 'Ralf D. Müller'
 /** The menu as a page or the menu file carries it. */
 export const NAV = /<ul class="nav-links">[\s\S]*?<\/ul>/
 
-/** The menu of the site for a page at `root`, the entry `activeLabel` marked. */
-export function renderNav(snippet, root, activeLabel) {
+const ENTRY = /<a ([^>]*?) data-en="([^"]*)"([^>]*)>([^<]*)<\/a>/g
+
+/**
+ * The menu of the site for a page at `root`, the entry `activeLabel` (its German label) marked,
+ * the labels in the language of the page.
+ */
+export function renderNav(snippet, root, activeLabel, lang = 'de') {
   const found = NAV.exec(snippet)
   if (!found) throw new Error('the menu file holds no <ul class="nav-links">')
   const list = found[0].replaceAll('{ROOT}', root)
   const marked = list.replace(`>${activeLabel}</a>`, ` class="active">${activeLabel}</a>`)
   if (activeLabel && marked === list) throw new Error(`the menu has no entry "${activeLabel}"`)
-  return marked
+  textFor(lang)
+  if ((marked.match(/<a /g) ?? []).length !== (marked.match(ENTRY) ?? []).length) {
+    throw new Error('every entry of the menu names its English label: <a href="…" data-en="…">')
+  }
+  return marked.replace(ENTRY, (_, before, english, after, german) => `<a ${before}${after}>${lang === 'en' ? english : german}</a>`)
 }
 
 /** Which entry of the menu a page marks as its own. The first rule that fits decides. */
@@ -38,8 +47,9 @@ const FROM_ROOT = new Set(['404.html'])
 export const rootFor = (file) => (FROM_ROOT.has(file) ? '/' : '../'.repeat(file.split('/').length - 1))
 
 const TEXT = {
-  de: { menu: 'Menü öffnen', rights: 'Alle Rechte vorbehalten.' },
-  en: { menu: 'Open menu', rights: 'All rights reserved.' },
+  de: { menu: 'Menü öffnen', rights: 'Alle Rechte vorbehalten.', legal: '' },
+  // The legal pages are German and keep their German names: marked, so a screen reader pronounces them right.
+  en: { menu: 'Open menu', rights: 'All rights reserved.', legal: ' lang="de"' },
 }
 function textFor(lang) {
   if (!Object.hasOwn(TEXT, lang)) throw new Error(`the frame has no texts for the language "${lang}"`)
@@ -51,7 +61,7 @@ export function renderNavbar(navSnippet, root, activeLabel, lang = 'de') {
   return `    <nav class="navbar">
         <div class="container">
             <a href="${root}index.html" class="logo">${AUTHOR}</a>
-            ${renderNav(navSnippet, root, activeLabel)}
+            ${renderNav(navSnippet, root, activeLabel, lang)}
             <button class="mobile-menu-btn" aria-label="${textFor(lang).menu}">
                 <span></span>
                 <span></span>
@@ -70,8 +80,8 @@ export function renderFooter(pages, year, lang = 'de', credit = '') {
         <div class="container">
             <p>&copy; <span class="current-year">${year}</span> ${AUTHOR}. ${textFor(lang).rights}${credit ? ` ${credit}` : ''}</p>
             <nav class="footer-nav">
-                <a href="${pages}impressum.html">Impressum</a>
-                <a href="${pages}datenschutz.html">Datenschutz</a>
+                <a href="${pages}impressum.html"${textFor(lang).legal}>Impressum</a>
+                <a href="${pages}datenschutz.html"${textFor(lang).legal}>Datenschutz</a>
             </nav>
         </div>
     </footer>`

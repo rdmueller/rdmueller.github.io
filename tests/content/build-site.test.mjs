@@ -100,6 +100,12 @@ test('#250: the menu comes from the one snippet; a missing entry is an error', (
   assert.ok(!nav.includes('{ROOT}'))
   assert.equal((nav.match(/class="active"/g) ?? []).length, 1)
   assert.throws(() => renderNav(NAV, '../../', 'No such entry'), /no entry "No such entry"/)
+  // #228: the labels follow the language of the page; the active entry is named by its German label.
+  assert.match(nav, />Über mich<\/a>/)
+  const english = renderNav(NAV, '../../', 'Vorträge', 'en')
+  assert.match(english, /<a href="\.\.\/\.\.\/pages\/talks\.html" class="active">Talks<\/a>/)
+  assert.doesNotMatch(english, /Über mich|Kontakt|data-en/)
+  assert.throws(() => renderNav(NAV, '../../', 'Vorträge', 'fr'), /no texts for the language "fr"/)
 })
 
 test('#250: dates come from the string, in every time zone', () => {
@@ -445,11 +451,14 @@ test('#253 AC: a new entry in the one menu file reaches every page with the next
   try {
     write('pages/talks.html', '<html lang="de"><head><title>Talks</title></head><body>\n<!-- site:navbar -->\n<main><p>Talks.</p></main>\n<!-- site:footer -->\n</body></html>')
     write('index.html', '<html lang="de"><head><title>Home</title></head><body>\n<!-- site:navbar -->\n<main>\n  <!-- talkitover:start -->\n  <!-- talkitover:end -->\n</main>\n<!-- site:footer -->\n</body></html>\n')
-    write('scripts/nav-snippet.html', NAV.replace('</ul>', '    <li><a href="{ROOT}pages/new.html">Brand new</a></li>\n            </ul>'))
+    write('scripts/nav-snippet.html', NAV.replace('</ul>', '    <li><a href="{ROOT}pages/new.html" data-en="Brand new">Brand neu</a></li>\n            </ul>'))
     const pages = new Map((await renderSite(repo)).map((page) => [page.file, page.html]))
-    for (const [file, href] of [['index.html', 'pages/new.html'], ['pages/talks.html', '../pages/new.html'], ['pages/blog.html', '../pages/new.html'], ['pages/blog/a.html', '../../pages/new.html']]) {
-      assert.equal(cheerio.load(pages.get(file))('.nav-links a:contains("Brand new")').attr('href'), href, file)
+    // The post is English, the other pages German: each shows the entry in its language.
+    for (const [file, href, label] of [['index.html', 'pages/new.html', 'Brand neu'], ['pages/talks.html', '../pages/new.html', 'Brand neu'],
+      ['pages/blog.html', '../pages/new.html', 'Brand neu'], ['pages/blog/a.html', '../../pages/new.html', 'Brand new']]) {
+      assert.equal(cheerio.load(pages.get(file))(`.nav-links a:contains("${label}")`).attr('href'), href, file)
     }
+    assert.doesNotMatch([...pages.values()].join(''), /data-en/)
     assert.equal(cheerio.load(pages.get('pages/talks.html'))('.nav-links a.active').text(), 'Vorträge')
     // The home page is one page: with the menu and with its button.
     assert.equal(cheerio.load(pages.get('index.html'))('talk-it-over').length, 1)
@@ -457,6 +466,9 @@ test('#253 AC: a new entry in the one menu file reaches every page with the next
     // A page whose entry the menu no longer has stops the build, by name.
     write('scripts/nav-snippet.html', NAV.replace('>Vorträge</a>', '>Talks</a>'))
     await assert.rejects(renderSite(repo), /pages\/talks\.html: the menu has no entry "Vorträge"/)
+    // An entry without its English label stops the build.
+    write('scripts/nav-snippet.html', NAV.replace('</ul>', '    <li><a href="{ROOT}pages/new.html">Neu</a></li>\n            </ul>'))
+    await assert.rejects(renderSite(repo), /every entry of the menu names its English label/)
     write('scripts/nav-snippet.html', `<!-- a <ul in a comment -->\n${NAV}\n<p>after</p>`)
     assert.doesNotMatch((await renderSite(repo)).find((page) => page.file === 'pages/talks.html').html, /after|in a comment/)
   } finally {
