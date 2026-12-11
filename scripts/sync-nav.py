@@ -34,6 +34,7 @@ ACTIVE_RULES = [
 ]
 
 SKIP_DIRS = {"node_modules", ".git"}
+ROOT_ABSOLUTE = {"404.html"}
 
 
 def load_snippet() -> str:
@@ -78,7 +79,9 @@ def sync(check_only: bool) -> int:
     for html_file in iter_html_files():
         rel = html_file.relative_to(ROOT)
         rel_str = "/".join(rel.parts)
-        root_prefix = "../" * (len(rel.parts) - 1)
+        # GitHub Pages serves 404.html for any missing address, at any depth:
+        # only addresses from the root work there.
+        root_prefix = "/" if rel_str in ROOT_ABSOLUTE else "../" * (len(rel.parts) - 1)
         new_nav = render_nav(snippet, root_prefix, active_for(rel_str))
 
         text = html_file.read_text(encoding="utf-8")

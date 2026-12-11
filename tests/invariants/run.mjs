@@ -17,7 +17,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { listPages, readPage } from '../lib/site.mjs'
+import { listFiles, listPages, readPage, siteOf } from '../lib/site.mjs'
 import { ratchet, violationsOf, report, grown } from './ratchet.mjs'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
@@ -65,6 +65,8 @@ async function main(args) {
   // An empty directory violates nothing. Pruning against it would wipe the baselines.
   if (!pages.length) throw new Error(`no pages found in ${siteDir}`)
 
+  const site = siteOf(listFiles(siteDir), pages)
+
   const output = []
   let failed = false
   const fail = (text) => {
@@ -74,7 +76,7 @@ async function main(args) {
 
   for (const check of checks) {
     const file = path.join(BASELINE_DIR, `${check.id}.json`)
-    const violations = violationsOf(check, pages)
+    const violations = violationsOf(check, pages, site)
     const violating = violations.map((v) => v.page)
     let baseline = readBaseline(file)
 

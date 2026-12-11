@@ -18,9 +18,11 @@ function sandbox(baseline) {
   fs.mkdirSync(path.join(dir, 'site', 'pages'), { recursive: true })
   fs.writeFileSync(path.join(dir, 'site', 'pages', 'good.html'), LINKS)
   fs.writeFileSync(path.join(dir, 'site', 'pages', 'bad.html'), '<p>no links</p>')
-  // The sandbox site violates nothing but INV-02: the other baselines start empty.
-  const baselines = path.join(dir, 'tests/invariants/baseline')
-  for (const name of fs.readdirSync(baselines)) fs.writeFileSync(path.join(baselines, name), '[]')
+  // The runner is tested with one invariant: the others leave the sandbox.
+  for (const sub of ['checks', 'baseline']) {
+    const folder = path.join(dir, 'tests/invariants', sub)
+    for (const name of fs.readdirSync(folder)) if (!/^inv-02/i.test(name)) fs.rmSync(path.join(folder, name))
+  }
   const file = path.join(dir, 'tests/invariants/baseline/INV-02.json')
   if (baseline === null) fs.rmSync(file)
   else fs.writeFileSync(file, JSON.stringify(baseline))

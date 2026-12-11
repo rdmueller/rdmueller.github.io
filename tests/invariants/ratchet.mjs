@@ -18,15 +18,18 @@ export function ratchet(violating, baseline) {
   return { added, fixed, ok: added.length === 0 && fixed.length === 0 }
 }
 
-/** Runs one check over the pages it applies to. */
-export function violationsOf(check, pages) {
+/**
+ * Runs one check over the pages it applies to.
+ * `site` is what a check may ask about the other pages and files.
+ */
+export function violationsOf(check, pages, site) {
   const found = []
   for (const page of pages) {
     if (check.appliesTo && !check.appliesTo(page)) continue
     // A check that crashes on a page must not pass for it, nor stop the run.
     let detail
     try {
-      detail = check.check(page)
+      detail = check.check(page, site)
     } catch (error) {
       detail = `the check crashed: ${error.message}`
     }

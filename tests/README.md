@@ -25,6 +25,7 @@ baseline in `invariants/baseline/` that lists the pages known to violate it.
 |---|---|
 | INV-02 | Every page links to Impressum and Datenschutz |
 | INV-03 | Pages contact only hosts the privacy policy names |
+| INV-07 | No broken internal link or anchor, valid HTML (a small rule set of html-validate) |
 
 ### INV-03: allowed hosts
 

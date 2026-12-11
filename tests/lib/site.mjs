@@ -45,6 +45,22 @@ export function readPage(root, pagePath) {
 }
 
 /**
+ * What a check may ask about the site as a whole: which files exist, and
+ * which anchors a page offers.
+ */
+export function siteOf(files, pages) {
+  const known = new Set(files)
+  const anchors = new Map(pages.map((page) => [page.path, anchorsOf(page)]))
+  return {
+    has: (file) => known.has(file),
+    /** The anchors of a page, or null if the file is no page. */
+    anchorsOf: (pagePath) => anchors.get(pagePath) ?? null,
+  }
+}
+
+const anchorsOf = (page) => new Set(page.$('[id], a[name]').map((_, el) => page.$(el).attr('id') ?? page.$(el).attr('name')).get())
+
+/**
  * Resolves a reference found on a page to a site-relative path.
  *
  * Returns null for anything that does not point into the site: other hosts,
