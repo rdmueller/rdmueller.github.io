@@ -11,7 +11,7 @@
  */
 
 /** Paths whose change can alter pages the author did not touch. */
-const TOOLING = [/^scripts\//, /^js\//, /^css\//, /^tests\//, /^\.github\//, /^layouts?\//, /^_includes\//,
+const TOOLING = [/^scripts\//, /^js\//, /^css\//, /^content\/styles\//, /^tests\//, /^\.github\//, /^layouts?\//, /^_includes\//,
   /^package(-lock)?\.json$/, /^lighthouserc\.json$/, /^[^/]*\.config\.[cm]?js$/]
 
 /** More existing pages than a person edits by hand in one pull request. */
