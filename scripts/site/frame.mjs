@@ -37,20 +37,22 @@ const FROM_ROOT = new Set(['404.html'])
 /** From a page to the root of the site: "" at the root, "../" in pages/, "/" where the depth is unknown. */
 export const rootFor = (file) => (FROM_ROOT.has(file) ? '/' : '../'.repeat(file.split('/').length - 1))
 
-/** A hand-written page with the menu of the site in place of the one it carries. A page without menu stays as it is. */
-export function withNav(html, snippet, file) {
-  if (!NAV.test(html)) return html
-  const nav = renderNav(snippet, rootFor(file), activeLabelFor(file))
-  return html.replace(NAV, () => nav)
+const TEXT = {
+  de: { menu: 'Menü öffnen', rights: 'Alle Rechte vorbehalten.' },
+  en: { menu: 'Open menu', rights: 'All rights reserved.' },
+}
+function textFor(lang) {
+  if (!Object.hasOwn(TEXT, lang)) throw new Error(`the frame has no texts for the language "${lang}"`)
+  return TEXT[lang]
 }
 
 /** @param root from the page to the site root, e.g. "../../" */
-export function renderNavbar(navSnippet, root, activeLabel) {
+export function renderNavbar(navSnippet, root, activeLabel, lang = 'de') {
   return `    <nav class="navbar">
         <div class="container">
             <a href="${root}index.html" class="logo">${AUTHOR}</a>
             ${renderNav(navSnippet, root, activeLabel)}
-            <button class="mobile-menu-btn" aria-label="Menü öffnen">
+            <button class="mobile-menu-btn" aria-label="${textFor(lang).menu}">
                 <span></span>
                 <span></span>
                 <span></span>
@@ -59,15 +61,51 @@ export function renderNavbar(navSnippet, root, activeLabel) {
     </nav>`
 }
 
-/** @param pages from the page to the folder pages/, e.g. "../" or "" */
-export function renderFooter(pages, year) {
+/**
+ * @param pages  from the page to the folder pages/, e.g. "../" or ""
+ * @param credit HTML of the page's own after the rights, e.g. who took the photo
+ */
+export function renderFooter(pages, year, lang = 'de', credit = '') {
   return `    <footer class="footer">
         <div class="container">
-            <p>&copy; <span class="current-year">${year}</span> ${AUTHOR}. Alle Rechte vorbehalten.</p>
+            <p>&copy; <span class="current-year">${year}</span> ${AUTHOR}. ${textFor(lang).rights}${credit ? ` ${credit}` : ''}</p>
             <nav class="footer-nav">
                 <a href="${pages}impressum.html">Impressum</a>
                 <a href="${pages}datenschutz.html">Datenschutz</a>
             </nav>
         </div>
     </footer>`
+}
+
+/** From a page to the folder pages/: "" inside it, "../" one level down, "pages/" at the root. */
+export function pagesFor(file) {
+  if (FROM_ROOT.has(file)) return '/pages/'
+  const dirs = file.split('/').slice(0, -1)
+  if (dirs[0] === 'pages') return '../'.repeat(dirs.length - 1)
+  return `${'../'.repeat(dirs.length)}pages/`
+}
+
+const ANY_PLACE = /<!--\s*site:(?:navbar|footer)/
+export const NAVBAR_PLACE = /^[ \t]*<!-- site:navbar -->$/m
+export const FOOTER_PLACE = /^[ \t]*<!-- site:footer(?: (.*?))? -->$/m
+
+/**
+ * A hand-written page with the frame of the site: menu bar and footer in the
+ * places it marks with <!-- site:navbar --> and <!-- site:footer -->. The
+ * language of the page decides the language of the frame. A page without
+ * these places stays as it is.
+ */
+export function withFrame(html, { navSnippet, file, year }) {
+  if (!ANY_PLACE.test(html)) return html
+  if (!NAVBAR_PLACE.test(html) || !FOOTER_PLACE.test(html)) {
+    throw new Error('a page marks both places, <!-- site:navbar --> and <!-- site:footer -->, each alone on its line')
+  }
+  const lang = /<html[^>]*\slang="([^"]*)"/.exec(html)?.[1]
+  if (!lang) throw new Error('the page names no language (<html lang>)')
+  const framed = html
+    .replace(NAVBAR_PLACE, () => renderNavbar(navSnippet, rootFor(file), activeLabelFor(file), lang))
+    .replace(FOOTER_PLACE, (_, credit) => renderFooter(pagesFor(file), year, lang, credit))
+  // A second place, or one the pattern does not read, would reach the reader as a comment.
+  if (ANY_PLACE.test(framed)) throw new Error('a place for the frame is marked twice or misspelled')
+  return framed
 }

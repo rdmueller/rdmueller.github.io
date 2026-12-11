@@ -121,7 +121,7 @@ export function renderPostPage({ post, body, style = '', hero = null, comments =
 <html lang="${escapeHtml(post.lang)}">
 ${renderHead(post, series, style)}
 <body>
-${renderNavbar(navSnippet, ROOT, series.navLabel)}
+${renderNavbar(navSnippet, ROOT, series.navLabel, post.lang)}
 
     <main class="article-page">
         <article class="container">
@@ -146,7 +146,7 @@ ${tags}
         </article>
     </main>
 
-${renderFooter('../', year)}
+${renderFooter('../', year, post.lang)}
 
     <script src="${ROOT}js/main.js"></script>
 </body>

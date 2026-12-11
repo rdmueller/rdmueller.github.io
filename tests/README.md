@@ -66,17 +66,17 @@ host, load it only after a click.
 copy. Every post is generated through the layout `scripts/site/post-page.mjs`
 from its content files in `content/posts/`: the record `<slug>.json`, the body
 `<slug>.html` (the blocks between hero and comments) and, where a post needs
-styles of its own, `<slug>.css`. A hand-written page gets the menu of the site; every other file is copied as it is.
+styles of its own, `<slug>.css`. A hand-written page gets menu bar and footer of the site; every other file is copied as it is.
 
 The build also generates the blog index and the feed (`scripts/site/blog-index.mjs`)
 and what follows from the pages (`scripts/site/derived.mjs`): `sitemap.xml`,
 the text versions in `text/` and the TalkItOver button between the two markers
-of `index.html`. Every hand-written page gets the menu from
-`scripts/nav-snippet.html` (`scripts/site/frame.mjs`).
+of `index.html`. A hand-written page marks two places, `<!-- site:navbar -->` and
+`<!-- site:footer -->`; the build puts the frame there (`scripts/site/frame.mjs`),
+with the menu from `scripts/nav-snippet.html` and in the language of the page.
 
 The repository contains no generated file. A post has no page in `pages/blog/`,
-a hand-written page holds an empty `<ul class="nav-links">` in place of the
-menu, and `index.html` holds two empty markers in place of its button. To see
+a hand-written page holds two places for the frame, and `index.html` holds two empty markers in place of its button. To see
 the site, build it and open `_site/`. GitHub Pages deploys the build output
 (`.github/workflows/deploy.yml`).
 
