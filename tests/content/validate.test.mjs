@@ -1,9 +1,10 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
+import os from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { COLLECTIONS, SCHEMA_DIR, format, loadValidator, validateEntries, validateRepo } from '../../scripts/validate-content.mjs'
+import { COLLECTIONS, SCHEMA_DIR, format, loadValidator, validateEntries, validateReferences, validateRepo } from '../../scripts/validate-content.mjs'
 
 // Story #246: the content model as schemas, and a validation that names file, entry and field.
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
@@ -46,12 +47,33 @@ test('#246: an empty string is not a value; unknown is said by leaving the field
 })
 
 test('#246: a talk links to an event page or to an abstract on this site, nothing else', () => {
-  for (const url of ['https://www.javaland.eu/x', 'pages/talks/dark-factory-risikoklasse.html']) {
+  for (const url of ['https://www.javaland.eu/x', 'pages/talks/dark-factory-risikoklasse.html', 'pages/talks/x.html#abstract']) {
     assert.deepEqual(validateEntries([talk({ url })], TALKS, schemaOf), [], url)
   }
   for (const url of ['javascript:alert(1)', '/pages/talks/x.html', '../secret.html', 'ftp://example.org/x']) {
     assert.deepEqual(validateEntries([talk({ url })], TALKS, schemaOf).map((p) => p.field), ['url'], url)
   }
+})
+
+test('#246: a form that is not allowed is answered with the forms that are', () => {
+  const [problem] = validateEntries([talk({ url: '/pages/talks/x.html' })], TALKS, schemaOf)
+  assert.match(problem.reason, /matches none of the allowed forms — Event page \(http or https address\), or the abstract page on this site/)
+})
+
+test('#246: a talk must name a conference that exists; an alias means one conference', () => {
+  const conferences = [{ id: 'javaland', name: 'JavaLand', aliases: ['JavaLand'] }, { id: 'jax', name: 'JAX', aliases: ['JAX', 'javaland'] }]
+  const problems = validateReferences([talk({ conference: 'javaland' }), talk({ conference: 'java-land' })], conferences)
+  assert.deepEqual(problems.map((p) => [p.file, p.entry, p.field]), [
+    ['data/talks.json', '#2 "2026-10-23 Docs-as-Code"', 'conference'],
+    ['data/conferences.json', '#2 "JAX"', 'aliases'],
+  ])
+  assert.match(problems[1].reason, /"javaland" belongs to #1 "JavaLand" already/)
+})
+
+test('#246: a logo may come from this site or from an http address; entries that are no objects do not crash', () => {
+  const conference = { id: 'x', name: 'X', aliases: ['X'], url: 'https://x.example', location: 'Online', inverted: false }
+  assert.deepEqual(validateEntries([{ ...conference, logo: 'images/conferences/x.png' }, { ...conference, id: 'y', logo: 'https://x.example/logo.svg' }], CONFERENCES, schemaOf), [])
+  assert.equal(validateEntries([null, 'talk', { title: { de: 'x' }, date: '2026-01-01', type: 'Talk' }], TALKS, schemaOf).length >= 3, true)
 })
 
 test('#246: two conferences must not share an id', () => {
@@ -63,7 +85,7 @@ test('#246: two conferences must not share an id', () => {
 
 test('#246: a file that is no list, or no JSON, is a problem and not a crash', () => {
   assert.equal(validateEntries({}, TALKS, schemaOf)[0].reason, 'must be a list')
-  const dir = fs.mkdtempSync(path.join(fs.realpathSync(fs.mkdtempSync('/tmp/validate-')), 'x'))
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'validate-'))
   fs.mkdirSync(path.join(dir, 'data'))
   fs.writeFileSync(path.join(dir, 'data/talks.json'), '[{"title": ')
   fs.writeFileSync(path.join(dir, 'data/conferences.json'), '[]')
@@ -74,7 +96,8 @@ test('#246: a file that is no list, or no JSON, is a problem and not a crash', (
 test('#246: the data of the site is valid', () => {
   const { problems, entries } = validateRepo(REPO, schemaOf)
   assert.deepEqual(problems.map(format), [])
-  assert.ok(entries > 100)
+  assert.equal(entries, JSON.parse(fs.readFileSync(path.join(REPO, 'data/talks.json'), 'utf-8')).length +
+    JSON.parse(fs.readFileSync(path.join(REPO, 'data/conferences.json'), 'utf-8')).length)
 })
 
 test('#246: there is one schema per entity of the model', () => {

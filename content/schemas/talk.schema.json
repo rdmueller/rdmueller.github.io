@@ -45,15 +45,14 @@
       "anyOf": [
         {
           "type": "string",
-      "pattern": "^https?://\\S+$"
+          "pattern": "^https?://\\S+$"
         },
         {
           "type": "string",
-          "pattern": "^(?!/)(?!.*\\.\\.)[A-Za-z0-9._/-]+$",
-          "description": "Path from the site root, without leading slash."
+          "pattern": "^(?!/)(?!.*\\.\\.)[A-Za-z0-9._/-]+(#[A-Za-z0-9._-]+)?$"
         }
       ],
-      "description": "Event page, or the abstract page on this site."
+      "description": "Event page (http or https address), or the abstract page on this site (path from the site root, may end in #anchor)."
     },
     "video": {
       "type": "string",

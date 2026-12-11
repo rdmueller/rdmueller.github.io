@@ -33,7 +33,7 @@ ACTIVE_RULES = [
     (re.compile(r'^dark-factory/.*\.html$'), "Vorträge"),
 ]
 
-SKIP_DIRS = {"node_modules", ".git"}
+SKIP_DIRS = {"node_modules", ".git", "content"}
 ROOT_ABSOLUTE = {"404.html"}
 
 

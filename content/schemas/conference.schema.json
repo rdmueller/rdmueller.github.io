@@ -33,9 +33,17 @@
       "description": "Event names in talks that mean this conference. Obsolete once every talk names its conference."
     },
     "logo": {
-      "type": "string",
-      "pattern": "^(?!/)(?!.*\\.\\.)[A-Za-z0-9._/-]+$",
-      "description": "Absent: the conference is listed without a logo."
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^(?!/)(?!.*\\.\\.)[A-Za-z0-9._/-]+$"
+        },
+        {
+          "type": "string",
+          "pattern": "^https?://\\S+$"
+        }
+      ],
+      "description": "Path from the site root, or an http(s) address. Absent: the conference is listed without a logo."
     },
     "url": {
       "type": "string",

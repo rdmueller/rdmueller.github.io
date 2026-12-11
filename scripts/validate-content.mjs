@@ -17,8 +17,8 @@ export const SCHEMA_DIR = path.resolve(HERE, '..', 'content', 'schemas')
 
 /** Which file holds a list of which entity, and how a person recognises an entry. */
 export const COLLECTIONS = [
-  { file: 'data/talks.json', entity: 'talk', label: (talk) => [talk.date, talk.title].filter(Boolean).join(' ') },
-  { file: 'data/conferences.json', entity: 'conference', label: (conference) => conference.name, unique: 'id' },
+  { file: 'data/talks.json', entity: 'talk', label: (talk) => [talk.date, talk.title].filter((part) => typeof part === 'string').join(' ') },
+  { file: 'data/conferences.json', entity: 'conference', label: (conference) => (typeof conference.name === 'string' ? conference.name : ''), unique: 'id' },
 ]
 
 export function loadValidator(schemaDir = SCHEMA_DIR) {
@@ -44,6 +44,12 @@ const reasonOf = (error, value) => {
   return `is ${JSON.stringify(value)}: ${error.message}`
 }
 
+// The description of a field says which forms it allows.
+const hintOf = (schema, error) => {
+  const description = error.instancePath.split('/').slice(1).reduce((node, key) => node?.properties?.[key], schema)?.description
+  return description ? ` — ${description}` : ''
+}
+
 const valueAt = (entry, instancePath) =>
   instancePath.split('/').slice(1).reduce((value, key) => value?.[key.replace(/~1/g, '/').replace(/~0/g, '~')], entry)
 
@@ -65,7 +71,7 @@ export function validateEntries(entries, { file, entity, label, unique }, schema
         if (told.has(field) || (error.keyword !== 'anyOf' && validate.errors.some((e) => e.keyword === 'anyOf' && fieldOf(e) === field))) continue
         told.add(field)
         const reason = error.keyword === 'anyOf'
-          ? `is ${JSON.stringify(valueAt(entry, error.instancePath))}: matches none of the allowed forms`
+          ? `is ${JSON.stringify(valueAt(entry, error.instancePath))}: matches none of the allowed forms${hintOf(validate.schema, error)}`
           : reasonOf(error, valueAt(entry, error.instancePath))
         problems.push({ file, entry: name, field, reason })
       }
@@ -78,7 +84,31 @@ export function validateEntries(entries, { file, entity, label, unique }, schema
   return problems
 }
 
+/** What no schema can say: a talk names a conference that exists, an alias means one conference. */
+export function validateReferences(talks, conferences) {
+  const problems = []
+  const ids = new Set(conferences.map((conference) => conference?.id))
+  talks.forEach((talk, index) => {
+    if (talk?.conference !== undefined && !ids.has(talk.conference)) {
+      problems.push({ file: 'data/talks.json', entry: `#${index + 1} "${COLLECTIONS[0].label(talk)}"`, field: 'conference',
+        reason: `is ${JSON.stringify(talk.conference)}: no conference has this id` })
+    }
+  })
+  const owner = new Map()
+  conferences.forEach((conference, index) => {
+    const name = `#${index + 1} "${COLLECTIONS[1].label(conference ?? {})}"`
+    for (const alias of Array.isArray(conference?.aliases) ? conference.aliases : []) {
+      const key = String(alias).toLowerCase()
+      if (owner.has(key) && owner.get(key) !== name) {
+        problems.push({ file: 'data/conferences.json', entry: name, field: 'aliases', reason: `${JSON.stringify(alias)} belongs to ${owner.get(key)} already` })
+      } else owner.set(key, name)
+    }
+  })
+  return problems
+}
+
 export function validateRepo(repoDir, schemaOf = loadValidator()) {
+  const loaded = {}
   const problems = []
   let entries = 0
   for (const collection of COLLECTIONS) {
@@ -92,7 +122,9 @@ export function validateRepo(repoDir, schemaOf = loadValidator()) {
     }
     entries += Array.isArray(data) ? data.length : 0
     problems.push(...validateEntries(data, collection, schemaOf))
+    loaded[collection.entity] = Array.isArray(data) ? data : []
   }
+  problems.push(...validateReferences(loaded.talk ?? [], loaded.conference ?? []))
   return { problems, entries }
 }
 

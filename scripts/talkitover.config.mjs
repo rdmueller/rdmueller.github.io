@@ -66,6 +66,7 @@ const SKIP = [
   'css',
   'js',
   'images',
+  'content',
   'pages/blog/index.html',
 ]
 

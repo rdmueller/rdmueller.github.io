@@ -24,7 +24,7 @@ const SITE_URL = 'https://rdmueller.github.io/'
 /** Kein Inhalt: Build-Zubehör, Rohdaten, Assets, Textfassungen. */
 const SKIP = new Set([
   '.git', '.github', '.lighthouseci', '.playwright-mcp', '.claude', '.serena', '.tmp',
-  'node_modules', 'scripts', 'docs', 'data', 'css', 'js', 'images', 'text',
+  'node_modules', 'scripts', 'docs', 'data', 'css', 'js', 'images', 'text', 'content',
 ])
 
 /** Wichtigste zuerst, wie im Menü — der Rest folgt nach Datum. */

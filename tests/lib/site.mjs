@@ -12,7 +12,9 @@ import * as cheerio from 'cheerio'
  * Directories that never hold pages of the site: tooling, and build output
  * that may lie inside the repository. Dot entries are skipped as well.
  */
-const SKIP_DIRS = new Set(['node_modules', 'scripts', 'docs', 'tests', 'content', '_site', 'dist'])
+const SKIP_DIRS = new Set(['node_modules', 'scripts', 'docs', 'tests', '_site', 'dist'])
+// The source of the content lies at the root. A folder of that name further down is part of the site.
+const SKIP_AT_ROOT = new Set(['content'])
 
 /** Site-relative paths of all HTML pages below `root`, sorted. */
 export function listPages(root) {
@@ -24,7 +26,7 @@ export function listFiles(root) {
   const found = []
   const walk = (dir) => {
     for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-      if (entry.name.startsWith('.') || SKIP_DIRS.has(entry.name)) continue
+      if (entry.name.startsWith('.') || SKIP_DIRS.has(entry.name) || (dir === root && SKIP_AT_ROOT.has(entry.name))) continue
       const full = path.join(dir, entry.name)
       if (entry.isDirectory()) walk(full)
       else if (entry.isFile()) found.push(path.relative(root, full).split(path.sep).join('/'))
