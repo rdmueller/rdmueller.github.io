@@ -24,6 +24,24 @@ baseline in `invariants/baseline/` that lists the pages known to violate it.
 | ID | Invariant |
 |---|---|
 | INV-02 | Every page links to Impressum and Datenschutz |
+| INV-03 | Pages contact only hosts the privacy policy names |
+
+### INV-03: allowed hosts
+
+`invariants/allowed-hosts.json` lists the hosts a page may contact. Each entry
+names the section of `pages/datenschutz.html` that covers it; a test fails when
+the section is missing or does not name the host.
+
+Two checks read the list:
+
+- `npm run check` reads the markup: `<script>`, `<link rel="stylesheet">`,
+  `<img>`, `<iframe>`, inline CSS and the like.
+- `npm run check:hosts` loads every page in a browser and records what scripts
+  and stylesheets ask for. It refuses each request that leaves the site, so
+  the run contacts nobody.
+
+A link a reader has to click is no contact. To embed something from another
+host, load it only after a click.
 
 ## Golden master
 
