@@ -92,3 +92,26 @@ test('#239: a baseline that grew compared with the base revision fails', () => {
   fs.rmSync(path.join(base, 'INV-02.json'))
   assert.equal(box.run('site', '--baseline-may-not-grow', 'base').status, 0, 'new invariant: no baseline in the base')
 })
+
+test('#242: a check that cannot measure fails alone, the others still report', () => {
+  const box = sandbox(['pages/bad.html'])
+  fs.writeFileSync(path.join(box.dir, 'tests/invariants/checks/inv-99-broken.mjs'),
+    "export default { id: 'INV-99', title: 'x', prepare() { throw new Error('no browser') }, check() { return null } }")
+  fs.writeFileSync(path.join(box.dir, 'tests/invariants/baseline/INV-99.json'), '[]')
+  const result = box.run('site')
+  assert.equal(result.status, 1)
+  assert.match(result.stdout, /INV-02 ok/)
+  assert.match(result.stdout, /INV-99 FAILED — the pages could not be measured: no browser/)
+})
+
+test('#241, #242: a check gets the site, and prepare runs before it judges', () => {
+  const box = sandbox(['pages/bad.html'])
+  fs.writeFileSync(path.join(box.dir, 'tests/invariants/checks/inv-98-probe.mjs'),
+    `export default { id: 'INV-98', title: 'x',
+       async prepare(siteDir, pages) { this.count = pages.length },
+       check(page, site) { return site.has('pages/good.html') && site.anchorsOf(page.path) && this.count === 2 ? null : 'probe failed' } }`)
+  fs.writeFileSync(path.join(box.dir, 'tests/invariants/baseline/INV-98.json'), '[]')
+  const result = box.run('site')
+  assert.equal(result.status, 0, result.stdout)
+  assert.match(result.stdout, /INV-98 ok/)
+})

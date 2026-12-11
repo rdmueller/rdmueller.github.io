@@ -79,7 +79,8 @@ const few = (items, limit = 5) => (items.length > limit ? [...items.slice(0, lim
 export default {
   id: 'INV-07',
   title: 'no broken internal link, valid HTML',
-  hint: 'correct the address or the markup. Rules: tests/invariants/checks/inv-07-links-and-html.mjs.',
+  hint: 'correct the address or the markup. An anchor that only a script creates does not count: ' +
+    'give the element an id in the HTML. Rules: tests/invariants/checks/inv-07-links-and-html.mjs.',
   check(page, site) {
     const problems = [...brokenReferences(page, site), ...invalidHtml(page)]
     return problems.length ? few(problems).join('; ') : null

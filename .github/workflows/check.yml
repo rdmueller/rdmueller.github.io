@@ -34,6 +34,10 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # The tests of INV-01, INV-01 itself and the host check load pages in a real browser.
+      - name: Install the browser
+        run: npx playwright install --with-deps chromium
+
       - name: Unit tests
         run: npm test
 
@@ -53,10 +57,6 @@ jobs:
             echo "::error::A page carries a different menu. Run: python3 scripts/sync-nav.py"
             exit 1
           }
-
-      # INV-01 and the host check load the pages in a real browser.
-      - name: Install the browser
-        run: npx playwright install --with-deps chromium
 
       - name: Site invariants
         if: github.event_name != 'pull_request'

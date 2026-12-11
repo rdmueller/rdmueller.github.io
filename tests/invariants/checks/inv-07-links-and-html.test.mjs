@@ -45,6 +45,11 @@ test('INV-07: "#", "#top" and encoded anchors are fine', () => {
   assert.equal(check('a.html'), null)
 })
 
+test('INV-07: an element with id and name offers both anchors', () => {
+  const { check } = siteWith({ 'a.html': doc('<a href="#x">x</a><a href="#y">y</a><a id="x" name="y">.</a>') })
+  assert.equal(check('a.html'), null)
+})
+
 test('INV-07: links that leave the site are not followed', () => {
   const { check } = siteWith({ 'a.html': doc('<a href="https://example.org/x">x</a><a href="mailto:a@example.org">m</a>') })
   assert.equal(check('a.html'), null)

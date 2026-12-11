@@ -26,7 +26,7 @@ test('#242 AC: a page whose content is built in the browser fails with both text
   const pages = {
     'static.html': `<main><p>${text}</p></main><script>document.title = 'enhanced'</script>`,
     'built.html': `<main><p>Intro.</p><div id="list"></div></main><script>document.getElementById('list').textContent = ${JSON.stringify(text)}</script>`,
-    'hidden.html': `<main><p>${text}</p><noscript><p>${text}</p></noscript></main>`,
+    'notice.html': `<main><div id="list"></div><noscript><p>${text}</p></noscript></main><script>document.getElementById('list').textContent = ${JSON.stringify(text)}</script>`,
   }
   for (const [name, html] of Object.entries(pages)) fs.writeFileSync(path.join(dir, name), `<!DOCTYPE html><html lang="en"><head><title>t</title></head><body>${html}</body></html>`)
   const parsed = Object.keys(pages).map((name) => parsePage(name, fs.readFileSync(path.join(dir, name), 'utf-8')))
@@ -35,7 +35,8 @@ test('#242 AC: a page whose content is built in the browser fails with both text
   const of = (name) => check.check(parsed.find((page) => page.path === name))
   assert.equal(of('static.html'), null)
   assert.match(of('built.html'), /^6 of \d+ characters without JavaScript \(1 %\)$/)
-  assert.equal(of('hidden.html'), null)
+  // A <noscript> notice does not make up for content that only a script provides.
+  assert.match(of('notice.html'), /^0 of \d+ characters/)
 })
 
 test('INV-01: a page that was not measured does not pass', () => {

@@ -58,7 +58,8 @@ export function siteOf(files, pages) {
   }
 }
 
-const anchorsOf = (page) => new Set(page.$('[id], a[name]').map((_, el) => page.$(el).attr('id') ?? page.$(el).attr('name')).get())
+const anchorsOf = (page) =>
+  new Set(page.$('[id], a[name]').map((_, el) => [page.$(el).attr('id'), page.$(el).attr('name')]).get().filter(Boolean))
 
 /**
  * Resolves a reference found on a page to a site-relative path.
