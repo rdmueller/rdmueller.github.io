@@ -8,6 +8,8 @@ import { escapeHtml, longDate, jsonForScript } from './html.mjs'
 
 export const SITE_URL = 'https://rdmueller.github.io/'
 const AUTHOR = 'Ralf D. Müller'
+/** Link previews of LinkedIn, Facebook and X show no SVG: a post with an SVG hero is shared with this picture. */
+const SHARE_FALLBACK = 'images/ralf-mueller.jpg'
 /** From pages/blog/<slug>.html to the site root. */
 const ROOT = '../../'
 
@@ -50,7 +52,8 @@ function renderHead(post, series, style) {
     inLanguage: post.lang,
     author: { '@type': 'Person', name: AUTHOR, url: SITE_URL },
   }
-  const imageMeta = (property) => (image ? `\n    <meta ${property} content="${escapeHtml(image)}">` : '')
+  const share = image && /\.svg$/i.test(post.image) ? `${SITE_URL}${SHARE_FALLBACK}` : image
+  const imageMeta = (property) => (share ? `\n    <meta ${property} content="${escapeHtml(share)}">` : '')
   return `<head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -86,6 +89,12 @@ function renderHero(post, hero) {
 `
 }
 
+/** A text of the layout in the language of the post. A language without text is an error, not English. */
+function textFor(texts, lang) {
+  if (!Object.hasOwn(texts, lang)) throw new Error(`the layout has no text for the language "${lang}"`)
+  return texts[lang]
+}
+
 const DISCUSS = { de: 'Auf LinkedIn diskutieren', en: 'Discuss on LinkedIn' }
 
 function renderDiscuss(post) {
@@ -93,7 +102,7 @@ function renderDiscuss(post) {
   return `
                 <div class="article-discuss">
                     <a href="${escapeHtml(post.linkedin)}" class="btn btn-primary" target="_blank" rel="noopener">
-                        💬 ${DISCUSS[post.lang] ?? DISCUSS.en}
+                        💬 ${textFor(DISCUSS, post.lang)}
                     </a>
                 </div>`
 }
@@ -149,7 +158,7 @@ ${commentsBlock}            <footer class="article-footer">
 ${tags}
                 </div>${renderDiscuss(post)}
                 <nav class="article-nav">
-                    <a href="${series.back.href}" class="back-link">${series.back[post.lang] ?? series.back.en}</a>
+                    <a href="${series.back.href}" class="back-link">${textFor(series.back, post.lang)}</a>
                 </nav>
             </footer>
         </article>

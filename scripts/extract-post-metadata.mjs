@@ -166,7 +166,7 @@ export function report(results) {
   const withMissing = results.filter((r) => r.missing.length)
   const withOverridden = results.filter((r) => r.overridden.length)
   const lines = ['# Post metadata: where the sources disagree', '',
-    'Written by `scripts/extract-post-metadata.mjs`. Do not edit: decide, change the rules in the script, run it again.', '',
+    'The state of the one-time migration (story #247). The records in content/posts are the source now.', '',
     `${results.length} posts. ${withConflicts.length} have a conflict no rule decides, ${withMissing.length} lack a required field, ` +
       `in ${withOverridden.length} a rule decided between sources.`, '']
   if (withMissing.length) {

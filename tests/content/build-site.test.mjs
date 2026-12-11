@@ -214,9 +214,9 @@ test('#250: check and sync validate too: a record that breaks the schema never r
   }
 })
 
-test('#250: without the schema the layout still escapes lang, slug and date; an impossible date is an error', () => {
-  const html = page({ post: { ...POST, lang: 'e"n', slug: 'a"b' } })
-  assert.ok(html.includes('<html lang="e&quot;n">'))
+test('#250: without the schema the layout still escapes slug and image, and refuses an unknown language or an impossible date', () => {
+  const html = page({ post: { ...POST, slug: 'a"b' } })
+  assert.throws(() => page({ post: { ...POST, lang: 'e"n' } }), /language/)
   assert.ok(html.includes('href="https://rdmueller.github.io/pages/blog/a&quot;b.html"'))
   assert.throws(() => page({ post: { ...POST, date: '2026-13-45' } }), /is no date/)
   assert.throws(() => page({ post: { ...POST, date: '2026-01-05"x' } }), /is no date/)
@@ -250,6 +250,39 @@ test('#251: a post whose image is for index and previews only shows no hero, but
   const $ = cheerio.load(page({ post: { ...POST, imageInArticle: false } }))
   assert.equal($('.article-hero').length, 0)
   assert.equal($('meta[property="og:image"]').attr('content'), 'https://rdmueller.github.io/images/a.jpg')
+})
+
+test('#251: a post with an SVG hero is shared with a raster picture; JSON-LD keeps the hero', () => {
+  const $ = cheerio.load(page({ post: { ...POST, image: 'images/drawing.SVG' }, hero: null }))
+  assert.equal($('meta[property="og:image"]').attr('content'), 'https://rdmueller.github.io/images/ralf-mueller.jpg')
+  assert.equal($('meta[name="twitter:image"]').attr('content'), 'https://rdmueller.github.io/images/ralf-mueller.jpg')
+  assert.equal(JSON.parse($('script[type="application/ld+json"]').text()).image, 'https://rdmueller.github.io/images/drawing.SVG')
+  assert.equal($('.article-hero img').attr('src'), '../../images/drawing.SVG')
+  assert.ok(fs.existsSync(path.join(REPO, 'images/ralf-mueller.jpg')))
+})
+
+test('#251: a language the layout has no texts for is an error, not English', () => {
+  assert.throws(() => page({ post: { ...POST, lang: 'fr' } }), /language "fr"/)
+  assert.throws(() => longDate('2026-01-05', 'fr'), /no date format for the language "fr"/)
+  assert.equal(cheerio.load(page({ post: { ...POST, series: 'elfi' } }))('.back-link').text(), "← Back to Elfi's Corner")
+  assert.equal(cheerio.load(page({ style: '  \n' }))('head style').length, 0)
+  assert.throws(() => page({ style: 'a{}</STYLE>' }), /must not contain/)
+})
+
+test('#251: a record without body, and a body or CSS without record, stop the build by name; a post reads its own CSS', async () => {
+  const { repo, write, remove } = tempRepo()
+  try {
+    write('content/posts/a.css', '        .mine { color: red; }\n')
+    assert.equal(loadPosts(repo)[0].style, '        .mine { color: red; }\n')
+    assert.ok((await renderSite(repo))[0].html.includes('<style>\n        .mine { color: red; }\n    </style>'))
+    write('content/posts/orphan.css', 'a{}')
+    assert.throws(() => loadPosts(repo), /content\/posts\/orphan\.css: no record content\/posts\/orphan\.json/)
+    fs.rmSync(path.join(repo, 'content/posts/orphan.css'))
+    fs.rmSync(path.join(repo, 'content/posts/a.html'))
+    assert.throws(() => loadPosts(repo), /content\/posts\/a\.json: no body content\/posts\/a\.html/)
+  } finally {
+    remove()
+  }
 })
 
 test('#251 AC: every post of the site is generated: record, body and page exist for each', () => {

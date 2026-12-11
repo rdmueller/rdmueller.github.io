@@ -1,6 +1,5 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { DECISIONS, extract, isoDate, looksGerman, reconcile, report, sourcesOfIndex, sourcesOfPage } from '../../scripts/extract-post-metadata.mjs'
