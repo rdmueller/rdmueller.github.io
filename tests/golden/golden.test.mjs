@@ -241,14 +241,14 @@ test('#238: an ungated report shows the losses without calling them a failure', 
 // The gate closes on structural changes only.
 
 test('#238: a new post is a content change', () => {
-  const changes = parseNameStatus(['M\tdata/blog.json', 'M\tdata/comments.json', 'A\timages/blog/linkedin/x.jpg',
+  const changes = parseNameStatus(['A\tcontent/posts/x.json', 'M\tdata/comments.json', 'A\timages/blog/linkedin/x.jpg',
     'M\tindex.html', 'M\tpages/blog.html', 'M\tpages/blog/feed.xml', 'A\tpages/blog/x.html', 'M\tsitemap.xml',
     'M\ttext/bundle-8.txt', 'A\ttext/pages-blog-x.txt'].join('\n'))
   assert.equal(structuralReason(changes), null)
 })
 
 test('#238: a change to tooling is structural', () => {
-  for (const file of ['scripts/generate-blog.py', 'js/main.js', 'css/style.css', 'tests/golden/extract.mjs',
+  for (const file of ['scripts/build-site.mjs', 'js/main.js', 'css/style.css', 'tests/golden/extract.mjs',
     '.github/workflows/check.yml', 'package.json', 'eleventy.config.js']) {
     assert.match(structuralReason([{ status: 'M', path: file }]), /changes tooling/, file)
   }

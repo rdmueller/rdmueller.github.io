@@ -120,7 +120,7 @@ test('#250 AC: the built site holds every file of the site; only generated pages
     const { generated, copied } = await build(REPO, out)
     const posts = loadPosts(REPO).map(({ post }) => `pages/blog/${post.slug}.html`)
     assert.ok(posts.includes('pages/blog/genai-guide.html'))
-    assert.equal(generated, posts.length)
+    assert.equal(generated, posts.length + 2) // the posts, the blog index and the feed
     const expected = listFiles(REPO).filter((file) => !NOT_SERVED.has(file))
     assert.deepEqual(listFiles(out), expected) // every other URL of the site still resolves
     assert.equal(copied, expected.length - generated)
@@ -189,8 +189,8 @@ test('#250: --check fails on a stale or missing page, --sync repairs it, and the
   const silenced = [console.log, console.error]
   console.log = console.error = () => {}
   try {
-    assert.deepEqual((await stalePages(repo)).map((page) => page.file), ['pages/blog/a.html'])
-    await assert.rejects(main(['--check'], repo), /1 generated page\(s\) stale/)
+    assert.deepEqual((await stalePages(repo)).map((page) => page.file), ['pages/blog/a.html', 'pages/blog.html', 'pages/blog/feed.xml'])
+    await assert.rejects(main(['--check'], repo), /3 generated page\(s\) stale/)
     await main(['--sync'], repo)
     await main(['--check'], repo)
     const html = fs.readFileSync(path.join(repo, 'pages/blog/a.html'), 'utf-8')

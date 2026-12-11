@@ -47,14 +47,6 @@ jobs:
 
       # Generated files are committed: they must match what the generators
       # produce, and every page must carry the one menu.
-      - name: Generated blog index and feed are current
-        run: |
-          python3 scripts/generate-blog.py
-          git diff --exit-code -- pages/blog.html pages/blog/feed.xml || {
-            echo "::error::Blog index or feed are stale. Run: python3 scripts/generate-blog.py && python3 scripts/sync-nav.py"
-            exit 1
-          }
-
       # Transition (#250): Pages serves the branch, so a generated page is committed too.
       - name: Generated pages match the build
         run: |
