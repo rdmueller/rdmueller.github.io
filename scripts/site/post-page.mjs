@@ -3,7 +3,7 @@
  *
  * A pure function of the content model. It reads no file and no clock.
  */
-import { renderSection } from '../render-comments.mjs'
+import { renderSection } from './comments.mjs'
 import { escapeHtml, longDate, jsonForScript } from './html.mjs'
 import { shareImage } from './share.mjs'
 import { AUTHOR, SITE_URL, renderFooter, renderNav, renderNavbar } from './frame.mjs'

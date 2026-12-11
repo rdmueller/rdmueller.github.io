@@ -30,6 +30,8 @@ Comments are content of the post.
 . A post without a comments file carries no block.
 . The browser runs no script for comments and asks no other host.
 . CI fails when a page shows other comments than its file (`--check`).
++
+Since issues #251 and #253 the layout of the post renders the comments (`scripts/site/comments.mjs`), and the page exists in the build output only. The script `render-comments.mjs` and its `--check` are gone.
 . The discussions on GitHub stay as an archive. Nothing reads them.
 
 == Alternatives considered
@@ -74,6 +76,6 @@ Negative:
 
 == Verification
 
-* `tests/content/render-comments.test.mjs` holds the rules of the rendering.
+* `tests/content/comments.test.mjs` holds the rules of the rendering.
 * `tests/site/comments.test.mjs` opens posts with JavaScript disabled and compares the comments with the file.
 * `npm run check:hosts` fails when a page asks `api.github.com` again.

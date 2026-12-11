@@ -1,11 +1,9 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import fs from 'node:fs'
-import os from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import * as cheerio from 'cheerio'
-import { leftovers, loadPosts, main, renderSite } from '../../scripts/build-site.mjs'
+import { loadPosts, renderSite } from '../../scripts/build-site.mjs'
 import { datesOf, renderButton, renderSitemap, renderTexts } from '../../scripts/site/derived.mjs'
 import { URL_BUDGET } from '../../scripts/talkitover-build.mjs'
 
@@ -113,31 +111,5 @@ test('#252 AC: every post of the repository is in sitemap, text versions and but
     assert.ok(pages.get(text)?.includes(`Page: ${url}\n`), `${post.slug}: text version`)
     // The reader's LLM reaches the post: named in the prompt, or inside a bundle the prompt names.
     assert.ok(listed.includes(SITE + text) || inBundles.includes(`Page: ${url}\n`), `${post.slug}: prompt`)
-  }
-})
-
-test('#252: the folder text/ belongs to the build: a file nobody generates is reported, removed by --sync, and never copied', async () => {
-  const repo = fs.mkdtempSync(path.join(os.tmpdir(), 'derived-'))
-  const silenced = [console.log, console.error]
-  console.log = console.error = () => {}
-  try {
-    for (const entry of ['content', 'data', 'scripts', 'images', 'pages', 'index.html', '404.html', 'css', 'js', 'favicon.svg']) {
-      fs.cpSync(path.join(REPO, entry), path.join(repo, entry), { recursive: true })
-    }
-    await main(['--sync'], repo)
-    await main(['--check'], repo)
-    fs.writeFileSync(path.join(repo, 'text/pages-gone.txt'), 'A page that no longer exists.\n')
-    assert.deepEqual(leftovers(repo, await renderSite(repo)), ['text/pages-gone.txt'])
-    await assert.rejects(main(['--check'], repo), /0 generated page\(s\) stale, 1 left over/)
-    await main(['--out', '_site'], repo)
-    assert.equal(fs.existsSync(path.join(repo, '_site/text/pages-gone.txt')), false)
-    assert.equal(fs.existsSync(path.join(repo, '_site/text/index.txt')), true)
-    assert.equal(fs.existsSync(path.join(repo, '_site/sitemap.xml')), true)
-    await main(['--sync'], repo)
-    assert.equal(fs.existsSync(path.join(repo, 'text/pages-gone.txt')), false)
-    await main(['--check'], repo)
-  } finally {
-    ;[console.log, console.error] = silenced
-    fs.rmSync(repo, { recursive: true, force: true })
   }
 })

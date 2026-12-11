@@ -6,7 +6,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import * as cheerio from 'cheerio'
 import { execFileSync } from 'node:child_process'
-import { build, loadPosts, main, parseArgs, prepareOutput, renderSite, stalePages, MARKER } from '../../scripts/build-site.mjs'
+import { build, loadPosts, main, parseArgs, prepareOutput, renderSite, MARKER } from '../../scripts/build-site.mjs'
 import { NOT_SERVED } from '../../scripts/site/files.mjs'
 import { renderNav, renderPostPage } from '../../scripts/site/post-page.mjs'
 import { activeLabelFor, rootFor, withNav } from '../../scripts/site/frame.mjs'
@@ -115,22 +115,24 @@ test('#250: dates come from the string, in every time zone', () => {
   assert.ok(!jsonForScript({ a: '</script>' }, '').includes('</script>'))
 })
 
-test('#250 AC: the built site holds every file of the site; only generated pages come from the layout', async () => {
+test('#250 AC: the built site holds every file of the site; pages come from the layout, the rest is copied byte for byte', async () => {
   const out = fs.mkdtempSync(path.join(os.tmpdir(), 'site-'))
   try {
     const { generated, copied } = await build(REPO, out)
     const posts = loadPosts(REPO).map(({ post }) => `pages/blog/${post.slug}.html`)
     assert.ok(posts.includes('pages/blog/genai-guide.html'))
-    // Every page that carries the menu passes through the build; then the feed, the sitemap and the text versions.
-    const files = listFiles(REPO)
-    const withMenu = files.filter((file) => file.endsWith('.html') && fs.readFileSync(path.join(REPO, file), 'utf-8').includes('<ul class="nav-links">'))
-    assert.ok(withMenu.length > posts.length + 20)
-    assert.equal(generated, withMenu.length + 2 + files.filter((file) => file.startsWith('text/')).length)
-    const expected = listFiles(REPO).filter((file) => !NOT_SERVED.has(file))
-    assert.deepEqual(listFiles(out), expected) // every other URL of the site still resolves
-    assert.equal(copied, expected.length - generated)
-    for (const file of expected) {
-      // Transition: the generated pages are committed too, so the built site equals the repository byte for byte.
+    const sources = listFiles(REPO).filter((file) => !NOT_SERVED.has(file))
+    const built = listFiles(out)
+    // Every page that carries the menu passes through the build. Generated without a source file:
+    // the posts, the blog index, the feed, the sitemap and the text versions.
+    const withMenu = sources.filter((file) => file.endsWith('.html') && fs.readFileSync(path.join(REPO, file), 'utf-8').includes('<ul class="nav-links">'))
+    assert.ok(withMenu.length > 20)
+    const texts = built.filter((file) => file.startsWith('text/'))
+    assert.ok(texts.length > posts.length)
+    assert.equal(generated, withMenu.length + posts.length + 3 + texts.length)
+    assert.equal(copied, sources.length - withMenu.length)
+    assert.deepEqual(built, [...new Set([...sources, ...posts, 'pages/blog.html', 'pages/blog/feed.xml', 'sitemap.xml', ...texts])].sort())
+    for (const file of sources.filter((name) => !withMenu.includes(name))) {
       assert.ok(fs.readFileSync(path.join(out, file)).equals(fs.readFileSync(path.join(REPO, file))), file)
     }
   } finally {
@@ -147,8 +149,18 @@ test('#250: every tracked file outside tooling and content source is part of the
   assert.deepEqual(tracked.filter((file) => !site.has(file)), [])
 })
 
-test('#250 AC: the generated pages in the repository are what the build generates', async () => {
-  assert.deepEqual((await stalePages(REPO)).map((stale) => stale.file), [])
+test('#253 AC: the repository contains no generated file', () => {
+  const tracked = execFileSync('git', ['ls-files', '-z'], { cwd: REPO, encoding: 'utf-8', maxBuffer: 64 * 1024 * 1024 }).split('\0').filter(Boolean)
+  const posts = new Set(loadPosts(REPO).map(({ post }) => `pages/blog/${post.slug}.html`))
+  const generated = tracked.filter((file) => posts.has(file) || file.startsWith('text/') || ['pages/blog.html', 'pages/blog/feed.xml', 'sitemap.xml'].includes(file))
+  assert.deepEqual(generated, [])
+  // A hand-written page holds a place for the menu, not a menu; the home page a place for its button.
+  for (const file of tracked.filter((name) => name.endsWith('.html') && !/^(content|tests|docs|scripts)\//.test(name))) {
+    const html = fs.readFileSync(path.join(REPO, file), 'utf-8')
+    assert.doesNotMatch(html, /<ul class="nav-links">\s*<li/, file)
+  }
+  // The dark-factory pages carry a button of their own, written by hand; the one of the home page is built.
+  assert.doesNotMatch(fs.readFileSync(path.join(REPO, 'index.html'), 'utf-8'), /<talk-it-over/)
 })
 
 test('#250: invalid content stops the build before anything is written; a body without record is named', async () => {
@@ -189,32 +201,25 @@ function tempRepo(record = {}) {
   return { repo, write, remove: () => fs.rmSync(repo, { recursive: true, force: true }) }
 }
 
-test('#250: --check fails on a stale or missing page, --sync repairs it, and the year comes from the newest post', async () => {
-  const { repo, write, remove } = tempRepo()
-  const silenced = [console.log, console.error]
-  console.log = console.error = () => {}
+test('#250: the year of the copyright line comes from the newest post, so a build is repeatable', async () => {
+  const { repo, remove } = tempRepo()
   try {
-    assert.deepEqual((await stalePages(repo)).map((page) => page.file), ['pages/blog/a.html', 'pages/blog.html', 'pages/blog/feed.xml',
+    const pages = new Map((await renderSite(repo)).map((page) => [page.file, page.html]))
+    assert.ok(pages.get('pages/blog/a.html').includes('<span class="current-year">2031</span>'))
+    assert.deepEqual([...pages.keys()], ['pages/blog/a.html', 'pages/blog.html', 'pages/blog/feed.xml',
       'sitemap.xml', 'text/index.txt', 'text/pages-blog.txt', 'text/pages-blog-a.txt', 'index.html'])
-    await assert.rejects(main(['--check'], repo), /8 generated page\(s\) stale/)
-    await main(['--sync'], repo)
-    await main(['--check'], repo)
-    const html = fs.readFileSync(path.join(repo, 'pages/blog/a.html'), 'utf-8')
-    assert.ok(html.includes('<span class="current-year">2031</span>'))
-    write('content/posts/a.html', '            <div class="article-content">\n                <p>Changed.</p>\n            </div>\n')
-    await assert.rejects(main(['--check'], repo), /stale/)
+    assert.deepEqual((await renderSite(repo)).map((page) => page.html), [...pages.values()])
   } finally {
-    ;[console.log, console.error] = silenced
     remove()
   }
 })
 
-test('#250: check and sync validate too: a record that breaks the schema never reaches a page', async () => {
+test('#250: a record that breaks the schema never reaches a page', async () => {
   const { repo, remove } = tempRepo({ lang: 'en"><script>alert(1)</script>' })
   try {
     await assert.rejects(renderSite(repo), /Content is not valid/)
-    await assert.rejects(main(['--sync'], repo), /Content is not valid/)
-    assert.ok(!fs.existsSync(path.join(repo, 'pages/blog/a.html')))
+    await assert.rejects(main([], repo), /Content is not valid/)
+    assert.ok(!fs.existsSync(path.join(repo, '_site')))
   } finally {
     remove()
   }
@@ -343,9 +348,9 @@ test('#250: the build empties only a directory it wrote itself, and never the re
 })
 
 test('#250: an unknown argument or --out without a directory is an error, not a build', () => {
-  assert.deepEqual(parseArgs([]), { mode: 'build', out: '_site' })
-  assert.deepEqual(parseArgs(['--out', 'x']), { mode: 'build', out: 'x' })
-  assert.deepEqual(parseArgs(['--check']), { mode: 'check', out: '_site' })
+  assert.deepEqual(parseArgs([]), { out: '_site' })
+  assert.deepEqual(parseArgs(['--out', 'x']), { out: 'x' })
+  assert.throws(() => parseArgs(['--check']), /Unknown or incomplete argument "--check"/)
   assert.throws(() => parseArgs(['--chekc']), /Unknown or incomplete argument "--chekc"/)
   assert.throws(() => parseArgs(['--out']), /Unknown or incomplete argument "--out"/)
   assert.throws(() => parseArgs(['--out', '--check']), /Unknown or incomplete/)
