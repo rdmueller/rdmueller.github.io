@@ -1,21 +1,22 @@
 #!/usr/bin/env node
 /**
- * INV-03 in a real browser: loads every page and records each host it asks
- * for. Requests that leave the site are refused, so the run contacts nobody.
+ * INV-03 beyond the markup:
+ *
+ * - reads every .css file for url() and @import, whatever the media query;
+ * - loads every page in a browser and records each host it asks for.
+ *   Requests that leave the site are refused, so the run contacts nobody.
  *
  *   node tests/invariants/browser.mjs [siteDir]
  *
- * It shares the baseline of the markup check (baseline/INV-03.json). A page
- * outside it that asks for a host off the allow-list fails the run.
+ * Limit: a refused script never runs, so the hosts it would ask for in turn
+ * stay unseen. They belong on the allow-list by hand, next to the script.
  */
 import fs from 'node:fs'
 import path from 'node:path'
-import { fileURLToPath, pathToFileURL } from 'node:url'
-import { listPages, readPage } from '../lib/site.mjs'
+import { pathToFileURL } from 'node:url'
+import { listFiles, listPages, readPage } from '../lib/site.mjs'
 import { serve } from '../lib/serve.mjs'
-import { notAllowed, readAllowedHosts } from './hosts.mjs'
-
-const HERE = path.dirname(fileURLToPath(import.meta.url))
+import { hostsInCss, notAllowed, readAllowedHosts } from './hosts.mjs'
 
 /** @returns {Promise<Map<string, string[]>>} page → hosts it asked for, sorted */
 export async function hostsContacted(siteDir, { workers = 4 } = {}) {
@@ -31,7 +32,7 @@ export async function hostsContacted(siteDir, { workers = 4 } = {}) {
   const worker = async () => {
     for (let page = queue.shift(); page; page = queue.shift()) {
       const hosts = new Set()
-      const context = await browser.newContext({ reducedMotion: 'reduce' })
+      const context = await browser.newContext({ reducedMotion: 'reduce', serviceWorkers: 'block' })
       await context.route((url) => url.origin !== origin && /^https?:$/.test(url.protocol), (route) => {
         hosts.add(new URL(route.request().url()).hostname.toLowerCase())
         return route.abort()
@@ -43,6 +44,7 @@ export async function hostsContacted(siteDir, { workers = 4 } = {}) {
         await tab.evaluate(() => document.querySelectorAll('[loading="lazy"]').forEach((el) => (el.loading = 'eager')))
         await tab.waitForLoadState('networkidle', { timeout: 15000 }).catch(() => {})
       } catch (error) {
+        // Not a host, so it is on no allow-list: a page that cannot be checked fails.
         hosts.add(`(page failed to load: ${error.message.split('\n')[0]})`)
       }
       await context.close()
@@ -57,19 +59,22 @@ export async function hostsContacted(siteDir, { workers = 4 } = {}) {
 
 async function main(siteDir = '.') {
   const allowed = readAllowedHosts()
-  const baselineFile = path.join(HERE, 'baseline', 'INV-03.json')
-  const baseline = new Set(fs.existsSync(baselineFile) ? JSON.parse(fs.readFileSync(baselineFile, 'utf-8')) : [])
-  const contacted = await hostsContacted(siteDir)
+  const root = path.resolve(siteDir)
+  const contacted = await hostsContacted(root)
   if (!contacted.size) throw new Error(`no pages found in ${siteDir}`)
 
   const lines = []
+  for (const file of listFiles(root).filter((name) => name.endsWith('.css'))) {
+    const foreign = notAllowed(hostsInCss(fs.readFileSync(path.join(root, file), 'utf-8')), allowed, file)
+    if (foreign.length) lines.push(`    ${file}: names ${foreign.join(', ')}`)
+  }
   for (const [page, hosts] of [...contacted].sort()) {
-    const foreign = notAllowed(hosts, allowed)
-    if (foreign.length && !baseline.has(page)) lines.push(`    ${page}: asks for ${foreign.join(', ')}`)
+    const foreign = notAllowed(hosts, allowed, page)
+    if (foreign.length) lines.push(`    ${page}: asks for ${foreign.join(', ')}`)
   }
   const seen = new Set([...contacted.values()].flat())
   const text = lines.length
-    ? ['INV-03 FAILED in the browser — pages ask for hosts the privacy policy does not name:', ...lines,
+    ? ['INV-03 FAILED — stylesheets or loaded pages ask for hosts the privacy policy does not name:', ...lines,
         '  How to fix: serve the file from this site, or load it only after a click.'].join('\n')
     : `INV-03 ok in the browser — ${contacted.size} pages loaded, hosts asked for: ${[...seen].sort().join(', ') || 'none'}`
   console.log(text)

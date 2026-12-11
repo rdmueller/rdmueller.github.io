@@ -12,11 +12,15 @@ const HERE = path.dirname(fileURLToPath(import.meta.url))
 
 export const readAllowedHosts = (file = path.join(HERE, 'allowed-hosts.json')) => JSON.parse(fs.readFileSync(file, 'utf-8'))
 
+// An absolute address of the site itself leaves nothing.
+const OWN_HOSTS = new Set(['rdmueller.github.io'])
+
 /** The host of a reference that leaves the site, or null. */
 export function externalHost(ref) {
   const match = /^\s*(?:https?:)?\/\/([^/?#\s]+)/i.exec(ref ?? '')
   if (!match) return null
-  return match[1].replace(/^[^@]*@/, '').replace(/:\d+$/, '').toLowerCase()
+  const host = match[1].replace(/^[^@]*@/, '').replace(/:\d+$/, '').toLowerCase()
+  return OWN_HOSTS.has(host) ? null : host
 }
 
 // <link> loads something only for these relations; canonical or alternate do not.
@@ -27,10 +31,11 @@ const LOADING_RELS = new Set(['stylesheet', 'preconnect', 'dns-prefetch', 'prelo
 const LOADING_ATTRIBUTES = [
   ['script', 'src'], ['img', 'src'], ['img', 'srcset'], ['source', 'src'], ['source', 'srcset'], ['iframe', 'src'],
   ['video', 'src'], ['video', 'poster'], ['audio', 'src'], ['track', 'src'], ['embed', 'src'], ['object', 'data'],
-  ['input[type=image]', 'src'],
+  ['input[type=image]', 'src'], ['frame', 'src'], ['image', 'href'], ['use', 'href'], ['base', 'href'],
+  ['body', 'background'], ['link', 'imagesrcset'],
 ]
 
-const refsOf = (attribute, value) => (attribute === 'srcset' ? value.split(',').map((part) => part.trim().split(/\s+/)[0]) : [value])
+const refsOf = (attribute, value) => (attribute.endsWith('srcset') ? value.split(',').map((part) => part.trim().split(/\s+/)[0]) : [value])
 
 /**
  * Every host the markup of a page makes the browser contact on load.
@@ -52,14 +57,26 @@ export function hostsInMarkup($) {
     if (rels.some((rel) => LOADING_RELS.has(rel))) note($(el).attr('href'), `<link rel="${rels.join(' ')}">`)
   })
   const css = [...$('style').map((_, el) => $(el).text()).get(), ...$('[style]').map((_, el) => $(el).attr('style')).get()]
-  for (const text of css) {
-    for (const match of text.matchAll(/(?:url\(\s*|@import\s+)["']?([^"')\s;]+)/gi)) note(match[1], 'CSS')
-  }
+  for (const text of css) for (const host of hostsInCss(text)) if (!found.has(host)) found.set(host, 'CSS')
   return found
 }
 
-/** The hosts of `hosts` that the allow-list does not cover. */
-export function notAllowed(hosts, allowed) {
-  const known = new Set(allowed.map((entry) => entry.host.toLowerCase()))
+/** Every host a stylesheet names in url() or @import, whatever the media query or selector. */
+export function hostsInCss(text) {
+  const hosts = new Set()
+  for (const match of text.matchAll(/(?:@import\s+(?:url\(\s*)?|url\(\s*)["']?([^"')\s;]+)/gi)) {
+    const host = externalHost(match[1])
+    if (host) hosts.add(host)
+  }
+  return hosts
+}
+
+/**
+ * The hosts of `hosts` that the allow-list does not cover for this page.
+ * An entry with `pages` allows its host on those pages only.
+ */
+export function notAllowed(hosts, allowed, pagePath) {
+  const covers = (entry) => !entry.pages || entry.pages.includes(pagePath)
+  const known = new Set(allowed.filter(covers).map((entry) => entry.host.toLowerCase()))
   return [...hosts].filter((host) => !known.has(host)).sort()
 }

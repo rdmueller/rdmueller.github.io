@@ -20,5 +20,15 @@
     "purpose": "Avatars next to the comments",
     "policy": "pages/datenschutz.html#kommentare",
     "until": "#256"
+  },
+  {
+    "host": "www.youtube.com",
+    "purpose": "Embedded player on two posts; becomes click-to-load",
+    "policy": "pages/datenschutz.html#videos",
+    "until": "#257",
+    "pages": [
+      "pages/blog/semantic-anchors-video.html",
+      "pages/blog/solid-semantic-anchor.html"
+    ]
   }
 ]
