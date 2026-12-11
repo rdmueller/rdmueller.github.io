@@ -55,5 +55,15 @@ test('INV-10 (#247): only articles are judged', () => {
 })
 
 test('INV-10 (#247): a value the record lacks counts as different', () => {
-  assert.deepEqual(divergence({ slug: 'a' }, { title: { h1: 'T', 'og:title': undefined } }), ['title: h1'])
+  assert.deepEqual(divergence({ slug: 'a' }, { title: { h1: 'T', 'og:title': undefined }, tags: { article: ['A'] } }), ['title: h1', 'tags: article'])
+})
+
+test('INV-10 (#247): a record that cannot be read fails its page by name', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'inv10-'))
+  fs.mkdirSync(path.join(dir, 'content/posts'), { recursive: true })
+  fs.writeFileSync(path.join(dir, 'content/posts/a.json'), '{"slug": ')
+  const probe = Object.create(check)
+  probe.prepare(dir)
+  assert.match(probe.check(page(article())), /^content\/posts\/a\.json cannot be read: /)
+  fs.rmSync(dir, { recursive: true })
 })

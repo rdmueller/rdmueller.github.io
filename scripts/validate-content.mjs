@@ -121,7 +121,7 @@ const readFolder = (dir) => recordsIn(dir).map((name) => {
 // A record is found by its file name: content/posts/<slug>.json.
 const misnamed = (dir, { file }) => recordsIn(dir).flatMap((name, index) => {
   const slug = JSON.parse(fs.readFileSync(path.join(dir, name), 'utf-8'))?.slug
-  return slug === name.slice(0, -5) ? [] : [{ file, entry: `#${index + 1} "${name}"`, field: 'slug', reason: `is ${JSON.stringify(slug)}: must be the file name without .json` }]
+  return slug === name.slice(0, -5) ? [] : [{ file, entry: `#${index + 1} "${slug}" (${name})`, field: 'slug', reason: `is ${JSON.stringify(slug)}: must be the file name without .json` }]
 })
 
 export function validateRepo(repoDir, schemaOf = loadValidator()) {

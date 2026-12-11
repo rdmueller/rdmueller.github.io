@@ -20,7 +20,7 @@ import { pathToFileURL } from 'node:url'
 import * as cheerio from 'cheerio'
 
 const SITE = 'https://rdmueller.github.io/'
-const SUFFIX = / \| Ralf D\. Müller$/
+const SUFFIX = / \| (?:Ralf D\. Müller|Elfi's Corner)$/
 const MONTHS = { januar: 1, februar: 2, 'märz': 3, april: 4, mai: 5, juni: 6, juli: 7, august: 8, september: 9, oktober: 10, november: 11, dezember: 12,
   january: 1, february: 2, march: 3, may: 5, june: 6, july: 7, october: 10, december: 12 }
 
@@ -52,7 +52,8 @@ export function sourcesOfDocument(slug, $) {
   } catch {
     ld = { broken: true }
   }
-  const hero = $('.article-hero img, .article-content img').first()
+  // Only the picture at the head of the article. A picture further down illustrates a paragraph.
+  const hero = $('.article-hero img').first()
   const heroSrc = hero.attr('src') ? new URL(hero.attr('src'), `${SITE}pages/blog/${slug}.html`).href : undefined
   const tags = $('.article-tags .blog-tag').map((_, el) => clean($(el).text())).get()
   return {
@@ -97,6 +98,9 @@ export const RULES = {
 export const DECISIONS = {
   // JSON-LD, index and feed say the 19th; only the line under the heading says the 18th.
   'closed-loop-coding': { date: '2026-03-19' },
+  // These two show a video where other posts show a picture: no page describes the picture of the index.
+  'solid-semantic-anchor': { imageAlt: 'Still from the video: the Open-Closed Principle as a diagram — a closed module with a padlock, and beside it the same module extended by a plugin.' },
+  'semantic-anchors-video': { imageAlt: 'Still from the video: Ralf stands in a vast library and watches Elfi the Ragdoll cat, who sits on a pile of books and reaches for a glowing book on the shelf.' },
 }
 
 const seriesOf = (slug) => (slug.startsWith('elfi-') ? 'elfi' : 'ralf')
@@ -117,24 +121,26 @@ export function reconcile(slug, sources, { rules = RULES, decisions = DECISIONS,
   const overridden = []
   for (const [field, bySource] of Object.entries(sources)) {
     const stated = Object.entries(bySource).filter(([, value]) => value !== undefined)
-    if (!stated.length) {
+    const decided = decisions[slug]?.[field]
+    if (!stated.length && decided === undefined) {
       if (required.includes(field)) missing.push(field)
       continue
     }
     const differs = (value, [, other]) => !same(comparable(field, other), comparable(field, value))
-    const first = stated[0][1]
-    if (!stated.some((entry) => differs(first, entry))) {
-      record[field] = first
+    const preferred = (rules[field]?.(series) ?? []).find((name) => bySource[name] !== undefined)
+    // A decision speaks first, then the rule. Where all sources agree, the rule only picks whose spelling is kept.
+    const winner = decided !== undefined ? ['decision', decided] : stated.find(([source]) => source === preferred)
+    if (!winner && !stated.some((entry) => differs(stated[0][1], entry))) {
+      record[field] = stated[0][1]
       continue
     }
-    const decided = decisions[slug]?.[field]
-    const winner = decided !== undefined ? ['decision', decided] : stated.find(([source]) => source === (rules[field]?.(series) ?? []).find((name) => bySource[name] !== undefined))
     if (!winner) {
       conflicts.push({ field, values: stated })
       continue
     }
     record[field] = winner[1]
-    overridden.push({ field, by: winner[0], value: winner[1], values: stated.filter((entry) => differs(winner[1], entry)) })
+    const others = stated.filter((entry) => differs(winner[1], entry))
+    if (others.length || winner[0] === 'decision') overridden.push({ field, by: winner[0], value: winner[1], values: others })
   }
   record.series = series
   return { record, conflicts, missing, overridden }
@@ -142,6 +148,10 @@ export function reconcile(slug, sources, { rules = RULES, decisions = DECISIONS,
 
 const merge = (a, b) => Object.fromEntries([...new Set([...Object.keys(a), ...Object.keys(b)])].map((field) => [field, { ...a[field], ...b[field] }]))
 const cell = (value) => (Array.isArray(value) ? value.join(', ') : String(value)).replace(/\|/g, '\\|')
+
+// A crude sign, good enough for a list the author reads: words German uses all the time and English never.
+const GERMAN = /(?<![\w-])(?:der|die|das|und|ist|nicht|ein|eine|für|mit|wie|warum|wird|sind|auf|aus|hat|zu|von|dem|ich|wir|sich|bei|oder|auch|wenn|statt|kein|keine|über|einen|einem)(?![\w-])/gi
+export const looksGerman = (text) => (text.match(GERMAN) ?? []).length >= 2
 
 const count = (results, key) => {
   const perField = {}
@@ -181,6 +191,11 @@ export function report(results) {
     }
     lines.push('')
   }
+  const foreign = results.filter((r) => r.record.lang === 'en' && looksGerman(r.record.description ?? ''))
+  lines.push('## To check: English post, German description', '',
+    'The page says the same today, so no rule is broken. The description goes into search results and link previews.', '')
+  if (!foreign.length) lines.push('None.', '')
+  else lines.push('| Post | Description |', '|---|---|', ...foreign.map((r) => `| ${r.record.slug} | ${cell(r.record.description)} |`), '')
   lines.push('## Decided by rule', '',
     'The record holds the value of the winning source. The other sources still say something else on the page:',
     'that is what the pipeline repairs when it writes the pages from the records.', '',

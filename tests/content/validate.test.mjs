@@ -108,7 +108,7 @@ test('#247: the posts are one record per file, and a record is named after its s
   fs.writeFileSync(path.join(dir, 'content/posts/CONFLICTS.md'), '# no record')
   const { problems, entries } = validateRepo(dir, schemaOf)
   assert.equal(entries, 2)
-  assert.deepEqual(problems.map((p) => [p.entry, p.field]), [['#2 "c"', 'tags'], ['#2 "b.json"', 'slug']])
+  assert.deepEqual(problems.map((p) => [p.entry, p.field]), [['#2 "c"', 'tags'], ['#2 "c" (b.json)', 'slug']])
   assert.match(problems[1].reason, /must be the file name without \.json/)
   fs.rmSync(dir, { recursive: true })
 })

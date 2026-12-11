@@ -1,8 +1,9 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { DECISIONS, extract, isoDate, reconcile, report, sourcesOfIndex, sourcesOfPage } from '../../scripts/extract-post-metadata.mjs'
+import { DECISIONS, extract, isoDate, looksGerman, reconcile, report, sourcesOfIndex, sourcesOfPage } from '../../scripts/extract-post-metadata.mjs'
 import { loadValidator } from '../../scripts/validate-content.mjs'
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
@@ -70,7 +71,7 @@ test('#247: a page states its values in many places', () => {
   const page = sourcesOfPage('a', `<html lang="de"><head><title>T | Ralf D. Müller</title><meta name="description" content="D">
     <meta property="og:image" content="https://rdmueller.github.io/images/x.jpg">
     <script type="application/ld+json">{"headline":"T","datePublished":"2026-01-02T08:00:00+01:00"}</script></head>
-    <body><h1> T </h1><span class="article-date">2. Januar 2026</span><div class="article-content"><img src="../../images/blog/a.png" alt="Alt"></div>
+    <body><h1> T </h1><span class="article-date">2. Januar 2026</span><div class="article-hero"><img src="../../images/blog/a.png" alt="Alt"></div><div class="article-content"><img src="../../images/blog/b.png" alt="B"></div>
     <div class="article-tags"><span class="blog-tag">A</span></div></body></html>`)
   assert.deepEqual(page.title, { h1: 'T', '<title>': 'T', 'og:title': undefined, 'twitter:title': undefined, 'JSON-LD': 'T' })
   assert.deepEqual(page.date, { 'JSON-LD': '2026-01-02', 'article date': '2026-01-02' })
@@ -90,4 +91,41 @@ test('#247: every post of the repository yields a valid record, and no conflict 
     assert.ok(validate(record), `${record.slug}: ${JSON.stringify(validate.errors)}`)
   }
   for (const slug of Object.keys(DECISIONS)) assert.ok(results.some(({ record }) => record.slug === slug), `${slug} is no post`)
+})
+
+test('#247: a decision speaks even where the sources agree, and where none speaks', () => {
+  const decisions = { a: { date: '2026-03-19', imageAlt: 'Alt' } }
+  const { record, missing, overridden } = reconcile('a', { date: { 'JSON-LD': '2026-03-18', 'article date': '2026-03-18' }, imageAlt: { hero: undefined } }, { decisions })
+  assert.equal(record.date, '2026-03-19')
+  assert.equal(record.imageAlt, 'Alt')
+  assert.deepEqual(missing, [])
+  assert.deepEqual(overridden.map((item) => [item.field, item.by]), [['date', 'decision'], ['imageAlt', 'decision']])
+})
+
+test('#247: where the sources agree but for the order, the preferred source gives the order', () => {
+  const { record, overridden } = reconcile('a', { tags: { article: ['A', 'B'], 'blog.json': ['B', 'A'] } })
+  assert.deepEqual(record.tags, ['B', 'A'])
+  assert.deepEqual(overridden, [])
+})
+
+test('#247: only the picture at the head of the article is its picture; both title suffixes go', () => {
+  const page = sourcesOfPage('elfi-a', `<html><head><title>T | Elfi's Corner</title></head><body>
+    <div class="article-content"><div class="video-facade"><img src="../../images/videos/x.jpg" alt="Play video"></div></div></body></html>`)
+  assert.equal(page.image.hero, undefined)
+  assert.equal(page.imageAlt.hero, undefined)
+  assert.equal(page.title['<title>'], 'T')
+})
+
+test('#247: the report names English posts with a German description', () => {
+  assert.equal(looksGerman('Prompting ist offener Regelkreis. Bessere Tests schlagen bessere Prompts und die Praxis.'), true)
+  assert.equal(looksGerman('What a weekend on main looked like when the bottleneck stopped being typing.'), false)
+  const result = reconcile('a', { lang: { '<html lang>': 'en' }, description: { 'blog.json': 'Das ist der Teaser und er ist nicht englisch.' } })
+  assert.match(report([result]), /## To check: English post, German description\n[^#]*\| a \| Das ist der Teaser/)
+})
+
+test('#247: the records of the repository are what the extraction yields, one per article', () => {
+  const dir = path.join(REPO, 'content/posts')
+  const results = extract(REPO)
+  assert.deepEqual(fs.readdirSync(dir).filter((name) => name.endsWith('.json')).sort(), results.map(({ record }) => `${record.slug}.json`).sort())
+  for (const { record } of results) assert.deepEqual(JSON.parse(fs.readFileSync(path.join(dir, `${record.slug}.json`), 'utf-8')), record, record.slug)
 })

@@ -9,7 +9,7 @@ export function divergence(record, sources) {
   const found = []
   for (const [field, bySource] of Object.entries(sources)) {
     const off = Object.entries(bySource)
-      .filter(([, value]) => value !== undefined && !same(comparable(field, value), comparable(field, record[field] ?? null)))
+      .filter(([, value]) => value !== undefined && (record[field] === undefined || !same(comparable(field, value), comparable(field, record[field]))))
       .map(([source]) => source)
     if (off.length) found.push(`${field}: ${off.join(', ')}`)
   }
@@ -20,7 +20,9 @@ export function divergence(record, sources) {
  * INV-10: an article says what its record says. (Story #247)
  *
  * The record in content/posts is the source. Until the pipeline writes the
- * pages from the records, this check keeps a page from drifting away further.
+ * pages from the records, a page that agrees with its record must stay so,
+ * and a new post needs a record. A page in the baseline is not held: the
+ * ratchet counts pages, not fields.
  */
 export default {
   id: 'INV-10',
@@ -33,13 +35,19 @@ export default {
     this.records = new Map()
     if (!fs.existsSync(dir)) return
     for (const file of fs.readdirSync(dir).filter((name) => name.endsWith('.json'))) {
-      this.records.set(file.slice(0, -5), JSON.parse(fs.readFileSync(path.join(dir, file), 'utf-8')))
+      // A record that cannot be read fails its own page, by name — not the whole check.
+      try {
+        this.records.set(file.slice(0, -5), JSON.parse(fs.readFileSync(path.join(dir, file), 'utf-8')))
+      } catch (error) {
+        this.records.set(file.slice(0, -5), new Error(`content/posts/${file} cannot be read: ${error.message}`))
+      }
     }
   },
   check(page) {
     const slug = POST.exec(page.path)[1]
     const record = this.records?.get(slug)
     if (!record) return `no record content/posts/${slug}.json`
+    if (record instanceof Error) return record.message
     const found = divergence(record, sourcesOfDocument(slug, page.$))
     return found.length ? `says something else than the record — ${found.join('; ')}` : null
   },

@@ -2,11 +2,39 @@
 
 Written by `scripts/extract-post-metadata.mjs`. Do not edit: decide, change the rules in the script, run it again.
 
-101 posts. 0 have a conflict no rule decides, 0 lack a required field, in 76 a rule decided between sources.
+101 posts. 0 have a conflict no rule decides, 0 lack a required field, in 69 a rule decided between sources.
 
 ## Open conflicts
 
 None.
+
+## To check: English post, German description
+
+The page says the same today, so no rule is broken. The description goes into search results and link previews.
+
+| Post | Description |
+|---|---|
+| 200-line-prompt | Ein 200-Zeilen System-Prompt vs. fünf Wörter mit Semantic Anchors. Weniger ist mehr, wenn die Anker stimmen. |
+| 200-stars | Semantic Anchors erreicht 200 GitHub-Stars in 10 Tagen. Was funktioniert hat und warum. |
+| ai-image-generation | Ein Abend mit der OpenAI API: 65 Bilder generiert, Stile verglichen, Charakter-Konsistenz getestet. Was funktioniert, was nicht. |
+| ai-license-paradox | KI kann rechtlich nichts besitzen. Copyright erfordert menschliche Urheberschaft. Wenn niemand den Code besitzt, bricht das gesamte Lizenz-Framework zusammen. |
+| closed-loop-coding | Prompting ist offener Regelkreis. Agentic Coding ist geschlossener Regelkreis. Bessere Tests schlagen bessere Prompts. |
+| dacli-llm-tool | dacli: Ein CLI-Tool das LLMs strukturierten Zugang zu Dokumentation gibt - wie LSP für Code. Hierarchische Navigation, Relevanz-Suche, programmatische Bearbeitung. |
+| devcontainer-claude | Claude Code in einem DevContainer ausführen: Reproduzierbare, isolierte Entwicklungsumgebung für AI-Coding. |
+| docs-as-code-training | Neues Docs-as-Code Training bei Socreatory: arc42, AsciiDoc, docToolchain, CI/CD-Pipelines für Dokumentation. |
+| doctoolchain-rb | Nach 8 Jahren Docs-as-Code: Dokumentation muss jetzt zwei Zielgruppen bedienen - Menschen UND KI-Systeme. Die Frage ist nicht mehr 'Wie schreiben wir Docs?' sondern 'Wie wird KI unsere Docs lesen?' |
+| eichhorsts-principle | Ein LLM ist ein verrauschter Kanal. Compiler, Tests und Code Review sind die Fehlerkorrektur. Shannon erklärt, warum Agentic Coding funktioniert. |
+| ide-is-dead | Die klassische IDE verliert ihre Relevanz. AI-Agenten brauchen keine GUI, sie brauchen CLI-Tools und Feedback-Loops. |
+| pyramid-principle | Semantic Anchors für effiziente LLM-Kommunikation: Statt langer Erklärungen einfach 'Pyramid Principle' sagen - aktiviert sofort BLUF, SCQ, MECE und mehr. |
+| raspberry-pi-llm | Experiment: Kann ein Raspberry Pi 5 lokale LLMs für Coding-Assistenz ausführen? Der Showstopper: 11.000 Token System-Prompt bei 5 tok/s = mehrere Minuten nur für den Input. |
+| semantic-anchors-catalog | Katalog mit 21+ Semantic Anchors für Software-Architektur, Testing, Requirements, Entscheidungsfindung und Dokumentation. Open Source auf GitHub. |
+| semantic-anchors-video | Neue Video-Serie zu Semantic Anchors: Konzept, Anwendung, Katalog. Auf YouTube und der Semantic Anchors Website. |
+| semantic-anchors-webapp | Die Semantic Anchors Website ist jetzt eine interaktive Web-App mit Suche, Filtern und Qualitätsbewertung. |
+| show-me-the-code | Spec-Driven Development: PRD, Architektur, Tests, dann Code. Der Workflow für produktionsreife AI-generierte Software. |
+| socratic-method-anchor | Die Sokratische Methode als Semantic Anchor: LLMs stellen bessere Fragen statt vorschnelle Antworten zu geben. |
+| solid-semantic-anchor | SOLID als Semantic Anchor: Wie fünf Buchstaben ein ganzes Architekturparadigma in LLMs aktivieren. |
+| vacuum-cleaner-duck-typing | Was Staubsauger-Philosophie mit Duck Typing zu tun hat: Wenn es funktioniert, ist es richtig. |
+| vibe-coding-risk-radar | 5 Dimensionen, 4 Tiers, konkrete Mitigationsmaßnahmen. Ein Framework zur Risikobewertung von KI-generiertem Code. |
 
 ## Decided by rule
 
@@ -18,7 +46,8 @@ that is what the pipeline repairs when it writes the pages from the records.
 | tags | 54 |
 | description | 40 |
 | image | 35 |
-| title | 22 |
+| title | 12 |
+| imageAlt | 2 |
 | date | 1 |
 
 ### 200-line-prompt
@@ -281,19 +310,10 @@ that is what the pipeline repairs when it writes the pages from the records.
 | image | **hero** (record) | images/blog/linkedin/eichhorsts-principle.png |
 | image | og:image | images/ralf-mueller.jpg |
 
-### elfi-3000
-
-| Field | Source | Value |
-|---|---|---|
-| title | **h1** (record) | I Don't Do Reach |
-| title | <title>, og:title | I Don't Do Reach \| Elfi's Corner |
-
 ### elfi-brownfield-project
 
 | Field | Source | Value |
 |---|---|---|
-| title | **h1** (record) | The Provider Is a Brownfield Project |
-| title | <title>, og:title | The Provider Is a Brownfield Project \| Elfi's Corner |
 | description | **meta description** (record) | The Provider published a method for recovering the theory of an undocumented codebase. He thinks it is new. Elfi has been running it on him for five years. He is a brownfield project. |
 | description | og:description, JSON-LD | The Provider published a method for recovering the theory of an undocumented codebase. He thinks it is new. Elfi has been running it on him for five years. |
 
@@ -301,61 +321,15 @@ that is what the pipeline repairs when it writes the pages from the records.
 
 | Field | Source | Value |
 |---|---|---|
-| title | **h1** (record) | Your New Colleague Has Amnesia |
-| title | <title>, og:title, twitter:title | Your New Colleague Has Amnesia \| Elfi's Corner |
 | description | **meta description** (record) | Elfi explains why LLM assistants need documentation: they start fresh every day like goldfish with compute budgets. Cats never had this problem. |
 | description | og:description, twitter:description, JSON-LD | Elfi explains why LLM assistants need documentation: they start fresh every day like goldfish with compute budgets. |
-
-### elfi-i-invented-this
-
-| Field | Source | Value |
-|---|---|---|
-| title | **h1** (record) | I Invented This. You Just Caught Up. |
-| title | <title>, og:title | I Invented This. You Just Caught Up. \| Elfi's Corner |
-
-### elfi-job-description
-
-| Field | Source | Value |
-|---|---|---|
-| title | **h1** (record) | Not a Bug |
-| title | <title>, og:title | Not a Bug \| Elfi's Corner |
-
-### elfi-snack-anchors
-
-| Field | Source | Value |
-|---|---|---|
-| title | **h1** (record) | Snack Anchors: a parallel catalog |
-| title | <title>, og:title | Snack Anchors: a parallel catalog \| Elfi's Corner |
-
-### elfi-sofa-heresy
-
-| Field | Source | Value |
-|---|---|---|
-| title | **h1** (record) | Precedent Beats Paper |
-| title | <title>, og:title | Precedent Beats Paper \| Elfi's Corner |
-
-### elfi-tuesday
-
-| Field | Source | Value |
-|---|---|---|
-| title | **h1** (record) | I Call It Tuesday |
-| title | <title>, og:title | I Call It Tuesday \| Elfi's Corner |
 
 ### elfi-what-i-hear
 
 | Field | Source | Value |
 |---|---|---|
-| title | **h1** (record) | What I Hear That You Don't |
-| title | <title>, og:title | What I Hear That You Don't \| Elfi's Corner |
 | description | **meta description** (record) | A cat keeps one ear free for the signals worth hearing. Most developers mute every channel and then complain when the real signal arrives. Elfi explains. |
 | description | og:description, JSON-LD | A cat keeps one ear free for the signals worth hearing. Most developers mute every channel and then complain when the real signal arrives. |
-
-### elfi-whole-world
-
-| Field | Source | Value |
-|---|---|---|
-| title | **h1** (record) | I Have Seen the Entire World. It Fits in This Apartment. |
-| title | <title>, og:title | I Have Seen the Entire World. It Fits in This Apartment. \| Elfi's Corner |
 
 ### four-kinds-of-hard
 
@@ -554,9 +528,9 @@ that is what the pipeline repairs when it writes the pages from the records.
 |---|---|---|
 | tags | **blog.json** (record) | Semantic Anchors |
 | tags | article | AI, Semantic Anchors, Video |
-| image | **hero** (record) | images/videos/Fb7t45E8_HE.jpg |
+| image | **blog.json** (record) | images/blog/linkedin/semantic-anchors-video.jpg |
 | image | og:image | images/ralf-mueller.jpg |
-| image | JSON-LD, blog.json | images/blog/linkedin/semantic-anchors-video.jpg |
+| imageAlt | **decision** (record) | Still from the video: Ralf stands in a vast library and watches Elfi the Ragdoll cat, who sits on a pile of books and reaches for a glowing book on the shelf. |
 
 ### semantic-anchors-webapp
 
@@ -652,9 +626,9 @@ that is what the pipeline repairs when it writes the pages from the records.
 |---|---|---|
 | tags | **blog.json** (record) | Semantic Anchors |
 | tags | article | AI, Semantic Anchors, Video, SOLID |
-| image | **hero** (record) | images/videos/WubjgJBSZ9k.jpg |
+| image | **blog.json** (record) | images/blog/linkedin/solid-semantic-anchor.jpg |
 | image | og:image | images/ralf-mueller.jpg |
-| image | JSON-LD, blog.json | images/blog/linkedin/solid-semantic-anchor.jpg |
+| imageAlt | **decision** (record) | Still from the video: the Open-Closed Principle as a diagram — a closed module with a padlock, and beside it the same module extended by a plugin. |
 
 ### tldr-semantic-anchor
 
