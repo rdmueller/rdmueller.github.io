@@ -14,6 +14,7 @@ const LINKS = '<footer><a href="impressum.html">Impressum</a><a href="datenschut
 function sandbox(baseline) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'invariants-'))
   fs.cpSync(path.join(REPO, 'tests'), path.join(dir, 'tests'), { recursive: true })
+  fs.cpSync(path.join(REPO, 'scripts/site'), path.join(dir, 'scripts/site'), { recursive: true }) // what the site is
   fs.symlinkSync(path.join(REPO, 'node_modules'), path.join(dir, 'node_modules'))
   fs.mkdirSync(path.join(dir, 'site', 'pages'), { recursive: true })
   fs.writeFileSync(path.join(dir, 'site', 'pages', 'good.html'), LINKS)

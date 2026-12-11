@@ -274,6 +274,7 @@ test('#238: the CLI works from a path with a space, and an unknown command is an
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'golden with space-'))
   const here = path.dirname(fileURLToPath(import.meta.url))
   fs.cpSync(path.join(here, '..'), path.join(dir, 'tests'), { recursive: true })
+  fs.cpSync(path.join(here, '..', '..', 'scripts', 'site'), path.join(dir, 'scripts', 'site'), { recursive: true }) // what the site is
   fs.symlinkSync(path.join(here, '..', '..', 'node_modules'), path.join(dir, 'node_modules'))
   fs.mkdirSync(path.join(dir, 'site'))
   fs.writeFileSync(path.join(dir, 'site', 'index.html'), '<main><p>Hello.</p></main>')

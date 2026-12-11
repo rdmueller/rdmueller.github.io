@@ -55,6 +55,14 @@ jobs:
             exit 1
           }
 
+      # Transition (#250): Pages serves the branch, so a generated page is committed too.
+      - name: Generated pages match the build
+        run: |
+          node scripts/build-site.mjs --check || {
+            echo "::error::A generated page differs from the build. Run: node scripts/build-site.mjs --sync"
+            exit 1
+          }
+
       - name: Comments are rendered into the pages
         run: |
           node scripts/render-comments.mjs --check || {

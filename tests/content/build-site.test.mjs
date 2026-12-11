@@ -1,0 +1,281 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import fs from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+import * as cheerio from 'cheerio'
+import { execFileSync } from 'node:child_process'
+import { build, loadPosts, main, parseArgs, prepareOutput, renderSite, stalePages, MARKER } from '../../scripts/build-site.mjs'
+import { NOT_SERVED } from '../../scripts/site/files.mjs'
+import { renderNav, renderPostPage } from '../../scripts/site/post-page.mjs'
+import { germanDate, jsonForScript } from '../../scripts/site/html.mjs'
+import { listFiles } from '../lib/site.mjs'
+
+// Story #250: one post travels from its content file through every stage into the built site.
+const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
+const NAV = fs.readFileSync(path.join(REPO, 'scripts/nav-snippet.html'), 'utf-8')
+
+const POST = {
+  slug: 'a-post', title: 'Tom & "Jerry" <live>', description: 'What it "is" & <why>.', date: '2026-01-05', lang: 'en',
+  tags: ['GenAI', 'R&D'], image: 'images/a.jpg', imageAlt: 'A "cat"', series: 'ralf',
+}
+const page = (overrides = {}) => renderPostPage({
+  post: POST, body: '                <p>Body.</p>\n', hero: { width: 1200, height: 800 }, navSnippet: NAV, year: 2026, ...overrides,
+})
+
+test('#250: every place of the page states the value of the record', () => {
+  const $ = cheerio.load(page())
+  const title = 'Tom & "Jerry" <live> | Ralf D. Müller'
+  const url = 'https://rdmueller.github.io/pages/blog/a-post.html'
+  assert.equal($('html').attr('lang'), 'en')
+  assert.equal($('title').text(), title)
+  assert.equal($('meta[property="og:title"]').attr('content'), title)
+  assert.equal($('meta[name="twitter:title"]').attr('content'), title)
+  for (const selector of ['meta[name="description"]', 'meta[property="og:description"]', 'meta[name="twitter:description"]']) {
+    assert.equal($(selector).attr('content'), POST.description, selector)
+  }
+  assert.equal($('link[rel="canonical"]').attr('href'), url)
+  assert.equal($('meta[property="og:url"]').attr('content'), url)
+  assert.equal($('meta[property="og:image"]').attr('content'), 'https://rdmueller.github.io/images/a.jpg')
+  assert.equal($('h1').text(), POST.title)
+  assert.equal($('time.article-date').attr('datetime'), '2026-01-05')
+  assert.equal($('time.article-date').text(), '5. Januar 2026')
+  assert.equal($('.lang-badge').text(), 'EN')
+  assert.deepEqual($('.article-tags .blog-tag').map((_, tag) => $(tag).text()).get(), POST.tags)
+  const hero = $('.article-hero img')
+  assert.deepEqual([hero.attr('src'), hero.attr('width'), hero.attr('height'), hero.attr('alt')], ['../../images/a.jpg', '1200', '800', 'A "cat"'])
+  assert.deepEqual(JSON.parse($('script[type="application/ld+json"]').text()), {
+    '@context': 'https://schema.org', '@type': 'BlogPosting', headline: POST.title, description: POST.description,
+    image: 'https://rdmueller.github.io/images/a.jpg', url, datePublished: '2026-01-05', inLanguage: 'en',
+    author: { '@type': 'Person', name: 'Ralf D. Müller', url: 'https://rdmueller.github.io/' },
+  })
+})
+
+test('#250: the body passes through unchanged, and values of the record cannot break out of the markup', () => {
+  const body = '                <p class="lead">Raw <em>HTML</em> &amp; {{ braces }}</p>\n                <figure><img src="x.png" alt=""></figure>\n'
+  const html = page({ body })
+  assert.ok(html.includes(`            <div class="article-content">\n${body}            </div>`))
+  assert.ok(html.includes('<h1>Tom &amp; &quot;Jerry&quot; &lt;live&gt;</h1>'))
+  assert.ok(html.includes('alt="A &quot;cat&quot;"'))
+  assert.ok(html.includes('<span class="blog-tag">R&amp;D</span>'))
+  const closing = page({ post: { ...POST, title: '</script><script>alert(1)</script>' } })
+  assert.equal(cheerio.load(closing)('script').length, 3) // JSON-LD, GoatCounter, main.js
+})
+
+test('#250: a post without image has no hero and no image meta; without comments no comments block', () => {
+  const { image, imageAlt, ...bare } = POST
+  const $ = cheerio.load(page({ post: bare, hero: null }))
+  assert.equal($('.article-hero').length, 0)
+  assert.equal($('meta[property="og:image"], meta[name="twitter:image"]').length, 0)
+  assert.equal('image' in JSON.parse($('script[type="application/ld+json"]').text()), false)
+  assert.equal($('.comments-section').length, 0)
+})
+
+test('#250: comments of the post stand above the article footer', () => {
+  const characters = { elfi: { id: 'elfi', name: 'Elfi Wang', role: 'Author', avatar: 'images/e.png' } }
+  const $ = cheerio.load(page({ comments: [{ author: 'elfi', text: 'Meow.' }], characters }))
+  assert.equal($('.comments-section .comment p').text(), 'Meow.')
+  assert.equal($('.comments-section').next().attr('class'), 'article-footer')
+})
+
+test('#250: the series decides title suffix, active menu entry and back link', () => {
+  const ralf = cheerio.load(page())
+  assert.equal(ralf('.nav-links a.active').text(), "Ralf's Corner")
+  assert.equal(ralf('.back-link').attr('href'), '../blog.html')
+  const elfi = cheerio.load(page({ post: { ...POST, series: 'elfi' } }))
+  assert.equal(elfi('.nav-links a.active').text(), "Elfi's Corner")
+  assert.equal(elfi('.back-link').attr('href'), '../elfi.html')
+  assert.ok(elfi('title').text().endsWith(" | Elfi's Corner"))
+  assert.throws(() => page({ post: { ...POST, series: 'guest' } }), /no layout for the series "guest"/)
+})
+
+test('#250: the menu comes from the one snippet; a missing entry is an error', () => {
+  const nav = renderNav(NAV, '../../', "Ralf's Corner")
+  assert.ok(nav.startsWith('<ul class="nav-links">'))
+  assert.ok(!nav.includes('{ROOT}'))
+  assert.equal((nav.match(/class="active"/g) ?? []).length, 1)
+  assert.throws(() => renderNav(NAV, '../../', 'No such entry'), /no entry "No such entry"/)
+})
+
+test('#250: dates come from the string, in every time zone', () => {
+  const zone = process.env.TZ
+  process.env.TZ = 'America/Los_Angeles'
+  try {
+    assert.equal(germanDate('2026-01-01'), '1. Januar 2026')
+    assert.equal(germanDate('2026-12-31'), '31. Dezember 2026')
+  } finally {
+    if (zone === undefined) delete process.env.TZ
+    else process.env.TZ = zone
+  }
+  assert.ok(!jsonForScript({ a: '</script>' }, '').includes('</script>'))
+})
+
+test('#250 AC: the built site holds every file of the site; only generated pages come from the layout', async () => {
+  const out = fs.mkdtempSync(path.join(os.tmpdir(), 'site-'))
+  try {
+    const { generated, copied } = await build(REPO, out)
+    const posts = loadPosts(REPO).map(({ post }) => `pages/blog/${post.slug}.html`)
+    assert.ok(posts.includes('pages/blog/genai-guide.html'))
+    assert.equal(generated, posts.length)
+    const expected = listFiles(REPO).filter((file) => !NOT_SERVED.has(file))
+    assert.deepEqual(listFiles(out), expected) // every other URL of the site still resolves
+    assert.equal(copied, expected.length - generated)
+    for (const file of expected) {
+      // Transition: the generated pages are committed too, so the built site equals the repository byte for byte.
+      assert.ok(fs.readFileSync(path.join(out, file)).equals(fs.readFileSync(path.join(REPO, file))), file)
+    }
+  } finally {
+    fs.rmSync(out, { recursive: true, force: true })
+  }
+})
+
+test('#250: every tracked file outside tooling and content source is part of the built site', () => {
+  // The walk decides what is deployed; git knows what belongs to the site. A folder the walk skips by name shows up here.
+  const tooling = /^(\.|scripts\/|docs\/|tests\/|content\/|node_modules\/)/
+  const tracked = execFileSync('git', ['ls-files', '-z'], { cwd: REPO, encoding: 'utf-8', maxBuffer: 64 * 1024 * 1024 }).split('\0')
+    .filter((file) => file && !tooling.test(file) && !NOT_SERVED.has(file))
+  const site = new Set(listFiles(REPO))
+  assert.deepEqual(tracked.filter((file) => !site.has(file)), [])
+})
+
+test('#250 AC: the generated pages in the repository are what the build generates', async () => {
+  assert.deepEqual((await stalePages(REPO)).map((stale) => stale.file), [])
+})
+
+test('#250: invalid content stops the build before anything is written; a body without record is named', async () => {
+  const repo = fs.mkdtempSync(path.join(os.tmpdir(), 'repo-'))
+  const out = path.join(repo, '_site')
+  try {
+    fs.mkdirSync(path.join(repo, 'content/posts'), { recursive: true })
+    fs.writeFileSync(path.join(repo, 'content/posts/orphan.html'), '<p>x</p>')
+    assert.throws(() => loadPosts(repo), /content\/posts\/orphan\.html: no record content\/posts\/orphan\.json/)
+    await assert.rejects(build(repo, out), /Content is not valid/)
+    assert.ok(!fs.existsSync(out))
+  } finally {
+    fs.rmSync(repo, { recursive: true, force: true })
+  }
+})
+
+// A small repository of its own: valid content, one generated post.
+function tempRepo(record = {}) {
+  const repo = fs.mkdtempSync(path.join(os.tmpdir(), 'repo-'))
+  const write = (file, text) => {
+    fs.mkdirSync(path.dirname(path.join(repo, file)), { recursive: true })
+    fs.writeFileSync(path.join(repo, file), typeof text === 'string' ? text : JSON.stringify(text))
+  }
+  write('data/talks.json', [])
+  write('data/conferences.json', [])
+  write('data/tags.json', [{ name: 'GenAI' }])
+  write('data/characters.json', JSON.parse(fs.readFileSync(path.join(REPO, 'data/characters.json'), 'utf-8')))
+  write('scripts/nav-snippet.html', NAV)
+  write('images/drawing.svg', '<svg xmlns="http://www.w3.org/2000/svg"/>')
+  fs.mkdirSync(path.join(repo, 'images'), { recursive: true })
+  fs.copyFileSync(path.join(REPO, 'images/blog/elfi/avatar-elfi.png'), path.join(repo, 'images/photo.png'))
+  write('content/posts/a.json', {
+    slug: 'a', title: 'A', description: 'About A, in enough words to satisfy the schema of a post record.', date: '2031-02-03', lang: 'en',
+    tags: ['GenAI'], image: 'images/photo.png', imageAlt: 'A photo', series: 'ralf', ...record,
+  })
+  write('content/posts/a.html', '                <p>Body.</p>\n')
+  write('index.html', '<p>home</p>')
+  return { repo, write, remove: () => fs.rmSync(repo, { recursive: true, force: true }) }
+}
+
+test('#250: --check fails on a stale or missing page, --sync repairs it, and the year comes from the newest post', async () => {
+  const { repo, write, remove } = tempRepo()
+  const silenced = [console.log, console.error]
+  console.log = console.error = () => {}
+  try {
+    assert.deepEqual((await stalePages(repo)).map((page) => page.file), ['pages/blog/a.html'])
+    await assert.rejects(main(['--check'], repo), /1 generated page\(s\) stale/)
+    await main(['--sync'], repo)
+    await main(['--check'], repo)
+    const html = fs.readFileSync(path.join(repo, 'pages/blog/a.html'), 'utf-8')
+    assert.ok(html.includes('<span class="current-year">2031</span>'))
+    write('content/posts/a.html', '                <p>Changed.</p>\n')
+    await assert.rejects(main(['--check'], repo), /stale/)
+  } finally {
+    ;[console.log, console.error] = silenced
+    remove()
+  }
+})
+
+test('#250: check and sync validate too: a record that breaks the schema never reaches a page', async () => {
+  const { repo, remove } = tempRepo({ lang: 'en"><script>alert(1)</script>' })
+  try {
+    await assert.rejects(renderSite(repo), /Content is not valid/)
+    await assert.rejects(main(['--sync'], repo), /Content is not valid/)
+    assert.ok(!fs.existsSync(path.join(repo, 'pages/blog/a.html')))
+  } finally {
+    remove()
+  }
+})
+
+test('#250: without the schema the layout still escapes lang, slug and date; an impossible date is an error', () => {
+  const html = page({ post: { ...POST, lang: 'e"n', slug: 'a"b' } })
+  assert.ok(html.includes('<html lang="e&quot;n">'))
+  assert.ok(html.includes('href="https://rdmueller.github.io/pages/blog/a&quot;b.html"'))
+  assert.throws(() => page({ post: { ...POST, date: '2026-13-45' } }), /is no date/)
+  assert.throws(() => page({ post: { ...POST, date: '2026-01-05"x' } }), /is no date/)
+  const image = page({ post: { ...POST, image: 'images/a"b.jpg' } })
+  assert.ok(image.includes('src="../../images/a&quot;b.jpg"'))
+  assert.ok(image.includes('content="https://rdmueller.github.io/images/a&quot;b.jpg"'))
+  assert.ok(page().includes('<meta name="description" content="What it &quot;is&quot; &amp; &lt;why&gt;.">'))
+})
+
+test('#250: a field the layout does not render yet stops the build by name', () => {
+  assert.throws(() => page({ post: { ...POST, linkedin: 'https://www.linkedin.com/posts/x' } }), /does not render the field\(s\) linkedin yet/)
+})
+
+test('#250: the hero of a raster image carries its size, an SVG none; a missing image is an error', async () => {
+  for (const [image, sized] of [['images/photo.png', true], ['images/drawing.svg', false]]) {
+    const { repo, remove } = tempRepo({ image, imageAlt: 'x' })
+    try {
+      const [{ html }] = await renderSite(repo)
+      assert.equal(/<img src="\.\.\/\.\.\/images\/[^"]+" width="\d+" height="\d+" alt="x">/.test(html), sized, image)
+    } finally {
+      remove()
+    }
+  }
+  for (const image of ['images/none.png', 'images/none.svg']) {
+    const { repo, remove } = tempRepo({ image, imageAlt: 'x' })
+    try {
+      await assert.rejects(renderSite(repo), /the image does not exist/)
+    } finally {
+      remove()
+    }
+  }
+})
+
+test('#250: the build empties only a directory it wrote itself, and never the repository', async () => {
+  const { repo, write, remove } = tempRepo()
+  try {
+    assert.throws(() => prepareOutput(repo, repo), /must not be or contain the repository/)
+    assert.throws(() => prepareOutput(repo, path.dirname(repo)), /must not be or contain the repository/)
+    assert.throws(() => prepareOutput(repo, path.join(repo, 'images')), /refusing to delete/)
+    assert.throws(() => prepareOutput(repo, path.join(repo, 'index.html')), /is no directory/)
+    assert.ok(fs.existsSync(path.join(repo, 'images/photo.png')))
+    const out = path.join(repo, '_site')
+    await build(repo, out)
+    assert.ok(fs.existsSync(path.join(out, MARKER)))
+    assert.ok(fs.readFileSync(path.join(out, 'images/photo.png')).equals(fs.readFileSync(path.join(repo, 'images/photo.png'))))
+    fs.writeFileSync(path.join(out, 'old.html'), 'left over')
+    await build(repo, out) // a second build removes what the first left
+    assert.ok(!fs.existsSync(path.join(out, 'old.html')))
+    assert.ok(fs.existsSync(path.join(out, 'pages/blog/a.html')))
+    write('_site/x', '')
+    fs.rmSync(path.join(out, MARKER))
+    await assert.rejects(build(repo, out), /refusing to delete/)
+  } finally {
+    remove()
+  }
+})
+
+test('#250: an unknown argument or --out without a directory is an error, not a build', () => {
+  assert.deepEqual(parseArgs([]), { mode: 'build', out: '_site' })
+  assert.deepEqual(parseArgs(['--out', 'x']), { mode: 'build', out: 'x' })
+  assert.deepEqual(parseArgs(['--check']), { mode: 'check', out: '_site' })
+  assert.throws(() => parseArgs(['--chekc']), /Unknown or incomplete argument "--chekc"/)
+  assert.throws(() => parseArgs(['--out']), /Unknown or incomplete argument "--out"/)
+  assert.throws(() => parseArgs(['--out', '--check']), /Unknown or incomplete/)
+})

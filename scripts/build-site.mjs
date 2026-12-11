@@ -1,0 +1,184 @@
+#!/usr/bin/env node
+/**
+ * Builds the site into an output directory (story #250, ADR-003).
+ *
+ *   node scripts/build-site.mjs [--out _site]   validate → render → copy
+ *   node scripts/build-site.mjs --check         fails if a generated page in the repository is stale
+ *   node scripts/build-site.mjs --sync          writes the generated pages into the repository
+ *
+ * A post with a body file content/posts/<slug>.html is generated from its
+ * record and that body. Every other file of the site is copied as it is.
+ *
+ * --check and --sync exist for the transition: GitHub Pages still serves the
+ * branch, so a generated page is committed and has to match the build.
+ * They go when Pages deploys the output of this script.
+ */
+import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+import sharp from 'sharp'
+import { listFiles, NOT_SERVED } from './site/files.mjs'
+import { renderPostPage } from './site/post-page.mjs'
+import { format, validateRepo } from './validate-content.mjs'
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+/** The build leaves this file in its output: only a directory that carries it is ever emptied. */
+export const MARKER = '.built-by-build-site'
+
+const readJson = (file) => JSON.parse(fs.readFileSync(file, 'utf-8'))
+
+/** The posts that are generated: those with a body file next to their record. */
+export function loadPosts(repoDir) {
+  const dir = path.join(repoDir, 'content/posts')
+  return fs.readdirSync(dir).filter((name) => name.endsWith('.html')).sort().map((name) => {
+    const slug = name.slice(0, -5)
+    const record = path.join(dir, `${slug}.json`)
+    if (!fs.existsSync(record)) throw new Error(`content/posts/${name}: no record content/posts/${slug}.json`)
+    const comments = path.join(repoDir, 'content/comments', `${slug}.json`)
+    return {
+      post: readJson(record),
+      body: fs.readFileSync(path.join(dir, name), 'utf-8'),
+      comments: fs.existsSync(comments) ? readJson(comments) : [],
+    }
+  })
+}
+
+/** Width and height of a raster image; null for an SVG or a post without image. */
+async function sizeOf(repoDir, image) {
+  if (!image) return null
+  const file = path.join(repoDir, image)
+  if (!fs.existsSync(file)) throw new Error(`${image}: the image does not exist`)
+  if (image.endsWith('.svg')) return null
+  const { width, height } = await sharp(file).metadata()
+  return { width, height }
+}
+
+/** The year of the newest post: the copyright line without asking the clock, so a build is repeatable. */
+function newestYear(repoDir) {
+  const dir = path.join(repoDir, 'content/posts')
+  const years = fs.readdirSync(dir).filter((name) => name.endsWith('.json')).map((name) => Number(String(readJson(path.join(dir, name)).date).slice(0, 4)))
+  const known = years.filter(Number.isInteger)
+  if (!known.length) throw new Error('content/posts holds no record with a date')
+  return Math.max(...known)
+}
+
+function assertValid(repoDir) {
+  const { problems } = validateRepo(repoDir)
+  if (problems.length) throw new Error(`Content is not valid:\n${problems.map((p) => `  ${format(p)}`).join('\n')}`)
+}
+
+/** The generated pages: [{ file, html }], site-relative. Validates first: the layout trusts the schema. */
+export async function renderSite(repoDir, { year } = {}) {
+  assertValid(repoDir)
+  year ??= newestYear(repoDir)
+  const characters = Object.fromEntries(readJson(path.join(repoDir, 'data/characters.json')).map((c) => [c.id, c]))
+  const navSnippet = fs.readFileSync(path.join(repoDir, 'scripts/nav-snippet.html'), 'utf-8')
+  const pages = []
+  for (const { post, body, comments } of loadPosts(repoDir)) {
+    const hero = await sizeOf(repoDir, post.image)
+    try {
+      pages.push({ file: `pages/blog/${post.slug}.html`, html: renderPostPage({ post, body, hero, comments, characters, navSnippet, year }) })
+    } catch (error) {
+      throw new Error(`content/posts/${post.slug}.json: ${error.message}`)
+    }
+  }
+  return pages
+}
+
+/** Copies every file of the site that is not generated. Returns how many. */
+export function copySite(repoDir, outDir, generated) {
+  const skip = new Set(generated)
+  const files = listFiles(repoDir).filter((file) => !skip.has(file) && !NOT_SERVED.has(file))
+  for (const file of files) {
+    const target = path.join(outDir, file)
+    fs.mkdirSync(path.dirname(target), { recursive: true })
+    fs.copyFileSync(path.join(repoDir, file), target)
+  }
+  return files.length
+}
+
+/**
+ * The output directory, emptied. Refuses every directory the build did not
+ * create itself: a wrong --out must never delete the repository or a source folder.
+ */
+export function prepareOutput(repoDir, outDir) {
+  const repo = path.resolve(repoDir)
+  const out = path.resolve(outDir)
+  if (repo === out || repo.startsWith(out + path.sep)) throw new Error(`${out}: the output directory must not be or contain the repository`)
+  if (fs.existsSync(out)) {
+    if (!fs.statSync(out).isDirectory()) throw new Error(`${out}: is no directory`)
+    if (fs.readdirSync(out).length && !fs.existsSync(path.join(out, MARKER))) {
+      throw new Error(`${out}: is not empty and was not written by this build (no ${MARKER}) — refusing to delete it`)
+    }
+    fs.rmSync(out, { recursive: true })
+  }
+  fs.mkdirSync(out, { recursive: true })
+  fs.writeFileSync(path.join(out, MARKER), '')
+}
+
+function writePages(outDir, pages) {
+  for (const page of pages) {
+    const target = path.join(outDir, page.file)
+    fs.mkdirSync(path.dirname(target), { recursive: true })
+    fs.writeFileSync(target, page.html)
+  }
+}
+
+/** validate → render → copy. Throws with every problem named, before anything is written. */
+export async function build(repoDir, outDir, options) {
+  const pages = await renderSite(repoDir, options)
+  prepareOutput(repoDir, outDir)
+  const copied = copySite(repoDir, outDir, pages.map((page) => page.file))
+  writePages(outDir, pages)
+  return { generated: pages.length, copied }
+}
+
+/** Generated pages whose committed copy differs from the build. */
+export async function stalePages(repoDir, options) {
+  const pages = await renderSite(repoDir, options)
+  const committed = (file) => (fs.existsSync(path.join(repoDir, file)) ? fs.readFileSync(path.join(repoDir, file), 'utf-8') : null)
+  return pages.filter((page) => committed(page.file) !== page.html)
+}
+
+/** { mode: 'build' | 'check' | 'sync', out } — or an error for anything else. */
+export function parseArgs(argv) {
+  const args = [...argv]
+  let mode = 'build'
+  let out = '_site'
+  while (args.length) {
+    const arg = args.shift()
+    if (arg === '--check' || arg === '--sync') mode = arg.slice(2)
+    else if (arg === '--out' && args.length && !args[0].startsWith('--')) out = args.shift()
+    else throw new Error(`Unknown or incomplete argument "${arg}". Usage: build-site.mjs [--out <dir>] | --check | --sync`)
+  }
+  return { mode, out }
+}
+
+async function check(repoDir) {
+  const stale = await stalePages(repoDir)
+  for (const page of stale) console.error(`${page.file}: differs from what the build generates`)
+  if (stale.length) throw new Error(`${stale.length} generated page(s) stale. Run: node scripts/build-site.mjs --sync`)
+  console.log('Generated pages in the repository are current.')
+}
+
+async function sync(repoDir) {
+  const stale = await stalePages(repoDir)
+  writePages(repoDir, stale)
+  console.log(`${stale.length} generated page(s) written into the repository.`)
+}
+
+export async function main(argv, repoDir = ROOT) {
+  const { mode, out } = parseArgs(argv)
+  if (mode === 'check') return check(repoDir)
+  if (mode === 'sync') return sync(repoDir)
+  const started = performance.now()
+  const { generated, copied } = await build(repoDir, path.resolve(repoDir, out))
+  console.log(`Site built in ${out}: ${generated} page(s) generated, ${copied} file(s) copied, ${Math.round(performance.now() - started)} ms.`)
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  main(process.argv.slice(2)).catch((error) => {
+    console.error(error.message)
+    process.exit(1)
+  })
+}

@@ -15,6 +15,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { escapeHtml } from './site/html.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const COMMENTS_DIR = 'content/comments'
@@ -26,8 +27,7 @@ const SECTION = /[ \t]*<section class="comments-section"[\s\S]*?<\/section>\n*/
 const count = (text, pattern) => (text.match(pattern) ?? []).length
 const FOOTER = /^([ \t]*)<footer class="article-footer">/m
 
-const escape = (text) => String(text)
-  .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+const escape = escapeHtml
 
 /** A blank line in the text starts a new paragraph. */
 const paragraphs = (text, indent) => text.split(/\n\s*\n/).map((part) => part.trim()).filter(Boolean)

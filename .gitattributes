@@ -1,0 +1,2 @@
+# The generators write LF; a checkout with CRLF would make every generated page look stale.
+* text=auto eol=lf

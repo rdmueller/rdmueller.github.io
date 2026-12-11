@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://rdmueller.github.io/content/schemas/post.schema.json",
   "title": "Post",
-  "description": "One article of the blog. One file per post: front matter and body. Everything a page shows about a post is derived from these fields.",
+  "description": "One article of the blog. The record content/posts/<slug>.json holds these fields, the body lies next to it in content/posts/<slug>.html (ADR-003). Everything a page shows about a post is derived from these fields.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -81,7 +81,7 @@
       "items": {
         "$ref": "comment.schema.json"
       },
-      "description": "Seed comments by the characters; authored content of the post."
+      "description": "Deprecated: comments lie in content/comments/<slug>.json (story #249). The build refuses a record that carries this field."
     }
   }
 }
