@@ -81,7 +81,7 @@ the build puts `content/styles/<name>.css` there, in that order. A rule set
 lives once, however many pages use it.
 
 The repository contains no generated file. A post has no page in `pages/blog/`,
-a hand-written page holds two places for the frame, and `index.html` holds two empty markers in place of its button. To see
+a hand-written page holds two places for the frame and, where it needs styles of its own, one for them, and `index.html` holds two empty markers in place of its button. To see
 the site, build it and open `_site/`. GitHub Pages deploys the build output
 (`.github/workflows/deploy.yml`).
 

@@ -475,6 +475,10 @@ test('#253: a page gets the styles it asks for by name, in the order it names th
   assert.equal(withStyles('<head>\n    <!-- site:style b a -->\n</head>', styles), '<head>\n    <style>\n        .b { color: blue; }\n        .a { color: red; }\n    </style>\n</head>')
   assert.equal(withStyles('<p>none</p>', styles), '<p>none</p>')
   assert.throws(() => withStyles('<!-- site:style c -->', styles), /no content\/styles\/c\.css/)
+  assert.throws(() => withStyles('<!-- site:style a a -->', styles), /"a" twice/)
+  assert.throws(() => withStyles('<!-- site:style a -->\n<!-- site:style b -->', styles), /one place for styles/)
+  assert.throws(() => withStyles('<head><!-- site:style a --></head>', styles), /one place for styles/)
+  assert.equal(withStyles('<!-- site:style a -->', { a: '.a::after { content: "$&"; }' }), '    <style>\n.a::after { content: "$&"; }\n    </style>')
 })
 
 test('#253 AC: no hand-written page carries its own <style>, and every rule set is used', () => {

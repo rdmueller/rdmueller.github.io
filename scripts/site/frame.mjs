@@ -112,13 +112,18 @@ export const STYLE_PLACE = /^[ \t]*<!-- site:style ([a-z0-9-]+(?: [a-z0-9-]+)*) 
  * in content/styles/<name>.css, however many pages use it.
  */
 export function withStyles(html, styles) {
-  return html.replace(STYLE_PLACE, (_, names) => {
-    const sets = names.split(' ').map((name) => {
+  const styled = html.replace(STYLE_PLACE, (_, names) => {
+    const sets = names.split(' ').map((name, at, all) => {
+      if (all.indexOf(name) !== at) throw new Error(`the page asks for the styles "${name}" twice`)
       if (!Object.hasOwn(styles, name)) throw new Error(`the page asks for the styles "${name}", but there is no content/styles/${name}.css`)
       return styles[name].replace(/\s+$/, '')
     })
     return `    <style>\n${sets.join('\n')}\n    </style>`
   })
+  // A second place, or one the pattern does not read, would reach the reader as a comment.
+  const left = /<!--\s*site:style[^>]*>/.exec(styled)
+  if (left) throw new Error(`a page marks one place for styles, alone on its line, with names in small letters: ${left[0]}`)
+  return styled
 }
 
 /**
