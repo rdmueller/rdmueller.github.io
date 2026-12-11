@@ -2503,13 +2503,18 @@ ul, ol {
     .tabs-nav,
     .video-lightbox,
     .conf-lightbox,
-    .btn {
+    .lang-toggle,
+    talk-it-over,
+    .hero-cta,
+    .section-cta,
+    .booking-cta,
+    .talk-cta,
+    .offer-contact {
         display: none !important;
     }
 
     body {
         background: #fff;
-        color: #000;
     }
 
     main,
@@ -2519,20 +2524,43 @@ ul, ol {
         margin-top: 0 !important;
     }
 
-    a {
-        color: inherit;
+    /* Paper cannot follow a link: a link of an article names its address. */
+    .article-content a[href^="http"]::after {
+        content: " (" attr(href) ")";
+        font-size: 0.85em;
+        word-break: break-all;
     }
 
-    /* Every year of the talks is printed, not only the open tab. */
+    /* Every year of the talks is printed, not only the open tab, each under its year. */
     .tab-content[hidden] {
         display: block !important;
+    }
+
+    .tabs-enhanced .tab-year {
+        position: static;
+        width: auto;
+        height: auto;
+        overflow: visible;
+        clip-path: none;
+        white-space: normal;
+    }
+
+    /* A wide table fits the sheet instead of the window. */
+    .article-content .table-wide {
+        width: auto;
+        margin-left: 0;
+        overflow: visible;
+    }
+
+    thead {
+        display: table-header-group;
     }
 
     h1, h2, h3 {
         break-after: avoid;
     }
 
-    img, figure, pre, blockquote, table {
+    img, figure, tr, blockquote, .talk-item, .talk-card, .training-card, .publication-card {
         break-inside: avoid;
     }
 }

@@ -36,6 +36,9 @@ test('#232 AC: printing an article yields text and images without navigation, co
     assert.ok(await tab.locator('h1').isVisible())
     assert.ok(await tab.locator('.article-content p').first().isVisible())
     assert.ok(await tab.locator('.article-hero img').isVisible())
+    // A link of the article names its address on paper.
+    const link = tab.locator('.article-content a[href^="http"]').first()
+    assert.equal(await link.evaluate((el) => getComputedStyle(el, '::after').content), await link.evaluate((el) => `" (${el.getAttribute('href')})"`))
   } finally {
     await close()
   }
@@ -48,6 +51,10 @@ test('#232: every year of the talks is printed, not only the open tab', async ()
     const all = await print.tab.locator('.talk-item').count()
     assert.ok(await screen.tab.locator('.talk-item:visible').count() < all)
     assert.equal(await print.tab.locator('.talk-item:visible').count(), all)
+    // Each year stands above its talks: on the screen the tabs name it, on paper the heading does.
+    const years = await print.tab.locator('.tab-year').evaluateAll((all) => all.map((el) => el.getBoundingClientRect().width > 1 && getComputedStyle(el).clipPath === 'none'))
+    assert.ok(years.length > 5)
+    assert.deepEqual(years.filter((shown) => !shown), [])
   } finally {
     await screen.close()
     await print.close()
@@ -71,6 +78,21 @@ test('#232: a link in running text is underlined; a button and a menu entry are 
   }
 })
 
+test('#232: a button that leads somewhere is printed; a call to action is not', async () => {
+  const { tab, close } = await open('pages/blog/semantic-anchors-catalog.html', 'print')
+  try {
+    assert.ok(await tab.locator('.article-content a.btn').first().isVisible())
+  } finally {
+    await close()
+  }
+  const home = await open('index.html', 'print')
+  try {
+    assert.equal(await home.tab.locator('.hero-cta:visible, talk-it-over:visible').count(), 0)
+  } finally {
+    await home.close()
+  }
+})
+
 test('#232 AC: keyboard focus is visible on links, buttons, tabs and cards', async () => {
   const { tab, close } = await open('index.html')
   try {
@@ -81,14 +103,36 @@ test('#232 AC: keyboard focus is visible on links, buttons, tabs and cards', asy
         // The focus may sit inside a component: follow it into its shadow tree.
         let el = document.activeElement
         while (el.shadowRoot?.activeElement) el = el.shadowRoot.activeElement
+        if (el === document.body) return null
         const style = getComputedStyle(el)
         return { kind: el.className || el.tagName, outline: style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) >= 2, shadow: style.boxShadow !== 'none' }
       })
-      seen.set(focus.kind, focus.outline || focus.shadow)
+      // One invisible focus condemns its kind, whatever comes later.
+      if (focus) seen.set(focus.kind, (seen.get(focus.kind) ?? true) && (focus.outline || focus.shadow))
     }
     assert.ok(seen.size > 5, `only ${seen.size} kinds of element took the focus`)
     assert.deepEqual([...seen].filter(([, visible]) => !visible).map(([kind]) => kind), [])
   } finally {
     await close()
+  }
+})
+
+test('#232: a block that scrolls takes the focus of a keyboard and shows it like a link does', async () => {
+  const context = await browser.newContext({ reducedMotion: 'reduce', viewport: { width: 390, height: 800 } })
+  try {
+    const tab = await context.newPage()
+    await tab.goto(`${origin}/pages/blog/transcription-models-compared.html`, { waitUntil: 'load' })
+    // On a phone the wide table scrolls, so the browser lets a keyboard stop at it.
+    let outline = null
+    for (let i = 0; i < 150 && !outline; i += 1) {
+      await tab.keyboard.press('Tab')
+      outline = await tab.evaluate(() => {
+        const el = document.activeElement
+        return el.matches('.table-wide, pre') ? { style: getComputedStyle(el).outlineStyle, width: parseFloat(getComputedStyle(el).outlineWidth) } : null
+      })
+    }
+    assert.deepEqual(outline, { style: 'solid', width: 2 })
+  } finally {
+    await context.close()
   }
 })
