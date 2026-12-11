@@ -15,7 +15,7 @@ const NAV = fs.readFileSync(path.join(REPO, 'scripts/nav-snippet.html'), 'utf-8'
 const post = (over) => ({ slug: 'a', title: 'A', description: 'About A.', date: '2026-01-05', lang: 'en',
   tags: ['AI'], image: 'images/blog/linkedin/a.png', imageAlt: 'A', series: 'ralf', ...over })
 const POSTS = [
-  post({ slug: 'old', date: '2025-12-31', lang: 'de', tags: ['Agentic AI', 'R&D'], title: 'Tom & "Jerry" <live>', description: 'Was es "ist" & <warum>.' }),
+  post({ slug: 'old', date: '2025-12-31', lang: 'de', tags: ['Agentic AI', 'R&D', 'A|B, "C"'], title: 'Tom & "Jerry" <live>', description: 'Was es "ist" & <warum>.' }),
   post({ slug: 'b-same-day', date: '2026-01-05', tags: ['AI'] }),
   post({ slug: 'a-same-day', date: '2026-01-05', tags: ['AI'] }),
   post({ slug: 'elfi-nap', series: 'elfi', date: '2026-02-01', tags: ['Naps'] }),
@@ -37,7 +37,7 @@ test('#251: an entry states the values of its record, and they cannot break out 
   assert.equal(item.find('.blog-content > p').text(), 'Was es "ist" & <warum>.')
   assert.equal(item.attr('lang'), 'de')
   assert.equal(item.find('.lang-badge').text(), 'DE')
-  assert.deepEqual(item.find('.blog-tag').map((_, el) => $(el).text()).get(), ['Agentic AI', 'R&D'])
+  assert.deepEqual(item.find('.blog-tag').map((_, el) => $(el).text()).get(), ['Agentic AI', 'R&D', 'A|B, "C"'])
   assert.deepEqual([item.find('.day').text(), item.find('.month').text(), item.find('.year').text()], ['31', 'Dez', '2025'])
   assert.equal(item.find('.blog-link').text(), 'Artikel lesen')
   assert.equal($('.blog-item').first().find('.blog-link').text(), 'Read the article')
@@ -70,11 +70,14 @@ function filterWith(html, chosen) {
 test('#251 AC: the filter shows exactly the posts that carry the chosen tag', () => {
   const html = index()
   const $ = cheerio.load(html)
-  assert.deepEqual($('.filter-btn').map((_, b) => $(b).attr('data-filter')).get(), ['all', 'AI', 'Agentic AI', 'R&D'])
+  assert.deepEqual($('.filter-btn').map((_, b) => $(b).attr('data-filter')).get(), ['all', 'AI', 'Agentic AI', 'A|B, "C"', 'R&D'])
   // "AI" is part of the name "Agentic AI", but another tag.
   assert.deepEqual(filterWith(html, 'AI'), ['blog/a-same-day.html', 'blog/b-same-day.html'])
   assert.deepEqual(filterWith(html, 'Agentic AI'), ['blog/old.html'])
   assert.deepEqual(filterWith(html, 'R&D'), ['blog/old.html'])
+  // A name may hold any character, a separator included.
+  assert.deepEqual(filterWith(html, 'A|B, "C"'), ['blog/old.html'])
+  assert.deepEqual(filterWith(html, 'A'), [])
   assert.equal(filterWith(html, 'all').length, 3)
 })
 
@@ -97,7 +100,7 @@ test('#251 AC: the feed is well-formed for titles with & and quotes, and each en
   assert.equal(entry.find('id').text(), 'https://rdmueller.github.io/pages/blog/old.html')
   assert.equal(entry.find('link').attr('href'), 'https://rdmueller.github.io/pages/blog/old.html')
   assert.equal(entry.find('updated').text(), '2025-12-31T00:00:00Z')
-  assert.deepEqual(entry.find('category').map((_, el) => $(el).attr('term')).get(), ['Agentic AI', 'R&D'])
+  assert.deepEqual(entry.find('category').map((_, el) => $(el).attr('term')).get(), ['Agentic AI', 'R&D', 'A|B, "C"'])
   // The content is HTML inside XML: escaped once for each.
   const content = cheerio.load(entry.find('content').text())
   assert.equal(content('p').first().text(), 'Was es "ist" & <warum>.')
@@ -119,5 +122,19 @@ test('#251 AC: index and feed of the repository list every post of the blog, and
   for (const img of $('.blog-item img').get()) assert.ok(fs.existsSync(path.join(REPO, 'pages', $(img).attr('src'))), $(img).attr('src'))
   const feed = cheerio.load(xml, { xml: true })
   assert.deepEqual(feed('entry > id').map((_, el) => feed(el).text()).get(), blog.map((p) => `https://rdmueller.github.io/pages/blog/${p.slug}.html`))
-  assert.doesNotMatch(xml, /&(?!amp;|lt;|gt;|quot;|#39;)/)
+  assert.doesNotMatch(xml, /&(?!amp;|lt;|gt;|quot;)/)
+})
+
+test('#251: without posts the index offers only "Alle" and the feed has no entry', () => {
+  const $ = cheerio.load(index([]))
+  assert.deepEqual($('.filter-btn').map((_, b) => $(b).attr('data-filter')).get(), ['all'])
+  assert.equal($('.blog-item').length, 0)
+  const feed = cheerio.load(renderFeed([]), { xml: true })
+  assert.equal(feed('entry').length, 0)
+  assert.equal(feed('feed > updated').text(), '1970-01-01T00:00:00Z')
+})
+
+test('#251: an image outside the LinkedIn pictures, an SVG too, is shown as it is', () => {
+  const $ = cheerio.load(index([post({ image: 'images/blog/a.svg' })], () => true))
+  assert.equal($('.blog-item img').attr('src'), '../images/blog/a.svg')
 })

@@ -27,9 +27,9 @@ function renderItem(post, hasFile) {
   const [year, month, day] = post.date.split('-')
   const href = `blog/${post.slug}.html`
   const tags = post.tags.map((tag) => `<span class="blog-tag">${escapeHtml(tag)}</span>`).join('')
-  // "|" separates the tags: a tag may contain a blank, and the filter compares whole names.
+  // The tags as JSON: a name may contain any character, and the filter compares whole names.
   return `
-                <article class="blog-item" data-tags="${escapeHtml(post.tags.join('|'))}" lang="${escapeHtml(post.lang)}">
+                <article class="blog-item" data-tags="${escapeHtml(JSON.stringify(post.tags))}" lang="${escapeHtml(post.lang)}">
                     <div class="blog-icon">
                         <img src="../${escapeHtml(thumbOf(post.image, hasFile))}" alt="" loading="lazy" width="240" height="160">
                     </div>
@@ -118,7 +118,7 @@ ${renderFooter('', year)}
                 e.target.classList.add('active');
                 const filter = e.target.getAttribute('data-filter');
                 items.forEach(item => {
-                    const shown = filter === 'all' || item.dataset.tags.split('|').includes(filter);
+                    const shown = filter === 'all' || JSON.parse(item.dataset.tags).includes(filter);
                     item.style.display = shown ? '' : 'none';
                 });
             });
