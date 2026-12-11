@@ -29,7 +29,9 @@ baseline in `invariants/baseline/` that lists the pages known to violate it.
 | INV-03 | Pages contact only hosts the privacy policy names |
 | INV-04 | Every indexable page carries complete metadata: canonical address, description, `og:image` that exists, JSON-LD that parses, exactly one `<h1>`; the index and the posts of Ralf's Corner offer the feed |
 | INV-05 | A page names its language (`de` or `en`), and its menu bar and footer speak it; a word of the other language carries `lang` |
+| INV-06 | A page stays within its budgets: 500 kB of images loaded at once, 300 kB for the link preview, 30 kB of scripts. What a browser really loads on a first visit measures `tests/site/images.test.mjs` |
 | INV-07 | No broken internal link or anchor, valid HTML (a small rule set of html-validate) |
+| INV-08 | Every class a page uses has a rule (in a style sheet of the page or its own `<style>`), or a script of the page names it |
 
 ### INV-01: content without JavaScript
 
