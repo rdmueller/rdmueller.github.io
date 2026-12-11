@@ -11,7 +11,7 @@ LinkedWild ist ein fiktives Tier-Social-Network, eingebettet in die statische We
 * **Elfi's Corner** — Posts aus Sicht einer Ragdoll-Katze
 * **Ralf's Corner** — Ralfs Blog-Posts über Software-Architektur und GenAI
 
-Fünf Tier-Charaktere kommentieren unter den Posts. Die Kommentare sind Inhalt der Seite; Besucher kommentieren nicht auf der Website (ADR-002 in `docs/adr/`).
+Fünf Tier-Charaktere und gelegentlich der Autor („The Hooman“) kommentieren unter den Posts. Die Kommentare sind Inhalt der Seite; Besucher kommentieren nicht auf der Website (ADR-002 in `docs/adr/`).
 
 === Qualitätsziele
 
@@ -42,11 +42,11 @@ Fünf Tier-Charaktere kommentieren unter den Posts. Die Kommentare sind Inhalt d
 |===
 | Randbedingung | Beschreibung
 
-| Static-First | Alle Inhalte direkt im HTML. JavaScript nur zur Anreicherung.
+| Static-First | Alle Inhalte direkt im HTML. JavaScript nur zur Anreicherung, nicht für Kommentare.
 | GitHub Pages | Hosting ohne Backend, kein serverseitiger Code.
-| Keine Frameworks | Vanilla HTML + CSS + JS. Kein React, Vue, Build-System.
+| Keine Frameworks | Vanilla HTML + CSS + JS. Kein React, kein Vue. Kleine Node-Scripts erzeugen abgeleitete Teile der Seiten.
 | Max 500 Zeilen | Einzelne Dateien sollen 500 Zeilen nicht überschreiten.
-| Bestehende Struktur | ~46 Blog-Posts, 6 Elfi-Posts, CSS in `css/style.css`, JS in `js/`.
+| Bestehende Struktur | 101 Posts unter `pages/blog/` (Stand Dezember 2026), CSS in `css/style.css`, JS in `js/`.
 |===
 
 == 3. Kontextabgrenzung
@@ -101,7 +101,7 @@ System_Boundary(website, "rdmueller.github.io") {
     Container(render, "scripts/render-comments.mjs", "Node.js, Build", "Rendert die Kommentare in die Seite; --check für CI")
     Container(commentsjson, "content/comments/<slug>.json", "JSON", "Kommentare eines Posts mit Likes und Replies")
     Container(characters, "data/characters.json", "JSON", "Name, Rolle und Avatar der Charaktere")
-    Container(avatars, "images/blog/elfi/", "PNG", "Avatare: Elfi, Lala, Peter, Madame, Ringo")
+    Container(avatars, "images/", "PNG, JPG", "Avatare: Elfi, Lala, Peter, Madame, Ringo (images/blog/elfi/), Ralf (images/ralf-mueller.jpg)")
 }
 
 Rel(visitor, html, "GET")

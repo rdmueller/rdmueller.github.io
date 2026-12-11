@@ -4,7 +4,7 @@
 == Status
 
 Accepted.
-Supersedes ADR-1 (hybrid comment system), ADR-2 (comments in JSON, rendered by JavaScript) and ADR-3 (giscus) in `docs/arc42/linkwild.adoc`.
+Supersedes ADR-1 (hybrid comment system) and ADR-3 (giscus) in `docs/arc42/linkwild.adoc`, and of ADR-2 the rendering by JavaScript; JSON stays the source.
 
 == Context
 
@@ -15,7 +15,7 @@ That had four costs:
 
 * Without JavaScript a post showed no comments. Search engines and LLMs saw none (invariant INV-01).
 * Every page view told GitHub the reader's IP address and the page. The privacy policy had to explain it.
-* The same comment lived in two places, the discussion and the seed file. On 2026-12-11 15 posts had comments only in Discussions and 27 only in the file.
+* The same comment lived in two places, the discussion and the seed file. On 2026-12-11 15 posts had comments only in Discussions and 28 only in the file.
 * An hourly workflow committed `data/discussions.json` to keep the mapping current.
 
 Readers did not use the channel: of 190 comments in Discussions, 187 came from the account that posts for the characters and three from the owner.
@@ -69,6 +69,8 @@ Negative:
 * Readers cannot comment on the site. They answer where the post is announced, for example on LinkedIn.
 * A changed comments file needs `node scripts/render-comments.mjs` before the commit. CI says so when it was forgotten.
 * Until the pipeline generates whole pages (issue #236), the script rewrites one block inside hand-written pages.
+* The text versions in `text/` do not carry the comments yet. They were stale before this change and are rebuilt with the pipeline (issue #236).
+* Where a post had a discussion, readers saw the character's default role and no likes. They now see what the file says: likes and a role given for that comment.
 
 == Verification
 

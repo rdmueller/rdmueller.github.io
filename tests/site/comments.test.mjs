@@ -73,6 +73,7 @@ for (const slug of ['eichhorsts-principle', 'silent-substitution']) {
   })
 }
 
+// With JavaScript on, INV-03 (npm run check:hosts) watches every page for foreign hosts.
 test('#256 AC: the browser asks only this site, and for no comments file or script', async () => {
   const { asked } = await visit('eichhorsts-principle')
   assert.ok(asked.length > 0)

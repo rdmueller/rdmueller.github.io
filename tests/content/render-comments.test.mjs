@@ -75,6 +75,50 @@ test('#256: text is escaped; a blank line starts a new paragraph', () => {
   assert.deepEqual($('.comment p').map((_, p) => $(p).text()).get(), ['a <script>alert(1)</script> & "b"', 'second'])
 })
 
+test('#256: name, role, avatar and likes are escaped like the text', () => {
+  const hostile = { evil: { id: 'evil', name: 'A & <b>B</b>', role: 'R "q" <i>', avatar: 'x.png" onerror="alert(1)' } }
+  const html = renderSection([{ author: 'evil', text: 'Fish & chips', likes: ['<u>L</u> & "M"'] }], hostile)
+  assert.ok(html.includes('<strong class="comment-author">A &amp; &lt;b&gt;B&lt;/b&gt;</strong>'))
+  assert.ok(html.includes('<span class="comment-role">R &quot;q&quot; &lt;i&gt;</span>'))
+  assert.ok(html.includes('src="../../x.png&quot; onerror=&quot;alert(1)"'))
+  assert.ok(html.includes('<p>Fish &amp; chips</p>'))
+  assert.ok(html.includes('&lt;u&gt;L&lt;/u&gt; &amp; &quot;M&quot; liked this'))
+  assert.ok(!/onerror="/.test(html))
+})
+
+test('#256: a single line break stays a line break; name and role are separate words', () => {
+  const html = renderSection([{ author: 'elfi', text: 'one\ntwo' }], CHARACTERS)
+  assert.ok(html.includes('<p>one<br>two</p>'))
+  assert.equal(cheerio.load(html)('.comment-header').text(), 'Elfi Wang Author')
+})
+
+test('#256: the block has the heading and a decorative avatar with fixed size', () => {
+  const html = renderSection(COMMENTS.slice(1), CHARACTERS, '  ')
+  assert.equal(html, `  <section class="comments-section" id="linkedwild-comments">
+      <h2>LinkedWild</h2>
+      <div class="comments-list" id="character-comments">
+          <div class="comment">
+              <div class="comment-avatar"><img src="../../images/blog/elfi/avatar-ringo.png" alt="" width="40" height="40" loading="lazy"></div>
+              <div class="comment-body">
+                  <div class="comment-header"><strong class="comment-author">Ringo</strong> <span class="comment-role">Squirrel</span></div>
+                  <p>Second.</p>
+              </div>
+          </div>
+      </div>
+  </section>`)
+})
+
+test('#256: a character id is no property of Object: "constructor" is unknown', () => {
+  assert.throws(() => renderSection([{ author: 'constructor', text: 'x' }], CHARACTERS), /unknown character "constructor"/)
+})
+
+test('#256: a page the script cannot own fails instead of being half rewritten', () => {
+  const section = PAGE.match(/ +<section[\s\S]*<\/section>\n\n/)[0]
+  assert.throws(() => applyComments(PAGE.replace(section, section + section), COMMENTS, CHARACTERS), /more than one comments block/)
+  assert.throws(() => applyComments(PAGE.replace('<h2>LinkedWild</h2>', '<section><h2>x</h2></section>'), COMMENTS, CHARACTERS), /<section> inside/)
+  assert.throws(() => applyComments(PAGE + '<footer class="article-footer"></footer>', COMMENTS, CHARACTERS), /more than one article footer/)
+})
+
 test('#256: an unknown character and a page without article footer fail by name', () => {
   assert.throws(() => applyComments(PAGE, [{ author: 'nobody', text: 'x' }], CHARACTERS), /unknown character "nobody"/)
   assert.throws(() => applyComments('<p>no footer</p>', COMMENTS, CHARACTERS), /article-footer/)

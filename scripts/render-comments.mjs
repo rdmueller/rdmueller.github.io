@@ -23,6 +23,7 @@ const PAGES_DIR = 'pages/blog'
 const TO_ROOT = '../../'
 
 const SECTION = /[ \t]*<section class="comments-section"[\s\S]*?<\/section>\n*/
+const count = (text, pattern) => (text.match(pattern) ?? []).length
 const FOOTER = /^([ \t]*)<footer class="article-footer">/m
 
 const escape = (text) => String(text)
@@ -33,7 +34,7 @@ const paragraphs = (text, indent) => text.split(/\n\s*\n/).map((part) => part.tr
   .map((part) => `${indent}<p>${escape(part).replace(/\n/g, '<br>')}</p>`).join('\n')
 
 function renderComment(comment, characters, indent, isReply) {
-  const character = characters[comment.author]
+  const character = Object.hasOwn(characters, comment.author) ? characters[comment.author] : null
   if (!character) throw new Error(`unknown character "${comment.author}"`)
   const role = comment.role ?? character.role
   const likes = (comment.likes ?? []).length
@@ -42,7 +43,7 @@ function renderComment(comment, characters, indent, isReply) {
   return `${indent}<div class="comment${isReply ? ' comment-reply' : ''}">
 ${indent}    <div class="comment-avatar"><img src="${TO_ROOT}${escape(character.avatar)}" alt="" width="40" height="40" loading="lazy"></div>
 ${indent}    <div class="comment-body">
-${indent}        <div class="comment-header"><strong class="comment-author">${escape(character.name)}</strong><span class="comment-role">${escape(role)}</span></div>
+${indent}        <div class="comment-header"><strong class="comment-author">${escape(character.name)}</strong> <span class="comment-role">${escape(role)}</span></div>
 ${paragraphs(comment.text, `${indent}        `)}${likes}
 ${indent}    </div>
 ${indent}</div>`
@@ -66,7 +67,13 @@ ${indent}</section>`
 
 /** The page with its comments block replaced, added or removed. Everything else stays as it is. */
 export function applyComments(html, comments, characters) {
+  // The script owns exactly one block of a known shape. Anything else is a page to repair by hand.
+  if (count(html, /class="comments-section"/g) > 1) throw new Error('more than one comments block')
+  if (count(html, /class="article-footer"/g) > 1) throw new Error('more than one article footer')
+  const block = html.match(SECTION)
+  if (block && count(block[0], /<section\b/g) > 1) throw new Error('a <section> inside the comments block')
   const without = html.replace(SECTION, '')
+  if (without.includes('class="comments-section"')) throw new Error('a comments block the script cannot read')
   if (!comments?.length) return without
   const footer = without.match(FOOTER)
   if (!footer) throw new Error('no <footer class="article-footer"> to put the comments above')
