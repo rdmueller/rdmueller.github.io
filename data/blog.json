@@ -61,8 +61,6 @@
     "url": "blog/plotbot-kit.html",
     "tags": [
       "Maker",
-      "3D Printing",
-      "ESP32",
       "Claude Code",
       "Agentic Coding"
     ]
@@ -139,7 +137,6 @@
     "excerpt": "Claude Code compacts its context on its own only when the window runs full. Inside Herdr it typed /compact into its own terminal pane, picked the moment itself, and came back saying 'back again'.",
     "tags": [
       "Claude Code",
-      "Herdr",
       "Agentic Coding"
     ],
     "icon": "images/blog/linkedin/agent-compacts-itself.png",
@@ -216,7 +213,7 @@
     "tags": [
       "GenAI",
       "Agentic Coding",
-      "3D Printing"
+      "Maker"
     ],
     "icon": "images/blog/linkedin/drawing-robot.png",
     "url": "blog/drawing-robot.html"

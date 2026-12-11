@@ -62,8 +62,6 @@
         <link rel="alternate" href="https://rdmueller.github.io/pages/blog/plotbot-kit.html" />
         <summary>Nach rund 40 Tagen mit Claude Code gibt es einen Zwischenstand, den man anfassen kann: PlotBot, ein Zeichenroboter zum Selberbauen. Das CAD-Modell ist OpenSCAD-Code, die Firmware läuft auf einem ESP32, aus dem Handbuch wird ein Buch. Ob die Vermarktung funktioniert, entscheidet sich jetzt.</summary>
         <category term="Maker" />
-        <category term="3D Printing" />
-        <category term="ESP32" />
         <category term="Claude Code" />
         <category term="Agentic Coding" />
         <content type="html">&lt;p&gt;Nach rund 40 Tagen mit Claude Code gibt es einen Zwischenstand, den man anfassen kann: PlotBot, ein Zeichenroboter zum Selberbauen. Das CAD-Modell ist OpenSCAD-Code, die Firmware läuft auf einem ESP32, aus dem Handbuch wird ein Buch. Ob die Vermarktung funktioniert, entscheidet sich jetzt.&lt;/p&gt;&lt;p&gt;&lt;a href="https://rdmueller.github.io/pages/blog/plotbot-kit.html"&gt;Artikel lesen&lt;/a&gt;&lt;/p&gt;</content>
@@ -130,7 +128,6 @@
         <link rel="alternate" href="https://rdmueller.github.io/pages/blog/agent-compacts-itself.html" />
         <summary>Claude Code compacts its context on its own only when the window runs full. Inside Herdr it typed /compact into its own terminal pane, picked the moment itself, and came back saying 'back again'.</summary>
         <category term="Claude Code" />
-        <category term="Herdr" />
         <category term="Agentic Coding" />
         <content type="html">&lt;p&gt;Claude Code compacts its context on its own only when the window runs full. Inside Herdr it typed /compact into its own terminal pane, picked the moment itself, and came back saying 'back again'.&lt;/p&gt;&lt;p&gt;&lt;a href="https://rdmueller.github.io/pages/blog/agent-compacts-itself.html"&gt;Artikel lesen&lt;/a&gt;&lt;/p&gt;</content>
     </entry>
@@ -195,7 +192,7 @@
         <summary>My vacation project: a 3D printed drawing robot with an LLM on top. Claude built the simulator, designed every part in OpenSCAD, planned the fit test and watched the print through my webcams. I ran the printer and made the calls.</summary>
         <category term="GenAI" />
         <category term="Agentic Coding" />
-        <category term="3D Printing" />
+        <category term="Maker" />
         <content type="html">&lt;p&gt;My vacation project: a 3D printed drawing robot with an LLM on top. Claude built the simulator, designed every part in OpenSCAD, planned the fit test and watched the print through my webcams. I ran the printer and made the calls.&lt;/p&gt;&lt;p&gt;&lt;a href="https://rdmueller.github.io/pages/blog/drawing-robot.html"&gt;Artikel lesen&lt;/a&gt;&lt;/p&gt;</content>
     </entry>
     <entry>

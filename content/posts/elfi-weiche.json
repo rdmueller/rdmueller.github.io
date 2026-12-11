@@ -5,9 +5,8 @@
   "date": "2026-04-18",
   "lang": "en",
   "tags": [
-    "Elfi's Corner",
     "Digital Independence",
-    "ADR"
+    "Software Architecture"
   ],
   "image": "images/blog/elfi/elfi-weiche.png",
   "imageAlt": "Digital Independence: A Cat's Decision",
