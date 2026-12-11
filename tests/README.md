@@ -101,6 +101,11 @@ text, the body, the tags (from `data/tags.json`), and the image where none was
 given. `npm run validate` and the build refuse a post that still carries one.
 A post has no comments file until its first comment.
 
+A pull request that only adds or edits posts gets the label `post`. CI then
+refuses any file outside of `content/posts/`, `content/comments/`, `images/`,
+`data/tags.json` and `pages/elfi.html` (`tests/invariants/post-scope.mjs`).
+The rules for agents are in `CLAUDE.md`, the steps in `.claude/skills/add-post/`.
+
 A post of Elfi's Corner (`--series elfi`) has a slug that begins with `elfi-`; its
 image goes to `images/blog/elfi/`, without thumbnail. `pages/elfi.html` is
 written by hand: link the new post there.
