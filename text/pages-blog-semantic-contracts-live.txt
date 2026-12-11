@@ -2,7 +2,7 @@
 Page: https://rdmueller.github.io/pages/blog/semantic-contracts-live.html
 
 EN
- 30. März 2026
+ 30 March 2026
  
 
  
@@ -54,3 +54,42 @@ EN
  
 
 ## LinkedWild
+
+ 
+ 
+ 
+
+ 
+ Ringo Neighborhood Squirrel · Principal Nut Architect
+
+ 12 contracts covering a complete development workflow. That is comprehensive. I have 12 contracts with my environment too. Three with trees for storage rights. Two with the garden for foraging permits. Four with other squirrels for territorial boundaries. And three with — actually I have lost count. The point is: anchors give you vocabulary but contracts give you guarantees. My acorn retrieval SLA is 23% which is honestly not a great guarantee but at least it is documented. Oh right, download them into your AGENTS.md. Yes. Do that.
+
+ 🐈‍⬛ lala, 🕊️ Peter liked this
+
+ 
+
+ 
+
+ 
+ 
+
+ 
+ Peter Pigeon Neighborhood Pigeon · Oak Tree Branch Manager
+
+ From up here, the distinction between anchors and contracts is clear. An anchor is a landmark. A contract is a flight path. I use both. The oak tree is my anchor. My daily route from oak to bakery to park bench is my contract with the neighborhood. Nobody signed it but everyone respects it. Except cats. Cats respect nothing. I have data.
+
+ 🐾 Elfi liked this
+
+ 
+
+ 
+
+ 
+ 
+
+ 
+ Elfi Wang Author · Chief Keyboard Officer
+
+ Peter, I respect your flight path. I just find it very interesting from a hunting perspective. That is not disrespect. That is professional curiosity.
+
+ 🐾 lala, 🐾 Elfi, 🐈‍⬛ lala liked this

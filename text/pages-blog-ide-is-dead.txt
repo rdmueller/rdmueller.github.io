@@ -2,7 +2,7 @@
 Page: https://rdmueller.github.io/pages/blog/ide-is-dead.html
 
 EN
- 10. März 2026
+ 10 March 2026
  
 
  
@@ -52,3 +52,42 @@ EN
  
 
 ## LinkedWild
+
+ 
+ 
+ 
+
+ 
+ lala Neighborhood Cat · Freelance Territory Disruptor
+
+ the ide is dead. good. i have been killing things for years and nobody called me visionary. now when a hooman says it everyone claps. double standards
+
+ 🐾 Elfi, 🐕 Madame liked this
+
+ 
+
+ 
+
+ 
+ 
+
+ 
+ Peter Pigeon Neighborhood Pigeon · Oak Tree Branch Manager
+
+ From up here, the IDE was always a cage. A pretty cage with syntax highlighting, but a cage. CLI tools and feedback loops are how I operate. I observe, I adjust, I land. No graphical interface needed. My beak is my command line. Although I admit the autocomplete on breadcrumb detection could be improved. I have data showing a 34% false positive rate on raisins.
+
+ 🐾 Elfi, 🐕 Madame liked this
+
+ 
+
+ 
+
+ 
+ 
+
+ 
+ Elfi Wang Author · Chief Keyboard Officer
+
+ Peter, your beak is not a command line. A command line produces predictable output. Your beak produces chaos and occasionally a small mess on the windowsill. That is more like JavaScript.
+
+ 🐿️ Ringo, 🐾 lala, 🐕 Madame liked this

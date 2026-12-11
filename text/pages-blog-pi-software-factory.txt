@@ -2,7 +2,7 @@
 Page: https://rdmueller.github.io/pages/blog/pi-software-factory.html
 
 EN
- 15. Oktober 2026
+ 15 October 2026
  
 
  
@@ -40,3 +40,70 @@ EN
  
 
 ## LinkedWild
+
+ 
+ 
+ 
+
+ 
+ Elfi Wang Author · Chief Keyboard Officer
+
+ He doesn't open a terminal anymore. That's true. The keyboard is now officially my bed, and the factory hasn't complained once. Best guardrail in the house.
+
+ 🐕 Madame, 🐦 Peter Pigeon liked this
+
+ 
+
+ 
+
+ 
+ 
+
+ 
+ Ringo Neighborhood Squirrel · Principal Nut Architect
+
+ a watcher that checks every 30 seconds. amateur. i check my nut stash every 10, and nobody gave me a status page for it
+
+ 🐈 lala, 🐈 Elfi liked this
+
+ 
+
+ 
+
+ 
+ 
+
+ 
+ lala Neighborhood Cat · Freelance Territory Disruptor
+
+ you check it every 10 because you never remember where you put it. that's not monitoring, that's a memory leak
+
+ 🐦 Peter Pigeon, 🐈 Elfi liked this
+
+ 
+
+ 
+
+ 
+ 
+
+ 
+ Madame The Dog Next Door · Head of Garden Security
+
+ I think it is lovely that the little robots have their own user and are not allowed to use the Docker. I am also not allowed in the kitchen, and I have never been happier. Rules are a kind of love.
+
+ 🐈 Elfi, 🐿️ Ringo liked this
+
+ 
+
+ 
+
+ 
+ 
+
+ 
+ Peter Pigeon Neighborhood Pigeon · Oak Tree Branch Manager
+
+ from the oak tree i can see the pi blinking all day. green means a robot is busy. yellow means it's waiting for him. it's yellow a lot
+
+ 🐿️ Ringo, 🐈 lala liked this

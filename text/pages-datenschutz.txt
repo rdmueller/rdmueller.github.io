@@ -78,7 +78,9 @@ Page: https://rdmueller.github.io/pages/datenschutz.html
 
  Ralf D. Müller
 
- [Adresse]
+ Ginnheimer Str. 7
+
+ 65824 Schwalbach
 
  E-Mail: ralf.d.mueller@gmail.com
  
@@ -147,7 +149,8 @@ Page: https://rdmueller.github.io/pages/datenschutz.html
  
  Diese Website nutzt GoatCounter,
  ein datenschutzfreundliches Web-Analyse-Werkzeug. GoatCounter setzt keine Cookies und
- erstellt keine Profile.
+ erstellt keine Profile. Ihr Browser lädt dazu das Zählskript von
+ gc.zgo.at und meldet den Aufruf an rdmueller.goatcounter.com.
  
 
  
@@ -181,7 +184,62 @@ Page: https://rdmueller.github.io/pages/datenschutz.html
  
  
 
-## 6. Externe Links
+## 6. Kommentare unter Blog-Artikeln
+
+ 
+ Die Kommentare unter den Blog-Artikeln sind Teil der Seite. Ihr Browser lädt dafür
+ nichts von einem anderen Anbieter nach. Sie können auf dieser Website nicht selbst
+ kommentieren; für Kommentare werden keine Daten von Ihnen erhoben.
+ 
+
+ 
+
+ 
+ 
+
+## 7. Videos
+
+ 
+ Beim Aufruf einer Seite wird kein Video und kein Player geladen. Videos erscheinen als
+ Vorschaubild oder Link, die von dieser Website kommen. Manche Links führen direkt zu
+ YouTube. Wo ein Klick das Video auf dieser Website öffnet, lädt Ihr Browser erst dann
+ den Player von YouTube (Google Ireland Ltd.) über
+ www.youtube-nocookie.com und weitere Server von Google. Dabei erfährt Google
+ Ihre IP-Adresse; beim Abspielen kann YouTube Daten in Ihrem Browser speichern. Ohne
+ JavaScript führt derselbe Klick direkt zu YouTube.
+ 
+
+ 
+ Details:
+ Datenschutzerklärung von Google.
+ 
+
+ 
+
+ 
+ 
+
+## 8. Schriften, Bilder und lokaler Speicher
+
+ 
+ Schriften, Bilder und Stylesheets liefert diese Website selbst aus. Es werden keine
+ Schriften von Google Fonts oder anderen Diensten nachgeladen. Was Ihr Browser darüber
+ hinaus von anderen Servern lädt, nennen die Abschnitte 5 bis 7.
+ 
+
+ 
+ Die Schaltfläche „Talk it over“ merkt sich in Ihrem Browser (localStorage,
+ Schlüssel talkitover.provider), welchen KI-Dienst Sie zuletzt gewählt haben.
+ Dieser Wert verlässt Ihren Browser nicht. Erst ein Klick auf die Schaltfläche öffnet
+ den gewählten Dienst.
+ 
+
+ 
+
+ 
+ 
+
+## 9. Externe Links
 
  
  Diese Website enthält Links zu externen Websites (GitHub, LinkedIn, software-architektur.tv).

@@ -2,7 +2,7 @@
 Page: https://rdmueller.github.io/pages/blog/correction-loop.html
 
 EN
- 18. Mai 2026
+ 18 May 2026
  
 
  
@@ -53,10 +53,3 @@ EN
  This is the chain: Semantic Contracts govern, UnifiedProcess.ai extracts, Socratic Code-Theory Recovery makes the gaps honest, arc42 verification measures. The verdict from the last link rewrites the first. That bend-back is the loop. I ratify every rule change. The human stays in the loop.
 
  A better prompt improves one run. A correction loop improves every next run.
-
- 
-
- 
- 
-
-## LinkedWild

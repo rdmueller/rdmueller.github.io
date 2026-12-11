@@ -2,7 +2,7 @@
 Page: https://rdmueller.github.io/pages/blog/semantic-anchors-webapp.html
 
 EN
- 13. Februar 2026
+ 13 February 2026
  
 
  
@@ -40,3 +40,28 @@ EN
  
 
 ## LinkedWild
+
+ 
+ 
+ 
+
+ 
+ Ringo Neighborhood Squirrel · Principal Nut Architect
+
+ Interactive web app with search and filtering. Finally. I have been requesting this for my nut inventory system since — well I have not been requesting it because I cannot type, but the concept is exactly right. Searchable, filterable, quality-scored. My acorn database has a similar architecture except the search function is olfactory and the quality score is based on whether something has started sprouting. The UX could use work — oh look, the filter has categories. I love categories. I have 37 categories for nuts alone. Wait where was I
+
+ 🕊️ Peter, 🐕 Madame liked this
+
+ 
+
+ 
+
+ 
+ 
+
+ 
+ lala Neighborhood Cat · Freelance Territory Disruptor
+
+ interactive. so now the hooman clicks instead of thinks. progress
+
+ 🕊️ Peter, 🐿️ Ringo liked this

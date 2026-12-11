@@ -69,7 +69,13 @@ from its content files in `content/posts/`: the record `<slug>.json`, the body
 `<slug>.html` (the blocks between hero and comments) and, where a post needs
 styles of its own, `<slug>.css`. Every other file is copied as it is.
 
-Transition: GitHub Pages still serves the branch, so a generated page is
+The build also generates the blog index and the feed (`scripts/site/blog-index.mjs`)
+and what follows from the pages (`scripts/site/derived.mjs`): `sitemap.xml`,
+the text versions in `text/` and the TalkItOver button between the two markers
+of `index.html`. The folder `text/` belongs to the build: a file there that the
+build no longer generates is removed by `--sync` and reported by `--check`.
+
+Transition: the checks still run on the repository, so a generated file is
 committed as well. After a change to a record, a body or the layout run
 `node scripts/build-site.mjs --sync`; CI fails with `--check` otherwise. Edit
 the content files, never the generated page.

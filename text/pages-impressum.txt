@@ -6,14 +6,14 @@ Page: https://rdmueller.github.io/pages/impressum.html
  
  
 
-## Angaben gemäß § 5 TMG
+## Angaben gemäß § 5 DDG
 
  
  Ralf D. Müller
 
- [Straße und Hausnummer]
+ Ginnheimer Str. 7
 
- [PLZ Ort]
+ 65824 Schwalbach
  
 
  
@@ -32,12 +32,14 @@ Page: https://rdmueller.github.io/pages/impressum.html
  
  
 
-## Verantwortlich für den Inhalt nach § 55 Abs. 2 RStV
+## Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV
 
  
  Ralf D. Müller
 
- [Adresse wie oben]
+ Ginnheimer Str. 7
+
+ 65824 Schwalbach
  
 
  

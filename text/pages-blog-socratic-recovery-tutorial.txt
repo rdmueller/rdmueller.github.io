@@ -2,7 +2,7 @@
 Page: https://rdmueller.github.io/pages/blog/socratic-recovery-tutorial.html
 
 EN
- 21. Mai 2026
+ 21 May 2026
  
 
  
@@ -222,10 +222,3 @@ deferred gap. Then re-run the traceability check.
  Socratic Code-Theory Recovery does not turn a legacy codebase into a documented one. It turns an undocumented codebase into a documented one plus a short, precise list of what only a human can still answer. That list is the part worth paying for.
 
  The output of this run is public, so you can read the real thing rather than take the walkthrough's word for it. The recovered documentation for Mistral Vibe is a browsable site: the PRD and specification, the twelve arc42 chapters, the four ADRs, the Question Tree, and the three review reports. Behind it, in the source repository, sit the two Phase 1 artifacts the site is built from, the Question Tree and the handoff document.
-
- 
-
- 
- 
-
-## LinkedWild

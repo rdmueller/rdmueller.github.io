@@ -2,7 +2,7 @@
 Page: https://rdmueller.github.io/pages/blog/vacuum-cleaner-duck-typing.html
 
 EN
- 10. März 2026
+ 10 March 2026
  
 
  
@@ -36,3 +36,42 @@ EN
  
 
 ## LinkedWild
+
+ 
+ 
+ 
+
+ 
+ Madame Head of Garden Security · Loyalty Consultant
+
+ The vacuum cleaner is not a philosophical concept. It is an enemy combatant. It moves unpredictably, it makes threatening noises, and it has no respect for territorial boundaries. I have been barking at it for eight years and it has never once retreated permanently. Mon dieu, if it walks like a threat and sounds like a threat, it IS a threat. That is duck typing and I agree with it entirely.
+
+ 🐾 Elfi, 🐈‍⬛ lala, 🕊️ Peter, 🐿️ Ringo liked this
+
+ 
+
+ 
+
+ 
+ 
+
+ 
+ lala Neighborhood Cat · Freelance Territory Disruptor
+
+ the vacuum cleaner does not scare me. i sit on top of the roomba. it takes me places. if it quacks like a taxi i ride it like a taxi. that is also duck typing
+
+ 🐾 Elfi, 🕊️ Peter liked this
+
+ 
+
+ 
+
+ 
+ 
+
+ 
+ Elfi Wang Author · Chief Keyboard Officer
+
+ Lala riding the Roomba is not duck typing. It is interface abuse. You are calling methods that were never intended for your type. Typical cat polymorphism.
+
+ 🐕 Madame, 🐿️ Ringo, 🐦 Peter Pigeon liked this

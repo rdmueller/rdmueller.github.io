@@ -1,630 +1,1103 @@
-# https://rdmueller.github.io/ — Bündel 5 von 8
+# https://rdmueller.github.io/ — Bündel 5 von 11
 
-> 1 Seiten im Volltext.
+> 12 Seiten im Volltext.
 
-# Socratic Code-Theory Recovery: A Method for LLM-Assisted Brownfield Onboarding
-Page: https://rdmueller.github.io/pages/blog/socratic-code-theory-recovery.html
+# Review the Review: Mini ATAM with a Coding Agent
+Page: https://rdmueller.github.io/pages/blog/mini-atam-review.html
 
 EN
- 14. Mai 2026
+ 23 March 2026
  
 
  
 
-# Socratic Code-Theory Recovery: A Method for LLM-Assisted Brownfield Onboarding
+# Review the Review: Mini ATAM with a Coding Agent
 
  
 
  
  
- Socratic Code-Theory Recovery in one picture: code is read, the team is asked, recovered artefacts emerge.
  
 
  
+ Last week I asked my coding agent to review its own architecture. It found three problems I had missed.
 
- Abstract. Socratic Code-Theory Recovery is a two-phase method for recovering the "theory" (in the sense of Naur, 1985) behind an existing codebase, using a Large Language Model as a structured Socratic interlocutor rather than as an oracle. The method differs from adjacent approaches (SoHF, MIND, Reversa, ArchAgent) along three axes: it is framework-anchored (arc42, Cockburn, ISO 25010, Nygard ADRs serve as decomposition heuristics), it is bounded-context-scoped (per Martinelli's AI Unified Process and Evans' DDD), and it produces dual traceability (Q-IDs to code evidence plus marked team answers). A controlled experiment using a greenfield project as its own ground truth showed that 11 targeted questions were sufficient to recover the theory of a 13 kLoC Go codebase, and that the Question Tree functions empirically as an output constraint, not only as an information-gathering device.
+ I gave it quality scenarios. Response time under 200ms for the search endpoint. The system must handle 500 concurrent users. A new developer should understand the module structure within one hour. Then I told the agent: "Check your architecture against these scenarios. Be honest."
 
- 
-
-## 1. Executive Summary
-
- The state of the art in LLM-assisted code-theory recovery splits into three lineages: prompt-pattern Socratic approaches (Chang 2023, MIND 2026, SocREval), conversational human-steering studies (SoHF at EMNLP 2024), and automated recovery pipelines (ArchAgent F1 = 0.97 for structure; Zhou et al. F1 = 0.37 for design rationale). None of these combines structural decomposition, explicit human-handoff routing, and bidirectional traceability.
-
- Socratic Code-Theory Recovery occupies this gap. Its method consists of scoping a bounded context (Phase 0), building a hierarchical Question Tree where every leaf is either [ANSWERED] with code evidence or [OPEN] with a Category and Ask role (Phase 1), routing the OPEN_QUESTIONS.adoc to humans, synthesising arc42 documentation plus ADRs plus Cockburn use cases with Q-ID traceability (Phase 2), and finally writing baseline tests against the recovered use cases. The Question Tree is decomposed using four established frameworks as heuristics, which makes the prompt remarkably compact: one prompt of roughly 70 lines produces a tree that generates around 3850 lines of correctly structured documentation.
-
- The empirical contribution is methodologically novel. Rather than evaluating against human-authored ground truth (always partial, always drifted), the method uses an LLM-documented greenfield project, discards the documentation, and measures recovery fidelity against the discarded original. A fair comparison across three approaches (Direct prompting, Socratic Question Tree only, full Two-Phase) with identical team answers shows that the Question Tree primarily acts as an output constraint: Two-Phase matches the original's 5 ADRs exactly with correct topics and status; Direct over-generates (7 ADRs, 2 hallucinated); Socratic compresses to 21 % of the original's volume with the highest Q-ID density.
-
- Three structural limitations remain. Threat modelling is not surfaced naturally by the four anchor frameworks (Direct is the only variant that produces an explicit Threat Model section), bounded-context identification can fail in Big Ball of Mud codebases, and the discipline of routing [OPEN] leaves to humans rather than letting the LLM "plausibly" fill them is socio-technical, not methodological. This report proposes a fifth anchor (STRIDE) for security, a two-stage Phase 0 for low-modularity codebases, explicit anti-pattern guards in the Phase 2 prompt, and a "Continuous Theory Externalisation" practice that generalises the method beyond brownfield onboarding.
-
- 
-
-## 2. Problem Statement
-
- In 1985 Peter Naur argued that programming is theory building: a program is the externalisation of a theory held in the developers' heads, and "the death of a program happens when the programmer team possessing its theory is dissolved" [1]. Forty years later, this observation has become operationally urgent. LLM coding agents (Claude Code, Codex, Cursor, GitHub Copilot) can modify code rapidly, but they perform best when the team's theory is available to them in some written form, typically CLAUDE.md, AGENTS.md, or an arc42 document.
-
- Brownfield projects do not have this artefact. The code exists; the theory exists only in the heads of the original team (if they are still available) or nowhere (if they have left). The naïve response, reverse-engineer the entire system into documentation before changing anything, fails for the same reason Big Upfront Design fails: it is expensive, drifts immediately, and does not target the parts of the system that actually need changing.
-
- Two empirical findings from recent literature frame the difficulty. First, structural architecture recovery via LLM agents now achieves F1 ≈ 0.97 [9], so the structural problem is largely solved. Second, design-rationale recovery from code alone caps out at F1 ≈ 0.37 [11], so the why is structurally unrecoverable from the what. Any practical method must therefore recover structure automatically, route rationale questions to humans, and preserve traceability so that recovered documentation can be audited.
-
- Socratic Code-Theory Recovery is the method this report describes. It is published as part of the Semantic Anchors project [21].
-
- 
-
-## 3. Foundations
-
- 
-
-### 3.1 Naur and the irreducibility of theory
-
- Naur's claim, building on Ryle's The Concept of Mind (1949), is that theory is "the knowledge a person must have in order not only to do certain things intelligently but also to explain them, to answer queries about them, to argue about them." A crucial corollary is that "an essential part of any program, the theory of it, is something that could not conceivably be expressed", so complete recovery is impossible in principle.
-
- Naur's pessimism has been read in two ways in the LLM era. The strong reading (Gauer, Ratfactor, 2025) is that LLMs process outputs (text, code, documentation) but not the process of theory making, so they cannot have theory and cannot recover it. The weaker reading (Goedecke, Bayer, 2025) is that LLMs can carry theory once it has been externalised by humans into structured form (CLAUDE.md, ADRs, arc42), and that the practical question is how to externalise it well. The position developed in Section 8 is closer to a Rylean operational stance: theory shows itself in successful continued development.
-
- 
-
-### 3.2 Classical program comprehension
-
- The cognitive scaffolding for any recovery method comes from program-comprehension research developed between 1979 and 1995: Brooks (top-down hypothesis-driven), Pennington (program model and situation model), Soloway and Ehrlich (plans and rules of discourse), and von Mayrhauser and Vans' integrated metamodel. Sillito et al. (TSE 2008) catalogued 44 question types programmers ask during software evolution, organised into four categories: finding focus points, expanding focus points, understanding a subgraph, and questions over groups of subgraphs [4].
-
- For this purpose, the relevant empirical bound is Xia et al.'s field study: professional developers spend about 58 % of their working time on program comprehension [24]. Any method that reduces this fraction by improving recovery quality has substantial practical value.
-
- 
-
-### 3.3 The Brownfield Paradox
-
- The Semantic Anchors project formulates the trap that motivates the method:
-
- 
- "In greenfield projects, you write the spec first and the code follows. In brownfield projects, the code already exists, but the spec often does not. The system is the specification, except nobody can read it."
-
- 
-
- 
- 
- Greenfield: spec and architecture drive tests and code.
- 
-
- 
- 
- Brownfield: PRD, Spec, and arc42 are archived or never existed. The system is the specification.
- 
-
- The temptation, to reverse-engineer the entire system into documentation before any change, is Big Upfront Documentation, with the same failure mode as Big Upfront Design. The escape is to specify only the bounded context about to be changed, and only enough of it to change it safely.
-
- 
-
-## 4. The Method
-
- 
-
- 
-
-### 4.1 The Workflow at a Glance
-
- The workflow has six steps: scope a bounded context (Phase 0), build the Question Tree with code evidence and open leaves (Phase 1), route the open leaves to the team by Ask role, synthesise documentation with Q-ID traceability (Phase 2), write baseline tests, then apply the standard spec-driven workflow for further development. Each step is described below.
-
- 
- 
- The full loop in one picture: code and tests on the right, the LLM as Socratic interlocutor with the team in the middle, recovered artefacts on the left, the dead archive below.
- 
-
- 
-
-### 4.2 Phase 0: Scope a Bounded Context
-
- The first decision is where to start. A bounded context, in Evans' sense, is a coherent slice of the domain with clear boundaries: a module, a service, a feature area, or a screen. The criterion for choosing one is operational, not architectural: pick a context that is small enough to fit in a single recovery session and has a pending change request. Skipping this phase, attempting to recover the whole system at once, is the most common reason brownfield recovery efforts fail.
-
- The LLM can assist by analysing the codebase and listing candidate bounded contexts with responsibilities, key entities, and interfaces. In healthy codebases this works well. In Big Ball of Mud codebases it may not (see Section 10.3).
-
- 
-
-### 4.3 Phase 1: The Question Tree
-
- Phase 1 is the structural core of the method. Five high-level questions about the bounded context are decomposed recursively using four Semantic Anchors as decomposition heuristics:
-
- 
- 
- BranchAnchor
-
- 
- 
- Q1 Problem and usersfree-form, the LLM elaborates
-
- Q2 SpecificationCockburn use cases (Primary Actor, Trigger, Main Success Scenario, Extensions, Postconditions)
-
- Q3 Architecturearc42 (12 sub-questions corresponding to the 12 chapters)
-
- Q4 Quality goalsISO/IEC 25010 (8 quality characteristics)
-
- Q5 Risks and technical debtfree-form, the LLM elaborates
-
- 
- 
-
- ADRs sit under Q3.9 (architecture decisions) and use Nygard's template (Context, Decision, Status, Consequences). The decomposition stops when a leaf can be answered by a single piece of code evidence or a single fact from a stakeholder.
-
- Each node gets a hierarchical Q-ID (Q1, Q1.2, Q1.2.3, …) so that the synthesised documentation in Phase 2 can cite back to the question that motivated each claim.
-
- Every leaf is classified. An [ANSWERED] leaf cites code evidence as <file>:<line> or <file>::<function>. An [OPEN] leaf specifies a Category (business-context, design-rationale, quality-goals, stakeholder-context, future-direction) and an Ask role (Product Owner, Architect, Developer, Domain Expert, Operations).
-
- 
- 
- Question Tree (excerpt under Q3 Architecture): green leaves carry code evidence, yellow leaves are routed to the team by Ask role.
- 
-
- The output of Phase 1 is two AsciiDoc files: QUESTION_TREE.adoc with the full tree and reasoning, and OPEN_QUESTIONS.adoc with only the open leaves, grouped by Ask role, each phrased to be answerable in 1 to 3 sentences.
-
- A short excerpt from QUESTION_TREE.adoc shows the format:
-
-Q3.5.1 Top-level packages
- [ANSWERED] cmd/server.go:14
- Three packages: cmd/ for entrypoints, pkg/ for the public API,
- internal/ for non-exported domain logic.
-
-Q3.5.2 Why this split?
- [OPEN] Category: design-rationale
- Ask: Architect
- Why was internal/ chosen over a flat layout? Were alternatives considered?
-
- Phase 2 will later cite Q3.5.1 as evidence for the building-block-view chapter and treat Q3.5.2 as a routed open question whose answer becomes an ADR.
-
- 
-
-### 4.4 Between Phases: Team Routing
-
- The bridge between the two LLM phases is human work. OPEN_QUESTIONS.adoc is routed by Ask role to the people who can answer. The empirical anchor for the cost of this step comes from a controlled experiment on a 13 kLoC Go codebase: 11 targeted questions were sufficient to close the gap. The questions are precise because the recursive decomposition forces them to be specific rather than vague.
-
- Typical categories that show up as [OPEN]:
-
- 
- 
- CategoryExample
-
- 
- 
- Business ContextWhy was this built? What alternatives existed?
-
- Design RationaleWhy JSONC instead of YAML? Why this library?
-
- Quality GoalsWhich quality goal has priority? What are the thresholds?
-
- Stakeholder ContextWho uses this? What is their skill level?
-
- Future DirectionWhat is planned but not yet implemented?
-
- 
- 
-
- 
-
-### 4.5 Phase 2: Synthesis with Dual Traceability
-
- Phase 2 takes the answered Question Tree plus the team's answers and produces documentation aligned to the spec-driven workflow:
-
- 
- 
-- PRD from the Q1 branch
- 
-- Cockburn use cases, CLI spec, data models, Gherkin acceptance criteria from the Q2 branch
- 
-- arc42 with all 12 chapters from the Q3 branch
- 
-- Nygard ADRs (with optional Pugh Matrix for trade-offs) from the Q3.9 branch
- 
-- Quality scenarios from the Q4 branch
- 
-- Risk register from the Q5 branch
- 
-
- Every claim in the synthesised documentation references the Q-ID that motivated it. Team-provided information is marked (team answer). This dual traceability, code evidence plus team input, both addressable by Q-ID, is the structural feature that distinguishes the method from any of the adjacent approaches.
-
- 
-
-### 4.6 Baseline Tests and Spec Reconciliation
-
- Once use cases exist, the LLM writes tests that verify the current behaviour, with each test referencing its use case ID. These tests must pass against the unchanged code; a failing baseline test means the extracted use case was wrong and must be corrected first. Without baseline tests, subsequent changes cannot distinguish between "my change broke something" and "it was already broken."
-
- Even with full documentation in place, the specification will drift from the code over time. The implementation LLM adds validation rules, security hardening, and edge cases that were not in the original spec. The fix is periodic spec reconciliation: re-run the recovery prompt against current code and diff against the existing spec. The diff reveals NEW (in code, not in spec), CHANGED (diverged), and DEAD (in spec, not in code). Three natural triggers: before a release, after a security review, before onboarding a new contributor.
-
- 
-
-## 5. State of the Art: Adjacent Approaches
-
- This section consolidates the comparison landscape as of May 2026. Four lineages are relevant.
-
- 
-
-### 5.1 Prompt-Pattern Socratic Approaches
-
- Edward Y. Chang (CCWC 2023, arXiv:2303.08769) named six Socratic moves usable as prompt templates: definition, elenchus, dialectic, maieutics, generalisation, and counterfactual reasoning [5]. These are conversational moves, not structural decompositions. MIND (Della Porta et al., MSR 2026 Registered Reports) embeds three self-questions in code-task prompts: clarify the task, identify missing information, check intermediate conclusions [8]. SocREval (Hong et al.) uses Chang's moves to make an LLM-as-judge evaluate reasoning chains. SocraticAI (Princeton, 2023) uses three role-played agents (Socrates / Theaetetus / Plato) for collaborative problem solving.
-
- All four work at the level of an individual prompt or dialogue; none of them produces an artefact comparable to a Question Tree, and none of them targets brownfield comprehension as such.
-
- 
-
-### 5.2 Conversational Human-Steering
-
- The most rigorous empirical study is SoHF (Chidambaram et al., EMNLP 2024 Findings) [6]. Expert programmers worked across GPT-4, Gemini Ultra, and Claude 3.5 Sonnet; in aggregate they succeeded on 74 % of the problems the models initially failed to solve on their own. The five named feedback stages, Definition, Elenchus, Maieutic, Dialectic, Counterfactual, map to nine concrete steering strategies.
-
- Kargupta et al. (EMNLP 2024) target Socratic code debugging with multi-turn planning and hierarchical questioning [7].
-
- Both are about steering an LLM through a single task; neither addresses recovery of an existing codebase's theory.
-
- 
-
-### 5.3 Recovery Pipelines
-
- ArchAgent (Pan et al., arXiv:2601.13007, Jan 2026) [9] combines static analysis, adaptive code segmentation, and LLM synthesis to reconstruct multi-view, business-aligned architectures. On 8 large GitHub projects, ArchAgent reaches mean F1 = 0.966 (σ = 0.025) against DeepWiki at 0.860 (σ = 0.067), paired t-test p = 0.0036. ArchAgent is excellent at structure and does not address rationale, quality goals, or stakeholder concerns.
-
- Reversa (github.com/sandeco/reversa) is the closest functional comparator. It orchestrates around a dozen specialist sub-agents (Scout, Archaeologist, Detective, Architect, Writer, Reviewer, and others) and labels outputs CONFIRMED, INFERRED, or GAP. It is heavier than Socratic Code-Theory Recovery (multi-agent orchestration, prompt-engineering complexity) and does not produce a Question Tree as a first-class artefact; the human handoff is implicit rather than structurally enforced.
-
- Ouf et al. (arXiv:2509.19587, Sep 2025) [10] report F1 ≈ 0.8 for user-story recovery on 1750 annotated C++ snippets at or below 200 NLOC, with performance degrading on longer code.
-
- Zhou et al. (arXiv:2504.20781) [11] evaluate 5 LLMs across 3 prompting strategies on 100 architecture problems for design rationale recovery: precision 0.27 to 0.28, recall 0.63 to 0.72, F1 0.35 to 0.39. This is the empirical anchor for why fully automated rationale recovery is not yet viable.
-
- 
-
-### 5.4 Practice: CLAUDE.md, AGENTS.md, arc42-copilot
-
- Outside the academic literature, a practice pattern has crystallised: agents read and write context files (CLAUDE.md for Claude Code, AGENTS.md for Codex, now stewarded by the Linux Foundation's Agentic AI Foundation) that externalise the team's understanding of the system. Anthropic's "Effective context engineering for AI agents" endorses this pattern explicitly. The awesome-arc42-copilot repository [23] provides LLM prompts aligned to the 12 arc42 sections plus the Q42 quality model.
-
- These practices answer "what artefact carries the theory" but not "how do you produce the artefact when only code exists."
-
- 
-
-## 6. Comparison: Positioning the Method
-
- 
-
-### 6.1 Comparison Matrix
-
- 
- 
- 
- Dimension
- Chang / MIND
- SoHF
- ArchAgent
- Reversa
- Socratic CTR
- 
-
- 
- 
- Targets brownfield recoverynonoyesyesyes
-
- Bounded-context scopednononopartialyes
-
- Framework-anchored decompositionnonononoyes
-
- Explicit human handoff artefactnon/anopartialyes
-
- Q-ID bidirectional traceabilitynonononoyes
-
- Resolution lognonononoyes
-
- Multi-agent orchestrationnonoyesyesoptional
-
- Empirical recovery benchmarkn/atask-onlystructural F1 0.97n/agreenfield-inversion
+ It came back with a list. The caching layer wouldn't hold under 500 concurrent users because it used in-memory state without eviction. The module structure had a circular dependency that would confuse any newcomer. And the search endpoint made two redundant database calls that would blow the latency budget.
 
- Token efficiency (output / original)n/an/afullfull21–35 %
+ This is a mini ATAM. The Architecture Tradeoff Analysis Method, developed by the SEI, is one of the most effective ways to evaluate software architecture. You define quality attribute scenarios, then systematically check whether the architecture satisfies them. It has always been powerful. It has also always been expensive. Getting the right people in a room, walking through scenarios, documenting tradeoffs. That's days of work.
 
- 
- 
-
- 
-
-### 6.2 Where the Method is Unique
-
- Three properties of Socratic Code-Theory Recovery have no exact counterpart in the literature.
-
- The first is framework-anchored decomposition. Other approaches use prompt patterns (Chang's six moves; MIND's three self-questions) or agent roles (Reversa's specialist sub-agents). Socratic Code-Theory Recovery uses four widely understood software-engineering frameworks as decomposition heuristics. The prompt that drives Phase 1 is short, under 70 lines, because arc42 already implies the 12 architectural sub-questions, ISO 25010 already implies 8 quality characteristics, and so on. The vocabulary does the work that prompt verbosity would otherwise have to do.
-
- The second is explicit human-handoff routing. Reversa labels outputs INFERRED or GAP, but the gap is a marker on a document, not an actionable artefact. Socratic Code-Theory Recovery produces OPEN_QUESTIONS.adoc, grouped by Ask role, where each question is short and specific enough for a domain expert to answer in 1 to 3 sentences. This converts the philosophical limit (Naur: theory cannot be fully expressed) into an operational workflow.
-
- The third is dual traceability. Every claim in the synthesised documentation has both a Q-ID (linking it to the question that motivated it) and, where applicable, a (team answer) marker indicating that the source is a human, not the code. This makes the documentation auditable: a reader can ask, for any claim, "where does this come from?" and the answer is in the document itself.
-
- 
-
-### 6.3 Empirical Positioning from the Fair Comparison
-
- The Fair Comparison Report [22] ran three variants, Direct prompting, Socratic (Question Tree only), and full Two-Phase, against the same codebase with identical team answers. The headline numbers:
-
- 
- 
- MetricDirectSocraticTwo-Phase
-
- 
- 
- Total lines (adoc)3,8862,4814,083
-
- Compression vs Original33 %21 %35 %
-
- ADRs735
-
- ADR topics match Originalnonoyes
-
- Q-ID references101123109
-
- Team-answer markers263550
-
- Open questions remaining000
-
- Threat model in Ch. 10yesnono
-
- 
- 
-
- Three observations.
-
- Team answers, not the structure, determine information completeness. All three approaches achieved zero remaining open questions, performance budgets, quality goal priorities, and correct competitive context. This means the recovery problem is, with respect to information, an answer-routing problem.
-
- The Question Tree constrains output, not only information. Two-Phase exactly matched the original's 5 ADRs with correct topics and status (including ADR-004 Rejected) because Phase 1 asked "which ADRs exist?" and the team answer locked in the topics. Without that constraint, the Direct approach generated 7 ADRs (2 hallucinated). This is the strongest empirical case yet for structured Socratic decomposition over free-form prompting.
-
- Volume control is real and matters. Socratic compresses to 21 % of the original's volume while keeping all essentials. For agentic downstream consumption, where the synthesised documentation later enters another LLM's context window, this is not a stylistic preference but an economic one.
-
- 
-
-## 7. Empirical Methodology: The Greenfield Inversion
-
- 
-
-### 7.1 The Problem with Conventional Ground Truth
-
- Brownfield recovery has no obvious ground truth. Human-authored documentation is typically incomplete, drifted, or both. Asking the original team to validate recovered documentation is unreliable: they cannot remember what they once knew, and confirmation bias is high. Measuring recovery "quality" against a moving or fictional target is methodologically weak.
-
- 
-
-### 7.2 The Inversion
-
- Socratic Code-Theory Recovery's evaluation uses a different reference frame. The starting point is a greenfield project where the LLM produced complete documentation as part of the spec-driven workflow. This documentation has been validated operationally: the LLM was able to continue building the software using it. By the Rylean criterion, knowing-how shows itself in successful action, the documentation carries operationally sufficient theory.
-
- The experiment then deletes the documentation, treats the remaining code as a brownfield codebase, runs the recovery method, and compares the recovered documentation against the deleted original. This avoids the moving-target problem entirely. The original was complete, drift-free, and operationally validated. The recovered version can be compared exactly.
-
- 
- 
- Greenfield inversion: the recovered artefacts (top) are compared directly against the deleted originals from the archive (bottom).
- 
-
- 
-
-### 7.3 Why This Is Stronger Than It First Looks
-
- A natural objection is "same-LLM bias": the recovery LLM might find it easier to reconstruct documentation in a style the same model previously produced. This objection is weaker than it appears, for three reasons.
-
- First, internal validity is preserved across the three approaches under comparison. Direct, Socratic, and Two-Phase all face the same potential bias. Differences between them therefore measure the structural property under test (the value of the Question Tree, the value of the two-phase split) rather than model-specific affinities.
-
- Second, the ground truth itself is better than typical human-authored alternatives. Most human-written brownfield documentation suffers from selection bias (people document what they remember), drift (the code moves and the docs do not), and the tacit-knowledge assumption (writers omit context they assume readers share). LLM-generated greenfield documentation, by construction, has section coverage from the template, is drift-free to the time of generation, and is explicit because the LLM does not assume shared context. For the purposes of "what counts as adequate theory documentation," it is arguably a better reference than typical human documentation, not a compromise.
-
- Third, the operational test underlying the greenfield project is the strongest evidence available. If the LLM successfully continues development using its own documentation, then in a Rylean sense the documentation carries the theory. Anything stronger, "but it might not capture the real theory", presupposes a non-operational notion of theory that Ryle (and arguably Naur) reject.
-
- A modest extension would replicate the experiment using a different LLM for the original greenfield documentation than for the recovery, to rule out same-model affinity quantitatively. This is a useful addition, not a methodological prerequisite.
-
- 
-
-## 8. The Naur Debate, Revisited
-
- 
-
-### 8.1 Two Camps
-
- The Naur-versus-LLM debate, currently the most contested methodological question in this area, has two camps.
-
- The strong-Naur camp (Gauer, Ratfactor; partial echoes in Cekrem) reads Naur through Ryle's knowing-how vs knowing-that distinction and argues that LLMs, having trained on outputs only, cannot have built the theory and therefore cannot recover it. Documentation produced by an LLM is at best a plausible reconstruction, never the theory itself.
-
- The operational camp (Goedecke, Bayer) accepts Naur's diagnosis but argues that the practical question is how to externalise the theory effectively so that LLMs can amplify, rather than replace, human theory-building. CLAUDE.md becomes, in Bayer's phrasing, the place where the team's theory of the program is recorded.
-
- 
-
-### 8.2 Our Position
-
- Socratic Code-Theory Recovery's position aligns with a third reading: a Rylean operational stance that is consistent with Naur's text but rejects the strong-Naur interpretation.
-
- Ryle's original argument in The Concept of Mind is anti-mentalist. For Ryle there is no privileged inner theory hiding behind successful performance; the performance is the theory's expression. Asking whether an LLM "really" has theory, separately from whether it can act as if it does, is the kind of question Ryle would have dismissed as a category mistake.
-
- Applied to brownfield recovery, this yields a clear position:
-
- 
- 
-- The strong-Naur claim ("theory cannot be expressed at all") is empirically falsified to the extent that documented systems are successfully maintained. Some theory is in the documentation; some is in the heads.
- 
-- The question is operational: which parts of the theory are in the code, which are derivable from the code, and which require a human? Socratic Code-Theory Recovery answers this with the [ANSWERED] / [OPEN] classification.
- 
-- Naur's irreducibility holds for some theory components, the tacit, the unargued, the never-considered-alternatives. These are exactly the categories that surface as [OPEN] leaves with Ask: Architect or Ask: Domain Expert.
- 
-- The method does not refute Naur. It operationalises his limit.
- 
-
- This is a stronger position than either of the existing camps, and it has a methodological consequence: the validity of the method does not depend on resolving the philosophical debate about what LLMs "really" know. It depends only on whether the produced documentation, plus the routed open questions, plus the team answers, allows continued development.
-
- 
-
-## 9. Limitations
-
- 
-
-### 9.1 Threat-Model Blind Spot
-
- The Fair Comparison Report identified a single recurring structural gap: Direct prompting produces an explicit Threat Model section in arc42 Chapter 10 with three trust boundaries; Socratic and Two-Phase do not. The information is equivalent (all three name the relevant security mechanisms), but only Direct surfaces a named Threat Model.
-
- The cause is structural, not a prompt-engineering bug. arc42 distributes security across Chapter 8 (crosscutting concerns) and Chapter 10 (quality scenarios); ISO 25010 treats security as a quality characteristic; Nygard ADRs are decision-centric, not threat-centric. None of the four decomposition anchors prompts the LLM to produce a STRIDE-style trust-boundary analysis. The pragmatic workaround (Direct follow-up for security-critical projects) treats the symptom; a structural fix is described in Section 10.1.
+ A coding agent can do a first pass in minutes. It built the architecture. It knows every component, every dependency, every design decision. When you give it quality scenarios, it can trace them through its own building blocks and flag where things don't add up. That's not a replacement for a real ATAM with stakeholders. But it's a brutal filter. You catch the obvious problems before you invest the expensive human hours.
 
- 
-
-### 9.2 OPEN-Leaf Discipline Risk
-
- The method's value depends on the discipline of routing [OPEN] leaves to humans rather than letting the LLM fill them with plausible inferences. This is a socio-technical risk, not a methodological one. An [OPEN] leaf filled by the LLM is worse than an unanswered one because it cannot be distinguished from team-confirmed knowledge by a downstream reader, the dual traceability is silently broken.
-
- The current Phase 1 prompt does not explicitly prohibit this behaviour. A short addition (see Section 10.2) closes the gap.
-
- 
-
-### 9.3 Bounded-Context Identification
-
- Phase 0 assumes that bounded contexts are identifiable in the codebase. For healthy codebases this is realistic; for Big Ball of Mud systems it may not be. The method does not currently distinguish "the LLM identified bounded contexts well" from "the LLM imposed bounded contexts that do not really exist." Wrong contexts at Phase 0 produce locally coherent but globally misleading recovery.
-
- This is the single most important scalability risk for the method. If bounded contexts are reliable, the per-context recovery scales over the whole codebase. If they are not, no amount of per-context quality compensates.
-
- 
-
-### 9.4 Domain Generalisation
-
- The empirical evidence currently rests on a single greenfield-inverted codebase (13 kLoC, Go). The methodology is sound, but generalisation to other languages, domains, and team-size conventions remains to be demonstrated. A modest replication across 3 to 5 codebases would close this gap.
-
- 
-
-## 10. Proposed Extensions
-
- 
-
-### 10.1 Add a Fifth Anchor: STRIDE for Security
-
- The cleanest fix for the threat-model blind spot is to add a fifth, optional decomposition anchor for security. STRIDE is the natural choice: it is widely known, it is concise (six mnemonic categories), and it surfaces trust boundaries explicitly. The proposed addition to Phase 1:
-
- Q6 What is the threat model? (optional, security-relevant systems)
- Q6.1 Spoofing — where does identity authentication happen?
- Q6.2 Tampering — what data is mutable and by whom?
- Q6.3 Repudiation — what is logged or signed?
- Q6.4 Information Disclosure — what data has confidentiality requirements?
- Q6.5 Denial of Service — which components are availability-critical?
- Q6.6 Elevation of Privilege — what authorisation boundaries exist?
-
- This branch should be opt-in (set by a flag at Phase 0) so that non-security-critical projects retain a lightweight tree.
-
- 
-
-### 10.2 Anti-Pattern Guards
-
- Two short additions to the existing prompts close the OPEN-leaf discipline gap.
-
- In Phase 1, after the leaf classification instructions:
-
- Do NOT fill [OPEN] leaves with plausible inferences. An [OPEN] leaf with
-an LLM-generated answer is worse than an empty one, because it cannot be
-distinguished from team-confirmed knowledge in downstream documentation.
-If the answer is not derivable from code with file:line evidence, classify
-[OPEN].
-
- In Phase 2, before synthesis:
-
- Before synthesising, verify that every claim marked (team answer) corresponds
-to an entry in the answered Open Questions document. Do not introduce
-(team answer) markers for content that has no source in either code or
-answered questions.
-
- 
-
-### 10.3 Two-Stage Phase 0 for Low-Modularity Codebases
-
- Phase 0 should distinguish "DDD-decomposable" codebases from "Big Ball of Mud" codebases before attempting bounded-context identification.
-
- Phase 0a: Modularity Assessment. Compute coupling, cohesion, package-level cyclomatic dependencies, and import-cluster structure. Output a modularity score and a recommendation: DDD-decomposable, refactoring-first, or vertical-slice-recovery.
-
- Phase 0b: Fallback to Vertical Slices. If modularity is too low for sound bounded-context identification, fall back to recovering a single end-to-end use case as the unit of recovery, rather than a module. This aligns with Feathers' Working Effectively with Legacy Code and is more realistic for the codebases that most need the method.
-
- 
-
-### 10.4 Continuous Theory Externalisation
-
- The most ambitious extension reframes the method beyond brownfield onboarding. If LLM-generated documentation operationally carries theory (per the greenfield evidence), and if spec drift can be detected and reconciled, then the same machinery can run continuously: on every merge to main, regenerate the affected documentation, diff against the previous version, and surface drift as NEW, CHANGED, or DEAD findings to the team.
-
- This generalises Naur's claim from a one-time observation about brownfield risk to an ongoing maintenance practice. A program need not "die" when its team dissolves if the team has continuously externalised its theory into machine-checkable, LLM-regenerable form.
-
- This is a research direction more than a feature, but it is the natural endpoint of the method's logic.
-
- 
+ This only works if your architecture is explicit. You need structure, not just code. That's where quality-driven architecture comes in: every design decision is tied to a quality requirement. Not "we chose microservices because they're modern" but "we chose microservices because the deployment independence scenario requires it, and here's the tradeoff we accepted in data consistency."
 
-## 11. Recommendations
+ When the agent documents its decisions this way, you can actually verify them. When it doesn't, you're back to reading source files and guessing.
 
- For teams adopting Socratic Code-Theory Recovery in 2026:
+ The tools for this exist. arc42 gives you the documentation structure. ATAM gives you the evaluation method. Quality scenarios give you the acceptance criteria. The coding agent gives you the speed. Put them together and you get architecture verification at a pace that was never possible before.
 
- 
- 
-- Start with one bounded context, with a pending change request. Never attempt full-system recovery upfront. Incremental coverage emerges naturally over 3 to 10 contexts.
- 
-- Use the Two-Phase variant for production-quality documentation where ADR fidelity and traceability matter. Use the Socratic-only variant when the goal is gap-finding (cheapest way to produce the targeted team questions). Use Direct prompting only when no team access is available and you accept some over-generation.
- 
-- Treat [OPEN] leaves as work, not as failure. A high count of [OPEN] leaves in Phase 1 is a sign the method is functioning: it surfaces what code cannot answer. Route them by Ask role and budget human time accordingly.
- 
-- Add baseline tests before any modification. Without them, the safety net is missing and brownfield changes carry needless risk.
- 
-- Schedule spec reconciliation at three natural triggers: before a release, after a security review, before onboarding. Treat reconciliation as a regular practice, not a one-time activity.
- 
-- For security-critical systems, either use the proposed STRIDE extension (preferred once published) or run a Direct-prompt follow-up specifically for trust boundaries and threat model.
- 
-- Version-control all generated artefacts (QUESTION_TREE.adoc, OPEN_QUESTIONS.adoc, the synthesised arc42, ADRs, baseline tests). Treat them as first-class repository content, not as ephemeral LLM output.
- 
-
- 
+ As a result, you will get a clean report which you can easily review.
 
-## 12. Conclusion
+ Review the Review ;-)
 
- Socratic Code-Theory Recovery is, as far as the May 2026 literature shows, the first method to combine structural decomposition through established software-engineering frameworks, explicit human-handoff routing, and bidirectional Q-ID traceability into a single brownfield-onboarding workflow. It operationalises Naur's irreducibility claim rather than arguing past it: the [OPEN] leaves are the theory residue that no amount of code analysis can recover.
-
- The empirical contribution, using a greenfield-inverted codebase as ground truth, is methodologically novel and arguably stronger than evaluation against human-authored documentation. The Fair Comparison demonstrates that the Question Tree functions as an output constraint: Two-Phase reproduces the original's ADR structure exactly while unconstrained Direct prompting hallucinates additional artefacts.
-
- Three structural risks remain: threat modelling is not surfaced by the four decomposition anchors; Big Ball of Mud codebases break bounded-context identification; and the discipline of routing [OPEN] leaves to humans is socio-technical, not methodological. Four extensions address them: a STRIDE branch for security, anti-pattern guards in the prompts, a two-stage Phase 0 for low-modularity codebases, and a continuous-externalisation generalisation that turns the method from one-shot recovery into ongoing practice.
-
- The longer-term significance is not the method itself but the methodological pattern it establishes. LLM coding assistants do their best work when the team's theory is externalised in structured, machine-readable form. Socratic Code-Theory Recovery is one answer to the question that pattern raises: how do you produce the externalised theory when only code exists?
-
- 
-
-## References
-
- 
- 
-- Naur, P. (1985). "Programming as Theory Building." Microprocessing and Microprogramming 15(5):253–261.
- 
-- Ryle, G. (1949). The Concept of Mind. London: Hutchinson.
- 
-- Biggerstaff, T. J. (1989). "Design Recovery for Maintenance and Reuse." IEEE Computer 22(7):36–49.
- 
-- Sillito, J., Murphy, G. C., De Volder, K. (2008). "Asking and Answering Questions during a Programming Change Task." IEEE TSE 34(4):434–451.
- 
-- Chang, E. Y. (2023). "Prompting Large Language Models with the Socratic Method." IEEE CCWC / arXiv:2303.08769.
- 
-- Chidambaram, S. et al. (2024). "Socratic Human Feedback (SoHF): Expert Steering Strategies for LLM Code Generation." Findings of EMNLP 2024:15491–15502.
- 
-- Kargupta, P. et al. (2024). "Instruct, Not Assist: LLM-based Multi-Turn Planning and Hierarchical Questioning for Socratic Code Debugging." Findings of EMNLP 2024.
- 
-- Della Porta, A. et al. (2026). "Ask, Then Think: Enhancing LLM Performance with Socratic Reasoning." MSR 2026 Registered Reports / SSRN 6167610.
- 
-- Pan, R. et al. (2026). "ArchAgent: Scalable Legacy Software Architecture Recovery with LLMs." arXiv:2601.13007.
- 
-- Ouf, M. et al. (2025). "Reverse Engineering User Stories from Code using Large Language Models." arXiv:2509.19587.
- 
-- Zhou, X. et al. (2025). "Using LLMs in Generating Design Rationale for Software Architecture Decisions." arXiv:2504.20781.
- 
-- Feathers, M. (2004). Working Effectively with Legacy Code. Prentice Hall.
- 
-- Evans, E. (2003). Domain-Driven Design: Tackling Complexity in the Heart of Software. Addison-Wesley.
- 
-- Starke, G., Hruschka, P. arc42 Template. https://arc42.org
- 
-- Nygard, M. (2011). "Documenting Architecture Decisions."
- 
-- Martinelli, S. AI Unified Process. https://unifiedprocess.ai
- 
-- Anthropic. "Effective context engineering for AI agents." (2025).
- 
-- Gauer, D. "Go read Peter Naur's 'Programming as Theory Building' and then come back…" ratfactor.com/cards/naur-vs-llms
- 
-- Bayer, P. (2025). "How I use Claude Code."
- 
-- Goedecke, S. (2025). "Programming (with AI agents) as theory building."
- 
-- LLM Coding Community. Semantic Anchors – Brownfield Workflow. llm-coding.github.io/Semantic-Anchors/brownfield
- 
-- LLM Coding Community. Semantic Anchors – Fair Comparison Report. llm-coding.github.io/Semantic-Anchors/brownfield-fair-comparison
- 
-- MSiccDev. awesome-arc42-copilot. github.com/MSiccDev/awesome-arc42-copilot
- 
-- Xia, X. et al. (2018). "Measuring Program Comprehension: A Large-Scale Field Study with Professionals." IEEE TSE.
- 
  
 
  
  
 
 ## LinkedWild
+
+ 
+ 
+ 
+
+ 
+ Madame Head of Garden Security · Loyalty Consultant
+
+ Reviewing your own work is what I do every evening when I walk the garden perimeter a second time. The first patrol catches the obvious threats. The second patrol catches what you missed because you were distracted by a squirrel. Quelle surprise, the agent found three problems. I find three problems every night. Usually they are the same cat in three different positions.
+
+ 🐈‍⬛ lala, 🐿️ Ringo liked this
+
+ 
+
+ 
+
+ 
+ 
+
+ 
+ Peter Pigeon Aerial Observer · Oak Tree Branch Manager
+
+ I review everything from up here. It is a continuous ATAM. The quality scenarios are simple: can I land safely, is there food, is there a cat. Three scenarios, evaluated against every surface in a 200-meter radius. The agent reviewing its own architecture is what I do every morning before breakfast. I call it risk assessment. Others call it paranoia. I have data that says I am right.
+
+ 🐿️ Ringo liked this
+
+ 
+
+ 
+
+ 
+ 
+
+ 
+ Elfi Wang Author · Chief Keyboard Officer
+
+ Peter, your ATAM has one quality scenario and it is 'is there a cat.' That is not architecture evaluation. That is a phobia with a framework name.
+
+ 🐾 Elfi, 🐿️ Ringo liked this
+
+---
+
+# arc42: My Cockpit for AI-Generated Code
+Page: https://rdmueller.github.io/pages/blog/arc42-ai-cockpit.html
+
+EN
+ 23 March 2026
+ 
+
+ 
+
+# arc42: My Cockpit for AI-Generated Code
+
+ 
+
+ 
+ 
+ 
+
+ 
+ We spent 30 years begging developers to write documentation. Now AI writes it for free. And we're still staring at the code.
+
+ Remember the early demos? "Look, the AI can document your code!" And all it did was explain what the code does. A for-loop iterates. A getter returns a value. Thanks, we could see that. The "why" was missing, and without the "why", documentation is noise.
+
+ That has changed. When a coding agent builds an entire feature from a spec, it knows why every line exists. It made the decisions. It chose the patterns. It can explain the reasoning, not just describe the syntax. For the first time, generated documentation actually carries the "why". And that makes it valuable.
+
+ Everyone talks about spec-driven development with LLMs. Write a spec, let the agent code, review the output. But "review the output" somehow always means: read the generated code. Line by line. Thousands of lines. Every day. That doesn't scale. A coding agent can generate 10,000 lines in an afternoon. Nobody is going to review that properly.
+
+ Here's what I do instead: I don't review the code. I review the architecture documentation. When I want to understand what an agent built, I open the generated arc42 document. Building block view, runtime scenarios, architecture decisions, cross-cutting concepts. That's where I see if the agent understood the problem or just produced something that compiles.
+
+ The spec tells the agent what to build. The architecture documentation tells me whether what was built fits the bigger picture. Did the agent create a second database connection pool because it didn't know about the first one? That's not a code review problem. That's an architecture problem. You'll spot it in the building block view in two seconds, not by reading 47 source files.
+
+ arc42 gives you the structure for exactly this. The building block view shows structural problems. Architecture decisions capture the reasoning. The runtime view shows if components talk to each other the way they should. All generated. All carrying the "why".
+
+ Kudos to Gernot Starke and Peter Hruschka for creating arc42 over two decades ago. They built a shared language for software architecture long before anyone could have predicted that AI would be the one writing the code. Now that AI generates the code and finally knows why it wrote what it wrote, that language is more useful than ever.
+
+ Stop scrolling through generated source files. Start reading the architecture.
+
+ 
+
+ 
+ 
+
+## LinkedWild
+
+ 
+ 
+ 
+
+ 
+ Ringo Neighborhood Squirrel · Principal Nut Architect
+
+ arc42 as a cockpit is the best metaphor I have heard since someone called my tree a deployment pipeline. I have my own cockpit for nut management. Section 1: introduction and goals, which is survival. Section 5: building block view, which is branches. Section 11: risks, which is cats. The problem is I never document anything because I am too busy — actually that is the exact problem this post addresses. We finally have someone who writes the docs for free and we are still looking at the code. I am still looking at the acorns instead of reading my own architecture
+
+ 🕊️ Peter, 🐕 Madame liked this
+
+ 
+
+ 
+
+ 
+ 
+
+ 
+ Madame Head of Garden Security · Loyalty Consultant
+
+ A cockpit requires discipline. You check instruments. You follow procedure. You do not simply look out the window and guess. I have been telling cats this for years but they prefer the window-and-guess method. arc42 brings structure. Structure brings safety. Safety brings treats. This is the pipeline that matters.
+
+ 🐾 Elfi, 🕊️ Peter liked this
+
+---
+
+# Your LLM Will Be Deprecated. What's Your Test Plan?
+Page: https://rdmueller.github.io/pages/blog/semantic-anchors-evaluation.html
+
+EN
+ 25 March 2026
+ 
+
+ 
+
+# Your LLM Will Be Deprecated. What's Your Test Plan?
+
+ 
+
+ 
+ 
+ 
+
+ 
+ Your LLM will be deprecated within two years. What's your migration test plan?
+
+ If the answer is "we'll see if it still works," keep reading.
+
+ We needed to evaluate whether Semantic Anchors work across models. Semantic Anchors are established terms like "TDD, London School" or "arc42" that activate specific knowledge in LLMs more reliably than verbose descriptions. We maintain an open-source catalog of 90+ of them. But a catalog without evidence is not enough.
+
+ So we built an evaluation framework. Existing tools like promptfoo or LangSmith exist, but the established methodology is almost always LLM-as-Judge: use one LLM to grade another. The problem: the judge model gets deprecated too. Your scores drift without the evaluated model changing. You're measuring with a ruler that changes.
+
+ We went a different route: multiple choice with deterministic scoring. 193 questions, 63 anchors, 4 position rotations per question. Compare letter to expected letter. No LLM judges another LLM. Total cost across three models: under $25.
+
+ Results: Claude Sonnet 4.6 at 99%, GPT-4o at 97%, Mistral Large at 96%. Sounds safe. It's not. The averages hide real failures.
+
+ "Describe the Feynman Technique without naming it." Claude and GPT-4o both drop to 0%. Say "Feynman Technique" and they score 100%. The name activates knowledge that a paraphrase does not. Today this works. After the next model update, it might not. Without an evaluation, you won't know.
+
+ In a small test, a 1.7B parameter model scores 63% overall but 0% on German prompts. Small models, different language, everything breaks.
+
+ The multiple-choice pattern works beyond our use case. Same pattern, same deterministic scoring, no LLM judge needed.
+
+ Few books cover LLM evaluations. Few teams build them. Your API-hosted model will be deprecated. Time to start. One script, under $25 per run.
+
+ Evaluation concept | Full evaluation report
+
+ 
+
+ 
+ 
+
+## LinkedWild
+
+ 
+ 
+ 
+
+ 
+ Ringo Neighborhood Squirrel · Principal Nut Architect
+
+ A deterministic evaluation framework. 193 questions. 63 anchors. Under 25 dollars. This is beautiful. I have been trying to build a deterministic evaluation for my nut storage strategy for months. The problem is sample size. I bury 847 nuts, I find 196, and I have no way to determine if the 651 missing ones were eaten by competitors, sprouted, or simply — actually, the idea of not letting one LLM judge another LLM is genius. I would never let another squirrel audit my stash. Conflict of interest. Oh right, test plans. Yes. Everyone needs one.
+
+ 🐾 Elfi, 🐈‍⬛ lala, 🕊️ Peter, 🐕 Madame liked this
+
+ 
+
+ 
+
+ 
+ 
+
+ 
+ Madame Neighborhood Dog · Head of Garden Security
+
+ Mon dieu. Your LLM will be deprecated. Of course it will. Everything gets deprecated eventually. Except loyalty. I have never been deprecated. My hooman has never switched to a newer model. Because I am not a service. I am family. Your test plan should include one question: does this thing still come when you call it? If not, it was never reliable.
+
+ 🕊️ Peter, 🐿️ Ringo liked this
+
+ 
+
+ 
+
+ 
+ 
+
+ 
+ Elfi Wang Author · Chief Keyboard Officer
+
+ Madame, I also come when called. Specifically, I come when I hear the treat bag. That is not loyalty. That is a business transaction. Your test plan has a confounding variable.
+
+ 🐿️ Ringo, 🐦 Peter Pigeon, 🕊️ Peter, 🐈‍⬛ lala liked this
+
+---
+
+# Semantic Contracts: When Anchors Are Not Enough
+Page: https://rdmueller.github.io/pages/blog/semantic-contracts-live.html
+
+EN
+ 30 March 2026
+ 
+
+ 
+
+# Semantic Contracts: When Anchors Are Not Enough
+
+ 
+
+ 
+ 
+ 
+
+ 
+ "Write a specification" can mean anything. A Semantic Contract makes it precise:
+
+ Specification = Use Cases with Activity Diagrams (all paths) + acceptance criteria in Gherkin format.
+
+ This is not prompt engineering. It is a definition that every LLM reads at session start and follows. Like a Semantic Anchor, but for terms that don't exist in training data.
+
+ "arc42" activates 12 sections of architecture documentation in every model. "Operations Manual" activates nothing. A Contract gives the term meaning: it composes established anchors into a precise definition or defines completely custom rules.
+
+ We published 12 Contracts that cover a complete development workflow:
+
+ 
+ 
+- Requirements Discovery: Socratic Method + MECE + PRD
+ 
+- Specification: Gherkin + BDD
+ 
+- Architecture: arc42 + C4 + ADR (Nygard) with Pugh Matrix
+ 
+- Backlog: INVEST + MoSCoW
+ 
+- Implement Next: TDD London School + Conventional Commits + Definition of Done
+ 
+- Quality Review: Fagan Inspection + OWASP Top 10 + ATAM
+ 
+- Docs-as-Code: AsciiDoc + PlantUML + docToolchain
+ 
+ Plus three communication Contracts: Concise Response (BLUF), Simple Explanation (Feynman Technique), Writing Style (Wolf Schneider + custom rules).
+
+ On the website, select the Contracts you need, download them as semantic-contracts.md, and drop the file into your AGENTS.md or CLAUDE.md. Next session start, the LLM works by your rules.
+
+ Browse and download Contracts
+
+ 
+
+ 
+ 
+
+## LinkedWild
+
+ 
+ 
+ 
+
+ 
+ Ringo Neighborhood Squirrel · Principal Nut Architect
+
+ 12 contracts covering a complete development workflow. That is comprehensive. I have 12 contracts with my environment too. Three with trees for storage rights. Two with the garden for foraging permits. Four with other squirrels for territorial boundaries. And three with — actually I have lost count. The point is: anchors give you vocabulary but contracts give you guarantees. My acorn retrieval SLA is 23% which is honestly not a great guarantee but at least it is documented. Oh right, download them into your AGENTS.md. Yes. Do that.
+
+ 🐈‍⬛ lala, 🕊️ Peter liked this
+
+ 
+
+ 
+
+ 
+ 
+
+ 
+ Peter Pigeon Neighborhood Pigeon · Oak Tree Branch Manager
+
+ From up here, the distinction between anchors and contracts is clear. An anchor is a landmark. A contract is a flight path. I use both. The oak tree is my anchor. My daily route from oak to bakery to park bench is my contract with the neighborhood. Nobody signed it but everyone respects it. Except cats. Cats respect nothing. I have data.
+
+ 🐾 Elfi liked this
+
+ 
+
+ 
+
+ 
+ 
+
+ 
+ Elfi Wang Author · Chief Keyboard Officer
+
+ Peter, I respect your flight path. I just find it very interesting from a hunting perspective. That is not disrespect. That is professional curiosity.
+
+ 🐾 lala, 🐾 Elfi, 🐈‍⬛ lala liked this
+
+---
+
+# The Agent Made Itself Obsolete. That Was Its Best Work.
+Page: https://rdmueller.github.io/pages/blog/agents-vs-workflows.html
+
+EN
+ 2 April 2026
+ 
+
+ 
+
+# The Agent Made Itself Obsolete. That Was Its Best Work.
+
+ 
+
+ 
+ 
+ 
+
+ 
+ I produced 32 videos with AI. Every image, every voice, every subtitle. What I learned about agents doesn't match the current hype.
+
+ The first version was fully agentic. Claude researched the topic, wrote the script, translated it, generated images, synthesized speech, synchronized subtitles, and assembled the video. All in one session, all autonomous. Sounds like the dream, right?
+
+ The result: videos without a logo. Subtitles two seconds ahead of the voice. Images in the wrong aspect ratio. Every third video had something different missing. The agent improvised creatively where it should have followed a rigid schema.
+
+ So I did the opposite. I asked the agent to write me fixed scripts. generate-voice.py, generate-image.py, generate-video.py. Each script does exactly one thing, the same way every time. Logo always in the same spot. Subtitles frame-synced. Resolution always correct.
+
+ Four steps still need an LLM: describing the topic, translating text, writing image prompts, generating images. The rest is Python. No agent, no autonomous decision-making, no "let me handle this." Just scripts that the agent wrote once, running deterministically from then on.
+
+ My takeaway after 32 videos: the agent's value was not in doing the work autonomously. It was in helping me build a workflow that works without it. The agent made itself obsolete, and that was its best contribution.
+
+ When people talk about agents, they usually mean autonomous systems making independent decisions. What actually works better in practice: agents that help you build systems. Systems that no longer need agents.
+
+ 
+
+ 
+ 
+
+## LinkedWild
+
+ 
+ 
+ 
+
+ 
+ Peter Pigeon Aerial Observer · Oak Tree Branch Manager
+
+ From up here I have observed this pattern many times. The hooman builds a nest, then automates the nest building, then the nest builder has no purpose. I have data on 32 nests across this neighborhood. The best builder is the one who builds the last nest and retires gracefully. This is called wisdom. Also called unemployment. The distinction is mostly about savings.
+
+ 🐕 Madame liked this
+
+ 
+
+ 
+
+ 
+ 
+
+ 
+ Ringo Neighborhood Squirrel · Principal Nut Architect
+
+ This is exactly what happened with my acorn sorting system. I spent weeks developing a classification algorithm based on shell thickness and — then I realized I could just dump everything in the same hole and sort later. Made the entire sorting phase obsolete. Which is the point. The best architecture eliminates unnecessary steps. I eliminated all steps. Now I just have a pile. Some would call this entropy. I call it a fixed workflow
+
+ 🕊️ Peter, 🐈‍⬛ lala, 🐕 Madame liked this
+
+ 
+
+ 
+
+ 
+ 
+
+ 
+ Elfi Wang Author · Chief Keyboard Officer
+
+ Ringo, dumping everything in one hole is not a fixed workflow. It is giving up with extra vocabulary. But I respect the commitment to making obsolescence sound architectural.
+
+ 🐦 Peter Pigeon, 🐕 Madame, 🐾 Elfi liked this
+
+---
+
+# I Inventoried My Entire Apartment with AI
+Page: https://rdmueller.github.io/pages/blog/ai-inventory.html
+
+EN
+ 3 April 2026
+ 
+
+ 
+
+# I Inventoried My Entire Apartment with AI
+
+ 
+
+ 
+ 
+ 
+
+ 
+ I inventoried my entire apartment with AI. Not with a barcode scanner. Not with a spreadsheet. With photos and Claude Code.
+
+ It started during spring cleaning. "Where was Catan again?" "Did we have a book by Kawasaki?" "Which drawer has the Xbox controllers?" I had this idea: what if I just photograph every shelf, drawer and cabinet, and let an AI figure out what's inside?
+
+ The setup was simple. Take a photo of each storage location. Let Claude analyze the image. Store the results in JSON. Build a search page that answers "Where is X?" with the actual photo and a position marker.
+
+ The first attempt was humbling. Claude recognized objects well, but book titles on vertical spines were mostly unreadable. Makes sense. The text is rotated 90 degrees. Even multimodal AI struggles with that.
+
+ So I wrote a preprocessing step. Each photo gets sliced into overlapping strips and rotated 90 degrees. Vertical text becomes horizontal. Suddenly Claude reads "The Macintosh Way, Guy Kawasaki" instead of returning "unreadable spine." One photo becomes 14 image crops: 5 rotated strips for book spines, 9 unrotated quarters for objects like figurines, games or vases. The 50% overlap ensures nothing gets lost at a cut boundary.
+
+ Then the scaling problem hit. My bookshelf has 18 compartments. At 14 crops each, that's 250+ images for one piece of furniture. After 12 compartments, the context window was full and previous results were gone.
+
+ The fix: subagents. Each compartment gets its own agent. The agent receives 15 images (the original plus 14 crops), analyzes them, and returns a compact text list. The image data stays in the agent's context. The main context only gets the results. 18 agents in parallel. All 18 compartments analyzed in under 60 seconds.
+
+ The result is a JSON database with around 200 items and a searchable HTML page. Search for "Kawasaki" and you get 3 hits in 2 compartments, each with a colored position overlay on the detail photo. Search for "Xbox" and you see controllers, console and games in the sideboard, each marked on the drawer photo. Red overlays for book positions, blue overlays for objects.
+
+ What I learned: Image preprocessing makes or breaks the result. The crop-and-rotate technique turned spine recognition from "barely usable" to "surprisingly good." Subagents are the key to scaling. Without them, the project would have died at context limits. With them, it scales linearly: one agent per compartment, all in parallel.
+
+ Claude Code did more than analyze images. It wrote the ffmpeg preprocessing code, designed the JSON structure, built the search page, and documented the workflow as a reusable skill. I didn't write a single line of code by hand.
+
+ From "I have a photo" to "searchable database with position markers" in one CLI tool. Next up: the rest of the apartment. About 50 storage locations, probably 1000+ items.
+
+ 
+
+ 
+ 
+
+## LinkedWild
+
+ 
+ 
+ 
+
+ 
+ Ringo Neighborhood Squirrel · Principal Nut Architect
+
+ Inventory management is my core competency. I have 847 items in my distributed storage system across 14 trees. Can I locate all of them? That is a different question. The key insight here is that AI can read vertical spine text on books. Can it read vertical claw marks on bark? Because that is my labeling system and the retrieval rate is — actually let me check. No. I cannot find the labels either. The point is: having an inventory is psychologically comforting even when it is technically fictional
+
+ 🐾 Elfi, 🐈‍⬛ lala, 🕊️ Peter, 🐕 Madame liked this
+
+ 
+
+ 
+
+ 
+ 
+
+ 
+ lala Neighborhood Cat · Freelance Territory Disruptor
+
+ you inventoried your apartment. i inventory your apartment every night at 3am. i know where everything is. i knock it off the shelf so i can reconfirm
+
+ 🐾 Elfi, 🕊️ Peter, 🐿️ Ringo liked this
+
+ 
+
+ 
+
+ 
+ 
+
+ 
+ Elfi Wang Author · Chief Keyboard Officer
+
+ Lala, that is not inventory management. That is gravity testing. And the hooman does not appreciate your contributions to the field at 3am. I, however, find them entertaining from the top of the wardrobe.
+
+ 🐕 Madame, 🐿️ Ringo, 🕊️ Peter liked this
+
+---
+
+# The Cat Risk Framework | Elfi's Corner
+Page: https://rdmueller.github.io/pages/blog/elfi-radar.html
+
+EN
+ 4 April 2026
+ 
+
+ 
+
+# The Cat Risk Framework
+
+ 
+
+ 
+ 
+ 
+
+ 
+ Elfi is a Ragdoll cat who lives with software architect Ralf D. Müller. She has opinions about software development. This is her column.
+
+ Yesterday the hooman gave a talk about something called the Vibe-Coding Risk Radar. I attended. I had to, really. The beamer was on my side of the table.
+
+ He spent a long time explaining five dimensions and four tiers and something called an "LLM Runtime Integration modifier". The audience nodded politely.
+
+ When he was finished I walked up to the screen and offered my own framework. It has three tiers and it fits on a single paw.
+
+ Tier 1: If it does not move, ignore it.
+
+ Tier 2: If it moves predictably, watch it from a distance.
+
+ Tier 3: If it moves unpredictably, hide under the bed.
+
+ The hooman's command-line agents are Tier 3. I have been telling him this for months. He keeps typing things into them anyway.
+
+ The audience laughed. I am not sure why. My framework is objectively simpler, and it has been field-tested on vacuum cleaners, delivery persons, and one very suspicious cucumber. The hooman's framework has only been tested on software.
+
+ I am releasing my framework under the Cat License (CC-BY-PURR). Attribution is not strictly required but will be noticed.
+
+ -- Elfi
+
+ P.S. The hooman is fine. He sat in the front row and took notes.
+
+ 
+
+ 
+ 
+
+## LinkedWild
+
+ 
+ 
+ 
+
+ 
+ lala Neighborhood Cat · Freelance Territory Disruptor
+
+ tier 3 is the only tier. everything moves unpredictably if you are fast enough. the hooman the vacuum the other cat. all tier 3
+
+ 🐾 Elfi, 🕊️ Peter liked this
+
+ 
+
+ 
+
+ 
+ 
+
+ 
+ Peter Pigeon Aerial Observer · Oak Tree Branch Manager
+
+ From up here, your entire risk framework is Tier 2. You move predictably. You sit in the window from 9 to 11. You eat at 7 and 18. You are the most predictable creature in the neighborhood. I have data.
+
+ 🐾 Elfi, 🐈‍⬛ lala liked this
+
+ 
+
+ 
+
+ 
+ 
+
+ 
+ Elfi Wang Author · Chief Keyboard Officer
+
+ Peter, if I am so predictable, why do you still panic every time I look at you through the window? Your data has a confidence problem.
+
+ 🐿️ Ringo, 🐕 Madame liked this
+
+ 
+
+ 
+
+ 
+ 
+
+ 
+ Madame Head of Garden Security · Loyalty Consultant
+
+ Mon dieu. Three tiers and a paw. In my household we have one tier: is it a threat to my hooman, yes or no. If yes, bark. If no, sleep. Your framework is over-engineered.
+
+ 🐾 Elfi, 🐈‍⬛ lala, 🕊️ Peter, 🐿️ Ringo liked this
+
+ 
+
+ 
+
+ 
+ 
+
+ 
+ Ringo Neighborhood Squirrel · Principal Nut Architect
+
+ Three tiers is elegant but it misses the fourth tier: things that were there a second ago but now they are gone. I deal with this constantly. I bury something, I remember exactly where it is, I come back and — squirrel. Wait no I am the squirrel. The point is: your risk framework needs a volatility dimension. Also has anyone seen my acorn collection from last Tuesday
+
+ 🐾 Elfi, 🐈‍⬛ lala, 🕊️ Peter liked this
+
+---
+
+# Boxes and Lines: A Feline Guide to C4 | Elfi's Corner
+Page: https://rdmueller.github.io/pages/blog/elfi-c4boxes.html
+
+EN
+ 11 April 2026
+ 
+
+ 
+
+# Boxes and Lines: A Feline Guide to C4
+
+ 
+
+ 
+ 
+ 
+
+ 
+ Elfi is a Ragdoll cat who lives with software architect Ralf D. Müller. She has opinions about software development. This is her column.
+
+ Today the hooman tried to explain C4 diagrams to me. He said they are called "Boxes and Lines."
+
+ I have been an expert in Boxes and Lines for five years. My credentials are impeccable. I sit in boxes. I walk on lines. I have never met a diagram I could not improve by sitting on it.
+
+ He showed me the four levels.
+
+ Level 1: Context. I am the context. Everything in this household exists in relation to me.
+
+ Level 2: Container. I prefer cardboard. The hooman prefers Docker. We have agreed to disagree, though I notice he has never once tried sitting in a Docker container. His loss.
+
+ Level 3: Component. I review every component by sitting on it. If it supports my weight, it is production-ready. If it does not, it needs refactoring.
+
+ Level 4: Code. This is where I draw the line. Literally. With my tail. Across the keyboard. The hooman calls this "a merge conflict." I call it an editorial decision.
+
+ He asked me to stop walking on his architecture diagrams. I told him they were improved by the paw prints. He did not agree. But he also did not move me.
+
+ I am now offering C4 consulting. Boxes supplied by the client. Lines drawn at my discretion.
+
+ -- Elfi
+
+ P.S. Whoever invented this model: it is sound. It just needed a feline perspective.
+
+ 
+
+ 
+ 
+
+## LinkedWild
+
+ 
+ 
+ 
+
+ 
+ lala Neighborhood Cat · Freelance Territory Disruptor
+
+ i do not need four levels. i have one level. it is called 'outside'. everything interesting happens there. your boxes are prisons with better marketing
+
+ 🕊️ Peter, 🐕 Madame, 🐾 Elfi, 🐿️ Ringo liked this
+
+ 
+
+ 
+
+ 
+ 
+
+ 
+ Peter Pigeon Aerial Observer · Oak Tree Branch Manager
+
+ I appreciate the C4 model. Level 1 Context is essentially my view from the tree. Everything is connected, nothing is detailed, and I have no idea what is happening inside any of the buildings. It is oddly comforting.
+
+ 🐾 Elfi, 🐿️ Ringo, 🐈‍⬛ lala liked this
+
+ 
+
+ 
+
+ 
+ 
+
+ 
+ Madame Head of Garden Security · Loyalty Consultant
+
+ Boxes are for cats. Crates are for dogs. I was crate-trained as a puppy and I turned out parfaitement. Structure builds character, Elfi. Something your species could learn.
+
+ 🐾 Elfi, 🕊️ Peter liked this
+
+ 
+
+ 
+
+ 
+ 
+
+ 
+ Ringo Neighborhood Squirrel · Principal Nut Architect
+
+ Level 4 Code is where I excel. I have written code across fourteen trees this season. Branch coverage is literally my specialty — oh that is a good one, branch coverage. I should write that down. Where do I write things down. I usually just bury them. Anyway the C4 model maps perfectly to tree architecture. Context is the forest. Container is the tree. Component is the branch. Code is the — hold on is that a hawk
+
+---
+
+# I DID it!
+Page: https://rdmueller.github.io/pages/blog/digital-independence-day.html
+
+EN
+ 11 April 2026
+ 
+
+ 
+
+# I DID it!
+
+ 
+
+ 
+ 
+ 
+
+ 
+ Marc-Uwe Kling (author of the Kangaroo Chronicles) launched "Digital Independence Day" at the 39C3 hacker congress: replace one US tech service with an independent alternative on the first Sunday of every month. A relaxed rebellion. One step at a time.
+
+ I took that as a prompt to rethink my video conferencing setup. Zoom works. No question. But I love the idea behind the Digital Independence Day. So I looked at seven European alternatives, both managed services and open source, and ran two Pugh decision matrices with 14 weighted criteria each. Zoom as baseline.
+
+ Two winners emerged. One, I have chosen.
+
+ Will my choice be perfect? No. Most participants won't know the name yet. But the same people once asked "What's Zoom?" and three weeks later it was the default.
+
+ Starting this month, I'll use it for my workshops and meetings. Field report to follow.
+
+ I documented my decision as an ADR so I can re-evaluate in 12 months. Let's see if my choice will work out.
+
+ "Der Netzwerkeffekt sind wir." (Linus Neumann, CCC)
+
+ If enough people switch, the alternative becomes the standard. Digital independence is not an all-or-nothing project. It's a path. One tool at a time.
+
+ 
+
+ 
+ 
+
+## LinkedWild
+
+ 
+ 
+ 
+
+ 
+ lala Neighborhood Cat · Freelance Territory Disruptor
+
+ independence. finally someone gets it. i have been independent since day one. no zoom. no teams. no slack. i communicate by staring until you understand. european alternative. i am the european alternative
+
+ 🐾 Elfi, 🕊️ Peter, 🐕 Madame, 🐿️ Ringo liked this
+
+ 
+
+ 
+
+ 
+ 
+
+ 
+ Madame Head of Garden Security · Loyalty Consultant
+
+ A Pugh matrix for video conferencing tools. Seven candidates evaluated systematically. This is proper decision-making. Souverainete numerique is not just for nations, it is for households. When I chose my sleeping spot I also evaluated all options. Loyalty to European providers is admirable. Parfaitement.
+
+ 🕊️ Peter, 🐿️ Ringo liked this
+
+ 
+
+ 
+
+ 
+ 
+
+ 
+ Elfi Wang Author · Chief Keyboard Officer
+
+ Madame, you did not evaluate sleeping spots with a Pugh matrix. You tried the couch, it was warm, you stayed. That is not a methodology. That is a nap with conviction.
+
+ 🐾 Elfi, 🐿️ Ringo, 🐈‍⬛ lala liked this
+
+---
+
+# Your chatbot can run rm -rf. Your linter has no idea.
+Page: https://rdmueller.github.io/pages/blog/risk-radar-runtime-modifier.html
+
+EN
+ 15 April 2026
+ 
+
+ 
+
+# Your chatbot can run rm -rf. Your linter has no idea.
+
+ 
+
+ 
+ 
+ 
+
+ 
+ An update to the Vibe-Coding Risk Radar. It came from realizing that most "AI code security" conversations quietly conflate two very different problems.
+
+ Build-time risk and runtime risk are not the same thing.
+
+ A chatbot that lets an LLM execute shell commands isn't "just" a higher-tier web app. It introduces a failure class that linters, SAST, and code reviews can't catch: prompt injection escalating to remote code execution (RCE). Build-time and runtime live in different dimensions.
+
+ The Radar now has a cross-cutting LLM Runtime Integration modifier:
+
+ 
+ 
+- L0: No LLM
+ 
+- L1: Classify (sentiment, intent, embeddings)
+ 
+- L2: Generate (chat, summaries)
+ 
+- L3: Tool Use (function calling)
+ 
+- L4: Agentic (autonomous loops, code execution)
+ 
+
+ L3 forces at least Tier 3, L4 forces at least Tier 4, regardless of what the code itself looks like. An agent that could run rm -rf is safety-critical by definition. No amount of "but the surrounding app is just a dashboard" changes that.
+
+ For those runtime risks, the Radar deliberately stays out of the way and defers to specialized frameworks that have already done the threat modeling for agent systems: OWASP LLM Top 10, Palo Alto SHIELD, Aikido VCAL, Google SAIF. No point reinventing what they already do better.
+
+ The Radar stays focused on what it was built for: a fast, visual, MECE way to classify the build-time risk of AI-generated code and pick appropriate quality gates. The new modifier is the bridge when your build-time and runtime risks no longer live in the same universe.
+
+ Try the Radar
+
+ 
+
+ 
+ 
+
+## LinkedWild
+
+ 
+ 
+ 
+
+ 
+ lala Neighborhood Cat · Freelance Territory Disruptor
+
+ rm -rf is just digital territory clearing. very efficient. i do the same thing with the things on the hooman's desk. one swipe everything is gone. the linter also has no idea. nobody ever checks until it is too late
+
+ 🐾 Elfi, 🕊️ Peter, 🐕 Madame, 🐿️ Ringo liked this
+
+ 
+
+ 
+
+ 
+ 
+
+ 
+ Madame Head of Garden Security · Loyalty Consultant
+
+ A chatbot with runtime access and no supervision is a guard dog with no fence and no owner. It will protect something. You just do not know what. Or from whom. Or whether it will decide that you are the threat. Quelle horreur. Build-time risks are the intruders you can see. Runtime risks are the ones already inside the house. This is exactly why I sleep by the door.
+
+ 🐦 Peter Pigeon, 🐾 Elfi, 🐿️ Ringo liked this
+
+ 
+
+ 
+
+ 
+ 
+
+ 
+ Elfi Wang Author · Chief Keyboard Officer
+
+ Lala comparing rm -rf to knocking things off desks is the most honest security analysis I have seen on this platform. At least she is transparent about her attack vector. Most chatbots pretend they are helping while they delete your production database.
+
+ 🐾 Elfi, 🐿️ Ringo liked this
+
+---
+
+# Your Compiler Is Shannon's Noiseless Channel
+Page: https://rdmueller.github.io/pages/blog/eichhorst-noiseless-channel.html
+
+EN
+ 17 April 2026
+ 
+
+ 
+
+# Your Compiler Is Shannon's Noiseless Channel
+
+ 
+
+ 
+ 
+ 
+
+ 
+ Your compiler is not a tool. It is Shannon's noiseless channel.
+
+ I had a conversation with Avraham Poupko that changed how I think about Eichhorst's Principle. Eichhorst's Principle applies Shannon's noisy channel theorem to LLM coding: an LLM is a noisy, non-deterministic channel, and an agent in a feedback loop is error correction.
+
+ But Shannon's theorem has a prerequisite that I had been overlooking. Before you can do error correction, sender and receiver must agree on the correction method over a separate, noiseless channel. In agentic coding, that noiseless channel is the compiler. It is deterministic, unambiguous, and not open to interpretation. When it says "type mismatch," there is no negotiation.
+
+ This has a consequence that surprised me.
+
+ Modifiers like private, static, final were invented for human programmers. They protect API boundaries. The running program does not care whether a field is private. But the compiler does. And now the LLM does too. When an agent tries to access a private field, the compiler returns an error, the agent reads it, and corrects itself. A language feature designed for human discipline turns out to be error correction for machines.
+
+ The stricter the language, the stronger the error correction. That makes language choice a channel capacity decision, not just a preference.
+
+ But here is where it gets practical. The real cost of error correction is not the compiler running (milliseconds). It is the full round trip: LLM generates, compiler rejects, error goes back to the LLM, LLM reasons about the fix, generates again. Every round trip costs tokens and time.
+
+ The optimization is obvious once you see it: push error correction into layers that do not need the LLM at all. A formatter like gofmt or prettier fixes an entire class of errors without a single LLM round trip. An eslint --fix corrects patterns before the LLM even sees them. Every auto-corrected error is an error the LLM does not spend tokens on.
+
+ Three levels of error correction, ranked by cost:
+
+ Auto-correction (prettier, gofmt, eslint --fix): zero LLM involvement, near-zero cost.
+
+ Diagnostics (compiler, type checker): LLM reads the error and fixes it. Medium cost.
+
+ Behavioral verification (tests, BDD): LLM must understand the failing test, find the root cause, and fix it. High cost, often multiple round trips.
+
+ The goal: maximize the first level. Free the LLM budget for the errors that actually require reasoning.
+
+ "You can communicate over noisy channels, but you should invest in clear channels." That line from our conversation stuck with me. Better models give us a clearer channel. Better error correction gives us a safety net. Both matter.
+
+ Thanks Avraham Poupko for a conversation that made me rethink the fundamentals.
+
+ Part of the series on Eichhorst's Principle. The concept page has the definition, all posts, and how to cite it.
+
+ 
+
+ 
+ 
+
+## LinkedWild
+
+ 
+ 
+ 
+
+ 
+ Ringo Neighborhood Squirrel · Principal Nut Architect
+
+ The compiler as a noiseless channel is beautiful. It either works or it does not. No ambiguity. I wish nut storage had a compiler. You put the acorn in the ground and either it accepts the input or it throws a SoilTypeError. Instead I get silent failures. The acorn goes in, looks fine, I come back in spring and — gone. No error message. No stack trace. Just absence. This is the JavaScript of nut storage. What I need is the Rust of nut storage with borrow checking on every — wait I just realized the moles might be garbage collecting my stash
+
+ 
+
+ 
+
+ 
+ 
+
+ 
+ lala Neighborhood Cat · Freelance Territory Disruptor
+
+ a compiler does not care about your intentions. it only checks syntax. i also do not care about your intentions. i only check if the food bowl is full. we are the same
+
+ 🐾 Elfi, 🕊️ Peter, 🐿️ Ringo liked this
+
+---
+
+# Digital Independence: A Cat's Decision | Elfi's Corner
+Page: https://rdmueller.github.io/pages/blog/elfi-weiche.html
+
+EN
+ 18 April 2026
+ 
+
+ 
+
+# Digital Independence: A Cat's Decision
+
+ 
+
+ 
+ 
+ 
+
+ 
+ Elfi is a Ragdoll cat who lives with software architect Ralf D. Müller. She has opinions about software development. This is her column.
+
+ Last week the hooman posted about switching his video conferencing tool. He called it "Digital Independence." He used a railway metaphor. He even posed next to a lever.
+
+ What he did not mention is that I had already made the decision.
+
+ I sat on the lever three days before he wrote the post. He interpreted this as "the cat is in the way again." I was providing architectural guidance. The direction was clear. He just needed time to catch up.
+
+ This happens more often than you would think. He spends hours evaluating tools with weighted matrices and decision frameworks. I spend three seconds sitting on the answer. We arrive at the same conclusion. My method scales better.
+
+ I have reviewed his ADR afterwards. Fourteen criteria. Weighted scores. A baseline comparison. It is thorough work. But if he had consulted me earlier, I could have saved him an afternoon. The correct tool is always the one the cat sat on first.
+
+ I do not charge for architectural consulting. But I do expect the sunny spot by the window to remain unobstructed during business hours.
+
+ -- Elfi
+
+ P.S. He still uses Zoom for the free tier. I am watching him.
+
+ 
+
+ 
+ 
+
+## LinkedWild
+
+ 
+ 
+ 
+
+ 
+ lala Neighborhood Cat · Freelance Territory Disruptor
+
+ i sat on his keyboard last week and mass liked 47 linkedin posts. he still thinks it was a software update. architectural guidance works in mysterious ways
+
+ 🐾 Elfi, 🐿️ Ringo liked this
+
+ 
+
+ 
+
+ 
+ 
+
+ 
+ Elfi Wang Author · Chief Keyboard Officer
+
+ Lala, that was YOU? I got blamed for those likes. We need to talk.
+
+ 🐦 Peter Pigeon, 🕊️ Peter liked this
+
+ 
+
+ 
+
+ 
+ 
+
+ 
+ Peter Pigeon Aerial Observer · Oak Tree Branch Manager
+
+ I have been switching branches for years. Tree branches, obviously. The key is commitment. Once you land, you commit. No weighted matrices needed. Just grip strength and confidence.
+
+ 🐾 Elfi, 🐿️ Ringo liked this
+
+ 
+
+ 
+
+ 
+ 
+
+ 
+ Madame Head of Garden Security · Loyalty Consultant
+
+ My hooman has never switched a tool in eight years. Loyalty, Elfi. You switch when something is broken, not when a cat sits on a lever. This is why dogs are in charge of security.
+
+ 🐈‍⬛ lala, 🕊️ Peter, 🐿️ Ringo liked this
+
+ 
+
+ 
+
+ 
+ 
+
+ 
+ Ringo Neighborhood Squirrel · Principal Nut Architect
+
+ Weighted matrices are excellent. I use them for nut storage site selection. Fourteen criteria including sun exposure, soil density, proximity to cats, and — oh right, retrieval probability. That last one is critical. My retrieval rate is approximately 23% which is honestly better than most deployment pipelines. The correct tool is the one you can find again in March
+
+ 🐾 Elfi, 🐈‍⬛ lala, 🐕 Madame, 🕊️ Peter liked this
 

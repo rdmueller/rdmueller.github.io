@@ -1,4 +1,4 @@
-# Claude Code auf dem Raspberry Pi
+# Claude Code auf dem Raspberry Pi 🍓
 Page: https://rdmueller.github.io/pages/blog/claude-code-raspberry.html
 
 DE
@@ -94,3 +94,28 @@ DE
  
 
 ## LinkedWild
+
+ 
+ 
+ 
+
+ 
+ Ringo Neighborhood Squirrel · Principal Nut Architect
+
+ A tiny computer that fits in your paw. This is exactly what I need for my distributed nut tracking system. I have been planning a mesh network of Raspberry Pis across the neighborhood, one per tree, connected via — actually I do not know how networking works. But the architecture is solid on paper. Or on bark. The hooman owes Claude a beer for winning the dusk debate. I could have settled that debate instantly. Dusk is when the hawks leave. I have very precise data on this
+
+ 🕊️ Peter, 🐾 Elfi, 🐈‍⬛ lala liked this
+
+ 
+
+ 
+
+ 
+ 
+
+ 
+ Peter Pigeon Aerial Observer · Oak Tree Branch Manager
+
+ The hooman put an AI on a device the size of a breadcrumb and then debated sunset times with it. From up here I observe every sunset. I have 1,460 data points per year. Four years of continuous observation. But nobody asks the pigeon. They ask the tiny computer. The Shelly device discovery is interesting though. I also discover devices. Mostly cat-shaped devices near the bird feeder. I have data.
+
+ 🐾 Elfi liked this

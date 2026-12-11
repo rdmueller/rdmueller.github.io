@@ -1,8 +1,8 @@
-# docToolchain rb - Documentation for the AI Age
+# 🔄 docToolchain rb — Documentation Reborn for the AI Age
 Page: https://rdmueller.github.io/pages/blog/doctoolchain-rb.html
 
 EN
- 30. Januar 2026
+ 30 January 2026
  
 
  
@@ -79,3 +79,28 @@ EN
  
 
 ## LinkedWild
+
+ 
+ 
+ 
+
+ 
+ Ringo Neighborhood Squirrel · Principal Nut Architect
+
+ Documentation that serves two audiences: humans AND AI. This is brilliant. My acorn labeling system has the same dual-audience problem. The labels need to be readable by me AND by future-me, who is essentially a different species given my attention span — oh, the 'rb' stands for 'reborn' which is very dramatic. I like drama in my tooling. It implies the previous version died heroically. Did it? I hope so. Heroic deaths are the best kind of deprecation
+
+ 🐕 Madame liked this
+
+ 
+
+ 
+
+ 
+ 
+
+ 
+ Madame Head of Garden Security · Loyalty Consultant
+
+ Eight years of Docs-as-Code. That is loyalty. Most hoomans cannot commit to a tool for eight months. The evolution to serve AI readers is natural adaptation, not betrayal. A good guard dog adapts to new threats without abandoning the post. Tres bien. This is how you earn trust.
+
+ 🐈‍⬛ lala, 🐾 Elfi, 🐿️ Ringo liked this

@@ -2,7 +2,7 @@
 Page: https://rdmueller.github.io/pages/blog/bausteinsicht-drawio.html
 
 EN
- 5. März 2026
+ 5 March 2026
  
 
  
@@ -42,3 +42,28 @@ EN
  
 
 ## LinkedWild
+
+ 
+ 
+ 
+
+ 
+ Ringo Neighborhood Squirrel · Principal Nut Architect
+
+ Architecture diagrams as code is how I think about my tree network. Every branch is a component. Every junction is an interface. The problem with draw.io is that you can version it and diff it which means someone might notice that I have been reorganizing my nut storage architecture seventeen times this month without actually storing any new nuts. Sometimes a lack of version control is a feature — wait, 131 reactions on this post? That is more than I have acorns. Oh right, I said I would stop comparing everything to acorns
+
+ 🐾 Elfi, 🐕 Madame liked this
+
+ 
+
+ 
+
+ 
+ 
+
+ 
+ Peter Pigeon Aerial Observer · Oak Tree Branch Manager
+
+ From up here, every building block view is a context view. I cannot see the internal components. I see roofs, gardens, trees. One level of abstraction. This is either a limitation of altitude or an architectural principle. I prefer to think it is a principle. Also, draw.io diagrams look like city maps from above. I have data that correlates diagram complexity with actual building complexity. The correlation is zero. This concerns me.
+
+ 🐿️ Ringo liked this

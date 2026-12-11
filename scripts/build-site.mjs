@@ -20,6 +20,7 @@ import sharp from 'sharp'
 import { listFiles, NOT_SERVED } from './site/files.mjs'
 import { renderPostPage } from './site/post-page.mjs'
 import { renderBlogIndex, renderFeed } from './site/blog-index.mjs'
+import { TEXT_DIR, datesOf, renderButton, renderSitemap, renderTexts } from './site/derived.mjs'
 import { format, validateRepo } from './validate-content.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
@@ -100,13 +101,34 @@ export async function renderSite(repoDir, { year } = {}) {
   const hasFile = (file) => fs.existsSync(path.join(repoDir, file))
   pages.push({ file: 'pages/blog.html', html: renderBlogIndex({ posts: records, navSnippet, hasFile, year }) })
   pages.push({ file: 'pages/blog/feed.xml', html: renderFeed(records) })
-  return pages
+  return [...pages, ...renderDerived(htmlPages(repoDir, pages), records)]
+}
+
+/** Every HTML page of the site: the generated ones as generated, the others as they lie in the repository. */
+function htmlPages(repoDir, generated) {
+  const built = new Map(generated.map((page) => [page.file, page.html]))
+  const files = new Set([...listFiles(repoDir).filter((file) => !file.startsWith(TEXT_DIR)), ...built.keys()])
+  return [...files].filter((file) => file.endsWith('.html')).sort()
+    .map((file) => ({ file, html: built.get(file) ?? fs.readFileSync(path.join(repoDir, file), 'utf-8') }))
+}
+
+/** What follows from the pages: sitemap, text versions, and the home page with its button. */
+function renderDerived(pages, posts) {
+  const dates = datesOf(pages, posts)
+  const texts = renderTexts(pages, dates)
+  const home = pages.find((page) => page.file === 'index.html')
+  return [
+    { file: 'sitemap.xml', html: renderSitemap(pages, dates) },
+    ...texts.files,
+    ...(home ? [{ file: 'index.html', html: renderButton(home.html, texts.button) }] : []),
+  ]
 }
 
 /** Copies every file of the site that is not generated. Returns how many. */
 export function copySite(repoDir, outDir, generated) {
   const skip = new Set(generated)
-  const files = listFiles(repoDir).filter((file) => !skip.has(file) && !NOT_SERVED.has(file))
+  // A file in a directory the build owns is either generated or left over.
+  const files = listFiles(repoDir).filter((file) => !skip.has(file) && !NOT_SERVED.has(file) && !file.startsWith(TEXT_DIR))
   for (const file of files) {
     const target = path.join(outDir, file)
     fs.mkdirSync(path.dirname(target), { recursive: true })
@@ -158,6 +180,12 @@ export async function stalePages(repoDir, options) {
   return pages.filter((page) => committed(page.file) !== page.html)
 }
 
+/** Files in a directory the build owns that the build no longer generates. */
+export async function leftovers(repoDir, options) {
+  const generated = new Set((await renderSite(repoDir, options)).map((page) => page.file))
+  return listFiles(repoDir).filter((file) => file.startsWith(TEXT_DIR) && !generated.has(file))
+}
+
 /** { mode: 'build' | 'check' | 'sync', out } — or an error for anything else. */
 export function parseArgs(argv) {
   const args = [...argv]
@@ -174,15 +202,19 @@ export function parseArgs(argv) {
 
 async function check(repoDir) {
   const stale = await stalePages(repoDir)
+  const left = await leftovers(repoDir)
   for (const page of stale) console.error(`${page.file}: differs from what the build generates`)
-  if (stale.length) throw new Error(`${stale.length} generated page(s) stale. Run: node scripts/build-site.mjs --sync`)
+  for (const file of left) console.error(`${file}: the build no longer generates this file`)
+  if (stale.length + left.length) throw new Error(`${stale.length} generated page(s) stale, ${left.length} left over. Run: node scripts/build-site.mjs --sync`)
   console.log('Generated pages in the repository are current.')
 }
 
 async function sync(repoDir) {
   const stale = await stalePages(repoDir)
+  const left = await leftovers(repoDir)
   writePages(repoDir, stale)
-  console.log(`${stale.length} generated page(s) written into the repository.`)
+  for (const file of left) fs.rmSync(path.join(repoDir, file))
+  console.log(`${stale.length} generated page(s) written into the repository, ${left.length} left over removed.`)
 }
 
 export async function main(argv, repoDir = ROOT) {

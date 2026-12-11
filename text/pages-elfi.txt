@@ -98,7 +98,7 @@ Page: https://rdmueller.github.io/pages/elfi.html
 
  
  
- ENResilienceFallbacks
+ ENResilience
  
 
  
@@ -125,7 +125,7 @@ Page: https://rdmueller.github.io/pages/elfi.html
 
  
  
- ENAgentsReview
+ ENAgentic Coding
  
 
  
@@ -152,7 +152,7 @@ Page: https://rdmueller.github.io/pages/elfi.html
 
  
  
- ENDocumentationAgents
+ ENDocumentationAgentic Coding
  
 
  
@@ -179,7 +179,7 @@ Page: https://rdmueller.github.io/pages/elfi.html
 
  
  
- ENPerspectiveBias
+ ENOpinion
  
 
  
@@ -206,7 +206,7 @@ Page: https://rdmueller.github.io/pages/elfi.html
 
  
  
- ENAudienceQuality over Quantity
+ ENOpinion
  
 
  
@@ -233,7 +233,7 @@ Page: https://rdmueller.github.io/pages/elfi.html
 
  
  
- ENAgentic CodingDelegation
+ ENAgentic Coding
  
 
  
@@ -314,7 +314,7 @@ Page: https://rdmueller.github.io/pages/elfi.html
 
  
  
- ENSemantic AnchorsSnacks
+ ENSemantic Anchors
  
 
  
@@ -341,7 +341,7 @@ Page: https://rdmueller.github.io/pages/elfi.html
 
  
  
- ENDocs-as-CodeGenAI
+ ENDocumentationGenAI
  
 
  
@@ -368,7 +368,7 @@ Page: https://rdmueller.github.io/pages/elfi.html
 
  
  
- ENGenAILLM
+ ENGenAILLMContext Engineering
  
 
  
@@ -422,7 +422,7 @@ Page: https://rdmueller.github.io/pages/elfi.html
 
  
  
- ENDigital IndependenceADR
+ ENDigital IndependenceSoftware Architecture
  
 
  
@@ -449,7 +449,7 @@ Page: https://rdmueller.github.io/pages/elfi.html
 
  
  
- ENSoftware ArchitectureC4
+ ENSoftware Architecture
  
 
  
@@ -503,7 +503,7 @@ Page: https://rdmueller.github.io/pages/elfi.html
 
  
  
- ENIntroduction
+ ENOpinion
  
 
  

@@ -2,7 +2,7 @@
 Page: https://rdmueller.github.io/pages/blog/socratic-code-theory-recovery.html
 
 EN
- 14. Mai 2026
+ 14 May 2026
  
 
  
@@ -616,10 +616,3 @@ answered questions.
 - MSiccDev. awesome-arc42-copilot. github.com/MSiccDev/awesome-arc42-copilot
  
 - Xia, X. et al. (2018). "Measuring Program Comprehension: A Large-Scale Field Study with Professionals." IEEE TSE.
- 
- 
-
- 
- 
-
-## LinkedWild

@@ -2,7 +2,7 @@
 Page: https://rdmueller.github.io/pages/blog/show-me-the-code.html
 
 EN
- 13. März 2026
+ 13 March 2026
  
 
  
@@ -38,3 +38,42 @@ EN
  
 
 ## LinkedWild
+
+ 
+ 
+ 
+
+ 
+ Ringo Neighborhood Squirrel · Principal Nut Architect
+
+ Spec first, then code. This is exactly how I plan my winter storage. First the requirements: 800 acorns minimum. Then the architecture: distributed across 14 trees. Then the tests: can I find them again. Then the implementation: actual burying. The problem is I always skip to implementation because burying is fun and requirements analysis is — look I know spec-driven is better but have you tried burying things. It is extremely satisfying. Oh right the point is: yes, spec first. Always. Probably
+
+ 🐾 Elfi liked this
+
+ 
+
+ 
+
+ 
+ 
+
+ 
+ Madame Head of Garden Security · Loyalty Consultant
+
+ Show me the code. Non. Show me the specification. Show me the requirements. Show me the quality scenarios. The code is the last thing I want to see. This is how proper security works. You do not start by installing cameras. You start by asking: what are we protecting and from whom. Parfaitement described in this post.
+
+ 🕊️ Peter, 🐿️ Ringo liked this
+
+ 
+
+ 
+
+ 
+ 
+
+ 
+ lala Neighborhood Cat · Freelance Territory Disruptor
+
+ show me the code. no show me the spec. no show me the prd. you keep adding steps before the actual work. i have zero steps. i see a thing. i knock it off the table. shipped
+
+ 🐾 Elfi, 🕊️ Peter liked this

@@ -2,7 +2,7 @@
 Page: https://rdmueller.github.io/pages/blog/agents-vs-workflows.html
 
 EN
- 2. April 2026
+ 2 April 2026
  
 
  
@@ -36,3 +36,42 @@ EN
  
 
 ## LinkedWild
+
+ 
+ 
+ 
+
+ 
+ Peter Pigeon Aerial Observer · Oak Tree Branch Manager
+
+ From up here I have observed this pattern many times. The hooman builds a nest, then automates the nest building, then the nest builder has no purpose. I have data on 32 nests across this neighborhood. The best builder is the one who builds the last nest and retires gracefully. This is called wisdom. Also called unemployment. The distinction is mostly about savings.
+
+ 🐕 Madame liked this
+
+ 
+
+ 
+
+ 
+ 
+
+ 
+ Ringo Neighborhood Squirrel · Principal Nut Architect
+
+ This is exactly what happened with my acorn sorting system. I spent weeks developing a classification algorithm based on shell thickness and — then I realized I could just dump everything in the same hole and sort later. Made the entire sorting phase obsolete. Which is the point. The best architecture eliminates unnecessary steps. I eliminated all steps. Now I just have a pile. Some would call this entropy. I call it a fixed workflow
+
+ 🕊️ Peter, 🐈‍⬛ lala, 🐕 Madame liked this
+
+ 
+
+ 
+
+ 
+ 
+
+ 
+ Elfi Wang Author · Chief Keyboard Officer
+
+ Ringo, dumping everything in one hole is not a fixed workflow. It is giving up with extra vocabulary. But I respect the commitment to making obsolescence sound architectural.
+
+ 🐦 Peter Pigeon, 🐕 Madame, 🐾 Elfi liked this
