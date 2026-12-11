@@ -50,9 +50,9 @@ const FROM_ROOT = new Set(['404.html'])
 export const rootFor = (file) => (FROM_ROOT.has(file) ? '/' : '../'.repeat(file.split('/').length - 1))
 
 const TEXT = {
-  de: { menu: 'Menü öffnen', close: 'Menü schließen', rights: 'Alle Rechte vorbehalten.', legal: '' },
+  de: { skip: 'Zum Inhalt springen', menu: 'Menü öffnen', close: 'Menü schließen', rights: 'Alle Rechte vorbehalten.', legal: '' },
   // The legal pages are German and keep their German names: marked, so a screen reader pronounces them right.
-  en: { menu: 'Open menu', close: 'Close menu', rights: 'All rights reserved.', legal: ' lang="de"' },
+  en: { skip: 'Skip to content', menu: 'Open menu', close: 'Close menu', rights: 'All rights reserved.', legal: ' lang="de"' },
 }
 /**
  * What the frame says in one language and not in the other: the labels of the
@@ -61,8 +61,8 @@ const TEXT = {
 export function frameWords(snippet) {
   const entries = [...(NAV.exec(snippet)?.[0] ?? '').matchAll(ENTRY)]
   const said = {
-    de: [...entries.map((entry) => entry[4]), TEXT.de.menu, TEXT.de.rights.replace(/\.$/, ''), 'Impressum', 'Datenschutz'],
-    en: [...entries.map((entry) => entry[2]), TEXT.en.menu, TEXT.en.rights.replace(/\.$/, '')],
+    de: [...entries.map((entry) => entry[4]), TEXT.de.skip, TEXT.de.menu, TEXT.de.rights.replace(/\.$/, ''), 'Impressum', 'Datenschutz'],
+    en: [...entries.map((entry) => entry[2]), TEXT.en.skip, TEXT.en.menu, TEXT.en.rights.replace(/\.$/, '')],
   }
   return { de: said.de.filter((word) => !said.en.includes(word)), en: said.en.filter((word) => !said.de.includes(word)) }
 }
@@ -72,9 +72,16 @@ function textFor(lang) {
   return TEXT[lang]
 }
 
-/** @param root from the page to the site root, e.g. "../../" */
+/** The id of <main>: where the skip link of the menu bar leads. */
+export const MAIN_ID = 'main'
+
+/**
+ * The menu bar, and before it the link that skips it: the first stop of a keyboard.
+ * @param root from the page to the site root, e.g. "../../"
+ */
 export function renderNavbar(navSnippet, root, activeLabel, lang = 'de') {
-  return `    <nav class="navbar">
+  return `    <a class="skip-link" href="#${MAIN_ID}">${textFor(lang).skip}</a>
+    <nav class="navbar">
         <div class="container">
             <a href="${root}index.html" class="logo">${AUTHOR}</a>
             ${renderNav(navSnippet, root, activeLabel, lang)}
@@ -178,12 +185,15 @@ export function withStyles(html, styles) {
   return styled
 }
 
-/**
- * A hand-written page with the frame of the site: menu bar and footer in the
- * places it marks with <!-- site:navbar --> and <!-- site:footer -->. The
- * language of the page decides the language of the frame. A page without
- * these places stays as it is.
- */
+/** The <main> of a framed page gets the id the skip link leads to. */
+function withMainId(html) {
+  const mains = [...html.matchAll(/<main(?=[\s>])([^>]*)>/gi)]
+  if (mains.length !== 1) throw new Error(`a page with the menu bar has one <main>, this one has ${mains.length}: the skip link leads there`)
+  const [whole, attributes] = mains[0]
+  if (/\sid\s*=/i.test(attributes)) throw new Error(`<main> carries no id of its own: the build names it "${MAIN_ID}"`)
+  return html.replace(whole, () => `<main id="${MAIN_ID}"${attributes}>`)
+}
+
 /** The language a page names in <html lang>. */
 export function langOf(html) {
   const lang = /<html[^>]*\slang="([^"]*)"/.exec(html)?.[1]
@@ -191,13 +201,19 @@ export function langOf(html) {
   return lang
 }
 
+/**
+ * A hand-written page with the frame of the site: menu bar and footer in the
+ * places it marks with <!-- site:navbar --> and <!-- site:footer -->. The
+ * language of the page decides the language of the frame. A page without
+ * these places stays as it is.
+ */
 export function withFrame(html, { navSnippet, file, year }) {
   if (!ANY_PLACE.test(html)) return html
   if (!NAVBAR_PLACE.test(html) || !FOOTER_PLACE.test(html)) {
     throw new Error('a page marks both places, <!-- site:navbar --> and <!-- site:footer -->, each alone on its line')
   }
   const lang = langOf(html)
-  const framed = html
+  const framed = withMainId(html)
     .replace(NAVBAR_PLACE, () => renderNavbar(navSnippet, rootFor(file), activeLabelFor(file), lang))
     .replace(FOOTER_PLACE, (_, credit) => renderFooter(pagesFor(file), year, lang, credit))
   // A second place, or one the pattern does not read, would reach the reader as a comment.

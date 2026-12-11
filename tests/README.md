@@ -33,6 +33,7 @@ baseline in `invariants/baseline/` that lists the pages known to violate it.
 | INV-07 | No broken internal link or anchor, valid HTML (a small rule set of html-validate) |
 | INV-08 | Every class a page uses has a rule (in a style sheet of the page or its own `<style>`), or a script of the page names it |
 | INV-09 | Building twice yields the same site, byte for byte. A test, not a check of pages: `tests/content/build-site.test.mjs`. Both builds read the same image cache, so it does not prove that the image encoder is deterministic |
+| INV-10 | A page with the menu bar offers a skip link to its `<main>` as first link; a link into a new window carries `rel="noopener"` |
 
 ### INV-01: content without JavaScript
 

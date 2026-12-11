@@ -7,7 +7,7 @@ import { renderSection } from './comments.mjs'
 import { escapeHtml, longDate, jsonForScript } from './html.mjs'
 import { shareImage } from './share.mjs'
 import { withHeadingAnchors } from './headings.mjs'
-import { AUTHOR, SITE_URL, renderFooter, renderNav, renderNavbar } from './frame.mjs'
+import { AUTHOR, MAIN_ID, SITE_URL, renderFooter, renderNav, renderNavbar } from './frame.mjs'
 
 export { renderNav, SITE_URL }
 
@@ -125,7 +125,7 @@ ${renderHead(post, series, style)}
 <body>
 ${renderNavbar(navSnippet, ROOT, series.navLabel, post.lang)}
 
-    <main class="article-page">
+    <main id="${MAIN_ID}" class="article-page">
         <article class="container">
             <header class="article-header">
                 <div class="article-meta">

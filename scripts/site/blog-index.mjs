@@ -3,7 +3,7 @@
  * from the records of the posts. Pure functions of the content model.
  */
 import { escapeHtml } from './html.mjs'
-import { AUTHOR, SITE_URL, renderFooter, renderNavbar } from './frame.mjs'
+import { AUTHOR, MAIN_ID, SITE_URL, renderFooter, renderNavbar } from './frame.mjs'
 import { SHARE_FALLBACK } from './share.mjs'
 
 const MONTHS_SHORT = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez']
@@ -87,7 +87,7 @@ export function renderBlogIndex({ posts, navSnippet, hasFile, year }) {
 <body>
 ${renderNavbar(navSnippet, '../', "Ralf's Corner")}
 
-    <main class="page-content">
+    <main id="${MAIN_ID}" class="page-content">
         <div class="container">
             <h1>Blog</h1>
             <p class="page-intro">

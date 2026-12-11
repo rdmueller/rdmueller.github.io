@@ -38,7 +38,9 @@ test('#252: a post has the date of its record; another page the date it states i
 test('#252: the sitemap lists every page a search engine may list: sections first, then the newest', () => {
   const xml = renderSitemap(PAGES, DATES)
   const $ = cheerio.load(xml, { xml: true })
-  assert.deepEqual($('url > loc').map((_, el) => $(el).text()).get(), ['index.html', 'pages/blog.html', 'pages/principle.html', 'pages/blog/new.html', 'pages/blog/old.html'].map((file) => SITE + file))
+  assert.deepEqual($('url > loc').map((_, el) => $(el).text()).get(), ['', 'pages/blog.html', 'pages/principle.html', 'pages/blog/new.html', 'pages/blog/old.html'].map((file) => SITE + file))
+  // #227: an index.html is listed as its folder, the address its canonical names.
+  assert.match(renderSitemap([{ file: 'dark-factory/en/index.html', html: html('D', '') }], new Map()), /<loc>https:\/\/rdmueller\.github\.io\/dark-factory\/en\/<\/loc>/)
   assert.deepEqual($('url').map((_, el) => $(el).find('lastmod').text()).get(), ['', '', '2026-10-03', '2026-05-02', '2025-01-01'])
   assert.doesNotMatch(xml, /404|blog\/index/)
   // Any robots meta that says noindex counts, however it is written.
