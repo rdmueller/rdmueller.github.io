@@ -32,8 +32,8 @@ const listed = (repo) => fs.readdirSync(repo, { recursive: true }).filter((file)
 
 test('#254: the arguments name slug and title; language and series have defaults', () => {
   assert.deepEqual(parseArgs(['my-post', '--title', 'My Post']), { slug: 'my-post', title: 'My Post', lang: 'en', series: 'ralf' })
-  assert.deepEqual(parseArgs(['--lang', 'de', '--title', 'Mein Post', 'mein-post', '--series', 'elfi', '--image', 'x.PNG']),
-    { slug: 'mein-post', title: 'Mein Post', lang: 'de', series: 'elfi', image: 'x.PNG' })
+  assert.deepEqual(parseArgs(['--lang', 'de', '--title', 'Mein Post', 'elfi-post', '--series', 'elfi', '--image', 'x.PNG']),
+    { slug: 'elfi-post', title: 'Mein Post', lang: 'de', series: 'elfi', image: 'x.PNG' })
   assert.throws(() => parseArgs(['my-post']), /needs a slug and a title/)
   assert.throws(() => parseArgs(['My_Post', '--title', 'x']), /slug "My_Post"/)
   assert.throws(() => parseArgs(['a', '--title', 'x', '--lang', 'fr']), /language "fr"/)
@@ -41,6 +41,9 @@ test('#254: the arguments name slug and title; language and series have defaults
   assert.throws(() => parseArgs(['a', '--title', 'x', '--image', 'x.svg']), /neither PNG nor JPEG/)
   assert.throws(() => parseArgs(['a', 'b', '--title', 'x']), /Unknown or incomplete argument "b"/)
   assert.throws(() => parseArgs(['a', '--title']), /Unknown or incomplete argument "--title"/)
+  assert.throws(() => parseArgs(['a', '--title', '--lang', 'de']), /Unknown or incomplete argument "--title"/)
+  assert.throws(() => parseArgs(['a', '--title', 'x', '--title', 'y']), /--title is given twice/)
+  assert.throws(() => parseArgs(['a', '--title', 'x', '--series', 'elfi']), /begins with "elfi-", not "a"/)
 })
 
 test('#254: the record carries what is known and placeholders for the rest', () => {
@@ -50,6 +53,8 @@ test('#254: the record carries what is known and placeholders for the rest', () 
   assert.deepEqual(record.tags, [])
   for (const field of ['description', 'imageAlt']) assert.ok(record[field].startsWith(PLACEHOLDER), field)
   assert.ok(recordOf({ slug: 'a', title: 'A', lang: 'en', series: 'ralf' }, '2031-02-03').image.startsWith(PLACEHOLDER))
+  // Elfi's Corner keeps its images in a folder of its own.
+  assert.equal(recordOf({ slug: 'elfi-nap', title: 'Nap', lang: 'en', series: 'elfi', image: 'nap.jpeg' }, '2031-02-03').image, 'images/blog/elfi/elfi-nap.jpeg')
   assert.match(bodyOf(), new RegExp(`<div class="article-content">\\s*<p>${PLACEHOLDER.replace(/[()]/g, '\\$&')}`))
 })
 
@@ -85,10 +90,24 @@ test('#254: an existing post is not overwritten; a missing image stops before an
   try {
     await newPost(['my-post', '--title', 'My Post'], repo, '2031-02-03')
     const written = fs.readFileSync(path.join(repo, 'content/posts/my-post.json'), 'utf-8')
-    await assert.rejects(newPost(['my-post', '--title', 'Other'], repo, '2031-02-03'), /"my-post" exists already: content\/posts\/my-post\.json, content\/posts\/my-post\.html/)
+    await assert.rejects(newPost(['my-post', '--title', 'Other'], repo, '2031-02-03'), /Nothing written, these files exist already: content\/posts\/my-post\.json, content\/posts\/my-post\.html/)
     assert.equal(fs.readFileSync(path.join(repo, 'content/posts/my-post.json'), 'utf-8'), written)
     await assert.rejects(newPost(['other', '--title', 'Other', '--image', path.join(repo, 'none.png')], repo, '2031-02-03'), /none\.png does not exist/)
     assert.ok(!fs.existsSync(path.join(repo, 'content/posts/other.json')))
+
+    // An image that another post uses is not overwritten, and a file that is no image leaves no trace.
+    fs.mkdirSync(path.join(repo, 'images/blog/linkedin'), { recursive: true })
+    fs.writeFileSync(path.join(repo, 'images/blog/linkedin/third.png'), 'taken')
+    await assert.rejects(newPost(['third', '--title', 'Third', '--image', PHOTO], repo, '2031-02-03'), /exist already: images\/blog\/linkedin\/third\.png/)
+    assert.equal(fs.readFileSync(path.join(repo, 'images/blog/linkedin/third.png'), 'utf-8'), 'taken')
+    fs.writeFileSync(path.join(repo, 'broken.png'), 'no image')
+    await assert.rejects(newPost(['fourth', '--title', 'Fourth', '--image', 'broken.png'], repo, '2031-02-03', repo), /broken\.png cannot be read/)
+    assert.deepEqual(listed(repo).filter((file) => file.includes('fourth') || file.includes('third.')), ['images/blog/linkedin/third.png'])
+
+    // A post of Elfi's Corner: the image in its folder, no thumbnail. A relative path starts where the author stands.
+    fs.copyFileSync(PHOTO, path.join(repo, 'nap.png'))
+    assert.deepEqual(await newPost(['elfi-nap', '--title', 'Nap', '--series', 'elfi', '--image', 'nap.png'], repo, '2031-02-03', repo),
+      ['content/posts/elfi-nap.json', 'content/posts/elfi-nap.html', 'images/blog/elfi/elfi-nap.png'])
   } finally {
     fs.rmSync(repo, { recursive: true, force: true })
   }
