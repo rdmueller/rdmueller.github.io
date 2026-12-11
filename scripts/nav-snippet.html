@@ -1,13 +1,13 @@
 <!--
 Canonical nav-links snippet. Single source of truth for site navigation.
-Edit this file, then run `python3 scripts/sync-nav.py` to propagate the
-nav across every HTML file in the repo.
+Edit this file, then run `node scripts/build-site.mjs --sync`: the build
+puts this menu into every page of the site.
 
 Placeholders:
   {ROOT}     replaced with the relative path back to the repo root for
              each file (empty at the root, "../" inside pages/, etc.)
 
-Active state is set automatically by sync-nav.py based on file path.
+Active state is set by the build from the path of the page (scripts/site/frame.mjs).
 Do not add class="active" here.
 -->
 <ul class="nav-links">

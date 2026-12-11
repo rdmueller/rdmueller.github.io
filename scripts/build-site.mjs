@@ -9,7 +9,7 @@
  * Every post is generated from its record content/posts/<slug>.json and its
  * body content/posts/<slug>.html. From the pages follow the blog index, the feed,
  * sitemap.xml, the text versions in text/ and the button of the home page.
- * Every other file of the site is copied as it is.
+ * A hand-written page gets the menu of the site. Every other file is copied as it is.
  *
  * The folder text/ belongs to the build: a file there that the build does not
  * generate is never copied, reported by --check and removed by --sync.
@@ -23,6 +23,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import sharp from 'sharp'
 import { listFiles, NOT_SERVED } from './site/files.mjs'
 import { renderPostPage } from './site/post-page.mjs'
+import { NAV, withNav } from './site/frame.mjs'
 import { renderBlogIndex, renderFeed } from './site/blog-index.mjs'
 import { TEXT_DIR, datesOf, renderButton, renderSitemap, renderTexts } from './site/derived.mjs'
 import { format, validateRepo } from './validate-content.mjs'
@@ -105,15 +106,30 @@ export async function renderSite(repoDir, { year } = {}) {
   const hasFile = (file) => fs.existsSync(path.join(repoDir, file))
   pages.push({ file: 'pages/blog.html', html: renderBlogIndex({ posts: records, navSnippet, hasFile, year }) })
   pages.push({ file: 'pages/blog/feed.xml', html: renderFeed(records) })
-  return [...pages, ...renderDerived(htmlPages(repoDir, pages), records)]
+  const all = htmlPages(repoDir, pages, navSnippet)
+  const framed = all.filter((page) => page.framed).map(({ file, html }) => ({ file, html }))
+  // The home page appears once: with its menu and, from the derived stage, its button.
+  const derived = renderDerived(all, records)
+  const last = new Map([...pages, ...framed, ...derived].map((page) => [page.file, page]))
+  return [...last.values()]
 }
 
-/** Every HTML page of the site: the generated ones as generated, the others as they lie in the repository. */
-function htmlPages(repoDir, generated) {
+/**
+ * Every HTML page of the site: the generated ones as generated, the hand-written
+ * ones with the menu of the site (`framed`) in place of the one they carry.
+ */
+function htmlPages(repoDir, generated, navSnippet) {
   const built = new Map(generated.map((page) => [page.file, page.html]))
   const files = new Set([...listFiles(repoDir).filter((file) => !file.startsWith(TEXT_DIR)), ...built.keys()])
-  return [...files].filter((file) => file.endsWith('.html')).sort()
-    .map((file) => ({ file, html: built.get(file) ?? fs.readFileSync(path.join(repoDir, file), 'utf-8') }))
+  return [...files].filter((file) => file.endsWith('.html')).sort().map((file) => {
+    if (built.has(file)) return { file, html: built.get(file), framed: false }
+    const source = fs.readFileSync(path.join(repoDir, file), 'utf-8')
+    try {
+      return { file, html: withNav(source, navSnippet, file), framed: NAV.test(source) }
+    } catch (error) {
+      throw new Error(`${file}: ${error.message} (menu: scripts/nav-snippet.html, rules: scripts/site/frame.mjs)`)
+    }
+  })
 }
 
 /** What follows from the pages: sitemap, text versions, and the home page with its button. */

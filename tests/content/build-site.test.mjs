@@ -9,6 +9,7 @@ import { execFileSync } from 'node:child_process'
 import { build, loadPosts, main, parseArgs, prepareOutput, renderSite, stalePages, MARKER } from '../../scripts/build-site.mjs'
 import { NOT_SERVED } from '../../scripts/site/files.mjs'
 import { renderNav, renderPostPage } from '../../scripts/site/post-page.mjs'
+import { activeLabelFor, rootFor, withNav } from '../../scripts/site/frame.mjs'
 import { longDate, jsonForScript } from '../../scripts/site/html.mjs'
 import { listFiles } from '../lib/site.mjs'
 
@@ -120,9 +121,11 @@ test('#250 AC: the built site holds every file of the site; only generated pages
     const { generated, copied } = await build(REPO, out)
     const posts = loadPosts(REPO).map(({ post }) => `pages/blog/${post.slug}.html`)
     assert.ok(posts.includes('pages/blog/genai-guide.html'))
-    // The posts, the blog index and the feed; then what follows from the pages: sitemap, home page, text versions.
-    const texts = listFiles(REPO).filter((file) => file.startsWith('text/')).length
-    assert.equal(generated, posts.length + 2 + 2 + texts)
+    // Every page that carries the menu passes through the build; then the feed, the sitemap and the text versions.
+    const files = listFiles(REPO)
+    const withMenu = files.filter((file) => file.endsWith('.html') && fs.readFileSync(path.join(REPO, file), 'utf-8').includes('<ul class="nav-links">'))
+    assert.ok(withMenu.length > posts.length + 20)
+    assert.equal(generated, withMenu.length + 2 + files.filter((file) => file.startsWith('text/')).length)
     const expected = listFiles(REPO).filter((file) => !NOT_SERVED.has(file))
     assert.deepEqual(listFiles(out), expected) // every other URL of the site still resolves
     assert.equal(copied, expected.length - generated)
@@ -346,4 +349,55 @@ test('#250: an unknown argument or --out without a directory is an error, not a 
   assert.throws(() => parseArgs(['--chekc']), /Unknown or incomplete argument "--chekc"/)
   assert.throws(() => parseArgs(['--out']), /Unknown or incomplete argument "--out"/)
   assert.throws(() => parseArgs(['--out', '--check']), /Unknown or incomplete/)
+})
+
+// Story #253: the menu of every page comes from the build.
+
+test('#253: a page marks its own entry of the menu and reaches the root from its depth', () => {
+  const cases = { 'index.html': [undefined, ''], '404.html': [undefined, '/'], 'pages/manifesto.de.html': ['Manifest', '../'],
+    'pages/blog.html': ["Ralf's Corner", '../'], 'pages/blog/elfi-nap.html': ["Elfi's Corner", '../../'], 'pages/blog/a.html': ["Ralf's Corner", '../../'],
+    'pages/elfi.html': ["Elfi's Corner", '../'], 'pages/profiles/elfi.html': ["Elfi's Corner", '../../'], 'pages/talks.html': ['Vorträge', '../'],
+    'pages/vortragsangebot.html': ['Vorträge', '../'], 'pages/talks/x.html': ['Vorträge', '../../'], 'dark-factory/en/index.html': ['Vorträge', '../../'],
+    'pages/impressum.html': [undefined, '../'] }
+  for (const [file, [label, root]] of Object.entries(cases)) {
+    assert.equal(activeLabelFor(file), label, file)
+    assert.equal(rootFor(file), root, file)
+  }
+})
+
+test('#253: a hand-written page gets the menu of the site; everything else of the page stays', () => {
+  const page = '<body><nav><ul class="nav-links">\n<li><a href="old.html">Old $& entry</a></li>\n</ul></nav><main><ul><li>Kept</li></ul></main></body>'
+  const out = withNav(page, NAV, 'pages/talks/x.html')
+  const $ = cheerio.load(out)
+  assert.equal($('.nav-links a.active').text(), 'Vorträge')
+  assert.equal($('.nav-links a').first().attr('href'), '../../index.html#about')
+  assert.doesNotMatch(out, /Old/)
+  assert.equal($('main').html(), '<ul><li>Kept</li></ul>')
+  assert.equal(withNav(out, NAV, 'pages/talks/x.html'), out)
+  assert.equal(cheerio.load(withNav(page, NAV, '404.html'))('.nav-links a').first().attr('href'), '/index.html#about')
+  assert.equal(withNav('<p>no menu</p>', NAV, 'a.html'), '<p>no menu</p>')
+})
+
+test('#253 AC: a new entry in the one menu file reaches every page with the next build', async () => {
+  const { repo, write, remove } = tempRepo()
+  try {
+    write('pages/talks.html', '<html><head><title>Talks</title></head><body><ul class="nav-links"><li>stale</li></ul><main><p>Talks.</p></main></body></html>')
+    write('index.html', '<html><head><title>Home</title></head><body><ul class="nav-links"></ul><main>\n  <!-- talkitover:start -->\n  <!-- talkitover:end -->\n</main></body></html>\n')
+    write('scripts/nav-snippet.html', NAV.replace('</ul>', '    <li><a href="{ROOT}pages/new.html">Brand new</a></li>\n            </ul>'))
+    const pages = new Map((await renderSite(repo)).map((page) => [page.file, page.html]))
+    for (const [file, href] of [['index.html', 'pages/new.html'], ['pages/talks.html', '../pages/new.html'], ['pages/blog.html', '../pages/new.html'], ['pages/blog/a.html', '../../pages/new.html']]) {
+      assert.equal(cheerio.load(pages.get(file))('.nav-links a:contains("Brand new")').attr('href'), href, file)
+    }
+    assert.equal(cheerio.load(pages.get('pages/talks.html'))('.nav-links a.active').text(), 'Vorträge')
+    // The home page is one page: with the menu and with its button.
+    assert.equal(cheerio.load(pages.get('index.html'))('talk-it-over').length, 1)
+    assert.equal([...pages.keys()].filter((file) => file === 'index.html').length, 1)
+    // A page whose entry the menu no longer has stops the build, by name.
+    write('scripts/nav-snippet.html', NAV.replace('>Vorträge</a>', '>Talks</a>'))
+    await assert.rejects(renderSite(repo), /pages\/talks\.html: the menu has no entry "Vorträge"/)
+    write('scripts/nav-snippet.html', `<!-- a <ul in a comment -->\n${NAV}\n<p>after</p>`)
+    assert.doesNotMatch((await renderSite(repo)).find((page) => page.file === 'pages/talks.html').html, /after|in a comment/)
+  } finally {
+    remove()
+  }
 })

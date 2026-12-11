@@ -62,13 +62,6 @@ jobs:
             exit 1
           }
 
-      - name: Navigation is in sync
-        run: |
-          python3 scripts/sync-nav.py --check || {
-            echo "::error::A page carries a different menu. Run: python3 scripts/sync-nav.py"
-            exit 1
-          }
-
       - name: Site invariants
         if: github.event_name != 'pull_request'
         run: npm run check
