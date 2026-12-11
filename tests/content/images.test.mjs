@@ -28,6 +28,9 @@ test('#222: which variants an image gets', () => {
   assert.equal(planFor(images['images/blog/avatar.png']), null)
   assert.deepEqual(planFor(images['images/logo.png'], 150), { src: 300, srcset: [] })
   assert.deepEqual(planFor({ width: 400, height: 300, bytes: 200 * KB }), { src: 400, srcset: [] })
+  // An image is never shown from fewer pixels than it has: 520 wide is offered as 520, not as 480.
+  assert.deepEqual(planFor({ width: 520, height: 390, bytes: 200 * KB }), { src: 520, srcset: [] })
+  assert.deepEqual(planFor({ width: 1100, height: 800, bytes: 900 * KB }), { src: 1100, srcset: [480, 1100] })
   // a.png and a.jpg are two images.
   assert.notEqual(variantOf('images/a.png', 480), variantOf('images/a.jpg', 480))
 })
@@ -58,6 +61,17 @@ test('#222: what is no raster image of the site stays as it is', () => {
     '<img src="../../images/unknown.png" alt="">', '<img src="../../images/blog/hero.png" srcset="x.png 2x" alt="">', '<img alt="no source">']) {
     assert.deepEqual(rewritten(tag), { html: tag, wanted: [] }, tag)
   }
+  // An <img in a comment, a script or a style is text, and does not count as the first image of the page.
+  const text = '<!-- <img src="../../images/blog/hero.png"> -->\n<script>const tag = \'<img src="../../images/blog/hero.png">\'</script>\n'
+  const after = rewritten(`${text}<img src="../../images/small.jpg" alt="">`).html
+  assert.ok(after.startsWith(text))
+  assert.doesNotMatch(after, /loading="lazy"/)
+  // The letters "src=" inside another attribute are not the address; a ">" inside a value does not end the tag.
+  assert.equal(rewritten('<img alt="see src=x, a > b" data-src="y.png" src="../../images/logo.png" width="150">').html,
+    '<img alt="see src=x, a > b" data-src="y.png" src="../../v/images/logo.png.300.webp" width="150">')
+  assert.equal(rewritten("<IMG SRC='../../images/logo.png' width=150 />").html, '<IMG src="../../v/images/logo.png.300.webp" width=150>')
+  // A page that knows how wide it shows an image says so itself.
+  assert.match(rewritten('<img src="../../images/blog/hero.png" sizes="220px" alt="">').html, /srcset="[^"]+" sizes="220px" alt=""/)
   // A fixed size narrower than the original: one variant, no srcset; the stated size stays.
   assert.equal(rewritten('<img src="../../images/logo.png" width="150" height="50" alt="Logo" loading="lazy">').html,
     '<img src="../../v/images/logo.png.300.webp" width="150" height="50" alt="Logo" loading="lazy">')
@@ -101,7 +115,23 @@ test('#222: the build makes the variants, never touches an original, and makes e
   }
 })
 
-test('#222 AC: in the built site no page loads more than 500 kB of images at once, and no link preview weighs more than 300 kB', async () => {
+test('#222: a photo that lies on its side is shown upright, with the size a reader sees', async () => {
+  const repo = fs.mkdtempSync(path.join(os.tmpdir(), 'images-'))
+  try {
+    fs.mkdirSync(path.join(repo, 'images'))
+    // Stored 1000 wide and 600 high, marked "turn by 90 degrees": a browser shows it 600 wide and 1000 high.
+    const photo = await sharp({ create: { width: 1000, height: 600, channels: 3, noise: { type: 'gaussian', mean: 128, sigma: 60 } } }).jpeg().withMetadata({ orientation: 6 }).toBuffer()
+    fs.writeFileSync(path.join(repo, 'images/my photo.jpg'), photo)
+    const { pages, variants } = await withImages(repo, [{ file: 'index.html', html: '<img src="images/my%20photo.jpg" alt="">' }])
+    assert.equal(pages[0].html, '<img src="v/images/my%20photo.jpg.600.webp" srcset="v/images/my%20photo.jpg.480.webp 480w, v/images/my%20photo.jpg.600.webp 600w" sizes="(max-width: 800px) 100vw, 800px" alt="" width="600" height="1000">')
+    const widest = await sharp(variants.find((variant) => variant.file === 'v/images/my photo.jpg.600.webp').html).metadata()
+    assert.deepEqual([widest.width, widest.height], [600, 1000])
+  } finally {
+    fs.rmSync(repo, { recursive: true, force: true })
+  }
+})
+
+test('#222 AC: in the built site no page loads more than 500 kB of images before the reader scrolls, and no link preview weighs more than 300 kB', async () => {
   const site = await builtSite()
   const bytes = (file) => fs.statSync(path.join(site, file)).size
   const heavy = []
@@ -110,8 +140,10 @@ test('#222 AC: in the built site no page loads more than 500 kB of images at onc
     const eager = new Set($('img[src]').filter((_, img) => $(img).attr('loading') !== 'lazy').map((_, img) => resolveLocal(file, $(img).attr('src'))).get().filter(Boolean))
     const loaded = [...eager].reduce((sum, image) => sum + bytes(image), 0)
     if (loaded > 500 * KB) heavy.push(`${file}: ${Math.round(loaded / KB)} kB of images`)
-    const preview = $('meta[property="og:image"]').attr('content')
-    if (preview?.startsWith(SITE) && bytes(preview.slice(SITE.length)) > PREVIEW.bytes) heavy.push(`${file}: preview of ${Math.round(bytes(preview.slice(SITE.length)) / KB)} kB`)
+    for (const meta of $('meta[property="og:image"], meta[name="twitter:image"]').get()) {
+      const preview = $(meta).attr('content')
+      if (preview?.startsWith(SITE) && bytes(preview.slice(SITE.length)) > PREVIEW.bytes) heavy.push(`${file}: preview of ${Math.round(bytes(preview.slice(SITE.length)) / KB)} kB`)
+    }
   }
   assert.deepEqual(heavy, [])
   // The originals are still served under their old addresses: other sites link to them.

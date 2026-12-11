@@ -199,9 +199,8 @@ function writePages(outDir, pages) {
   }
 }
 
-/** validate → render → copy. Throws with every problem named, before anything is written. */
 /**
- * The pages with their images as lighter variants, and the variants themselves.
+ * The pages with their images as lighter variants (ADR-004), and the variants themselves.
  * Every HTML page takes part: the generated ones and the ones the build would copy.
  */
 async function withVariants(repoDir, rendered) {
@@ -214,6 +213,7 @@ async function withVariants(repoDir, rendered) {
   return [...last.values()]
 }
 
+/** validate → render → variants of the images → copy. Throws with every problem named, before anything is written. */
 export async function build(repoDir, outDir, options) {
   const rendered = await renderSite(repoDir, options)
   const pages = await withVariants(repoDir, rendered)

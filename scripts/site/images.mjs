@@ -39,16 +39,36 @@ export function planFor(image, shown) {
   if (image.bytes <= LIGHT) return null
   // A fixed size: one variant, sharp on a dense screen.
   if (shown) return { src: Math.min(image.width, shown * 2), srcset: [] }
-  const steps = WIDTHS.filter((width) => width < image.width)
-  if (!steps.length) return { src: image.width, srcset: [] }
-  // An original a little wider than the last step is offered whole, for dense screens.
-  const widths = image.width <= WIDTHS.at(-1) && image.width > steps.at(-1) * 1.2 ? [...steps, image.width] : steps
+  // The steps clearly below the original, and the original's own width on top:
+  // an image is never shown from fewer pixels than it has, up to the widest step.
+  const steps = WIDTHS.filter((width) => width * 1.2 <= image.width)
+  const widths = image.width <= WIDTHS.at(-1) ? [...steps, image.width] : steps
+  if (widths.length === 1) return { src: widths[0], srcset: [] }
   // A browser without srcset gets the width that fills the widest place on a plain screen.
   return { src: widths.find((width) => width >= SHOWN) ?? widths.at(-1), srcset: widths }
 }
 
 const ATTRIBUTE = /([^\s"'=<>/]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g
-const attributesOf = (tag) => new Map([...tag.slice(4).replace(/\/?>$/, '').matchAll(ATTRIBUTE)].map((found) => [found[1].toLowerCase(), found[2] ?? found[3] ?? found[4] ?? '']))
+/** An <img> tag as a whole: a ">" inside a quoted value does not end it. */
+const IMG = /<img\b(?:[^>"']|"[^"]*"|'[^']*')*>/gi
+/** Where a page shows no markup of its own: comments, scripts, styles. An <img there is text. */
+const NO_MARKUP = /<!--[\s\S]*?-->|<script\b[\s\S]*?<\/script>|<style\b[\s\S]*?<\/style>/gi
+
+/** The attributes of a tag, each with its value and its place in the tag. */
+// The first match is the name of the tag itself.
+const attributesOf = (tag) => new Map([...tag.matchAll(ATTRIBUTE)].slice(1)
+  .map((found) => [found[1].toLowerCase(), { value: found[2] ?? found[3] ?? found[4] ?? '', at: found.index, length: found[0].length }]))
+
+/** The markup of a page with `change` applied, and what is no markup left alone. */
+function inMarkup(html, change) {
+  let at = 0
+  let out = ''
+  for (const found of html.matchAll(NO_MARKUP)) {
+    out += change(html.slice(at, found.index)) + found[0]
+    at = found.index + found[0].length
+  }
+  return out + change(html.slice(at))
+}
 
 /** From a page to a file of the site, as an address the page can use. */
 const from = (page, file) => path.posix.relative(path.posix.dirname(`/${page}`), `/${file}`)
@@ -79,29 +99,29 @@ export function rewriteImages(html, page, lookup) {
     return file
   }
   let first = true
-  const images = html.replace(/<img\b[^>]*>/gi, (tag) => {
+  const images = inMarkup(html, (markup) => markup.replace(IMG, (tag) => {
     const attributes = attributesOf(tag)
-    const source = localFile(page, attributes.get('src'))
+    const source = localFile(page, attributes.get('src')?.value)
     const image = source && RASTER.test(source) && !attributes.has('srcset') ? lookup(source) : null
     if (!image) return tag
     // The first image of a page is what a reader waits for; every later one may wait for the reader.
     const lazy = first || attributes.has('loading') ? '' : ' loading="lazy"'
     first = false
-    const stated = Number(attributes.get('width'))
+    const stated = Number(attributes.get('width')?.value)
     const plan = planFor(image, stated > 0 && stated < image.width ? stated : undefined)
     const size = attributes.has('width') || attributes.has('height') ? '' : ` width="${image.width}" height="${image.height}"`
     if (!plan) return (size + lazy) ? tag.replace(/\s*\/?>$/, `${size}${lazy}>`) : tag
-    const address = (width) => from(page, want(source, width))
-    const srcset = plan.srcset.length > 1
-      ? ` srcset="${plan.srcset.map((width) => `${address(width)} ${width}w`).join(', ')}" sizes="(max-width: ${SHOWN}px) 100vw, ${SHOWN}px"`
-      : ''
-    return tag
-      .replace(/(\ssrc\s*=\s*)("[^"]*"|'[^']*'|[^\s>]+)/i, (_, before) => `${before}"${address(plan.src)}"${srcset}`)
-      .replace(/\s*\/?>$/, `${size}${lazy}>`)
-  })
+    const address = (width) => encodeURI(from(page, want(source, width)))
+    // A page that knows how wide it shows an image says so itself; otherwise the widest place of the layout counts.
+    const sizes = attributes.has('sizes') ? '' : ` sizes="(max-width: ${SHOWN}px) 100vw, ${SHOWN}px"`
+    const srcset = plan.srcset.length > 1 ? ` srcset="${plan.srcset.map((width) => `${address(width)} ${width}w`).join(', ')}"${sizes}` : ''
+    // Only the attribute src itself is replaced, wherever else the letters "src=" stand.
+    const src = attributes.get('src')
+    return `${tag.slice(0, src.at)}src="${address(plan.src)}"${srcset}${tag.slice(src.at + src.length)}`.replace(/\s*\/?>$/, `${size}${lazy}>`)
+  }))
   // What a link preview loads: light, and wide enough.
   const previews = images.replace(/<meta\b[^>]*\b(?:property="og:image"|name="twitter:image")[^>]*>/gi, (tag) => {
-    const address = attributesOf(`<img ${tag.slice(5)}`).get('content') ?? ''
+    const address = attributesOf(tag).get('content')?.value ?? ''
     const source = address.startsWith(SITE_URL) ? address.slice(SITE_URL.length) : null
     const image = source && RASTER.test(source) ? lookup(source) : null
     if (!image || (image.bytes <= PREVIEW.bytes && image.width <= PREVIEW.width)) return tag
@@ -111,6 +131,9 @@ export function rewriteImages(html, page, lookup) {
   })
   return { html: previews, wanted: [...wanted.values()] }
 }
+
+/** Change this when the way a variant is made changes: cached variants of the old way are then left unused. */
+const RECIPE = `r2-q${QUALITY}-sharp${sharp.versions.sharp}-vips${sharp.versions.vips}`
 
 const encoders = {
   webp: (image) => image.webp({ quality: QUALITY }),
@@ -122,10 +145,12 @@ const encoders = {
  * name of a cached file is the hash of the original and what was asked of it.
  */
 async function variant(original, { width, format }, cacheDir) {
+  // Whatever decides the bytes of a variant is part of its name: the original, the recipe, the encoder.
   const hash = crypto.createHash('sha1').update(original).digest('hex')
-  const cached = path.join(cacheDir, `${hash}-${width}-q${QUALITY}.${format}`)
+  const cached = path.join(cacheDir, `${hash}-${width}-${RECIPE}.${format}`)
   if (fs.existsSync(cached)) return fs.readFileSync(cached)
-  const content = await encoders[format](sharp(original).resize({ width, withoutEnlargement: true })).toBuffer()
+  // rotate(): a photo that says it lies on its side is turned upright, as a browser shows the original.
+  const content = await encoders[format](sharp(original).rotate().resize({ width, withoutEnlargement: true })).toBuffer()
   // Several builds may run at once: a file appears whole or not at all.
   fs.mkdirSync(cacheDir, { recursive: true })
   const partial = `${cached}.${process.pid}.tmp`
@@ -140,8 +165,10 @@ async function measure(repoDir, files) {
   await Promise.all(files.map(async (file) => {
     const full = path.join(repoDir, file)
     if (!fs.existsSync(full) || !fs.statSync(full).isFile()) return
-    const { width, height } = await sharp(full).metadata()
-    known.set(file, { width, height, bytes: fs.statSync(full).size })
+    const { width, height, orientation } = await sharp(full).metadata()
+    // A photo that lies on its side is shown upright: its width is its stored height.
+    const upright = (orientation ?? 1) < 5
+    known.set(file, { width: upright ? width : height, height: upright ? height : width, bytes: fs.statSync(full).size })
   }))
   return known
 }
