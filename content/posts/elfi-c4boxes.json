@@ -5,9 +5,7 @@
   "date": "2026-04-11",
   "lang": "en",
   "tags": [
-    "Elfi's Corner",
-    "Software Architecture",
-    "C4"
+    "Software Architecture"
   ],
   "image": "images/blog/elfi/elfi-c4boxes.png",
   "imageAlt": "Boxes and Lines: A Feline Guide to C4",
