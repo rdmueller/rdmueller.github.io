@@ -18,7 +18,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import sharp from 'sharp'
 import { listFiles, NOT_SERVED } from './site/files.mjs'
 import { renderPostPage } from './site/post-page.mjs'
-import { NAVBAR_PLACE, fillPlaces, rootFor, withFrame, withStyles } from './site/frame.mjs'
+import { NAVBAR_PLACE, fillPlaces, rootFor, withFrame, withPageData, withStyles } from './site/frame.mjs'
 import { renderConferenceCards, renderConferenceDetails, renderTalksList } from './site/talks.mjs'
 import { renderBlogIndex, renderFeed } from './site/blog-index.mjs'
 import { datesOf, renderButton, renderSitemap, renderTexts } from './site/derived.mjs'
@@ -100,7 +100,7 @@ export async function renderSite(repoDir, { year } = {}) {
   }
   const records = posts.map(({ post }) => post)
   const hasFile = (file) => fs.existsSync(path.join(repoDir, file))
-  pages.push({ file: 'pages/blog.html', html: renderBlogIndex({ posts: records, navSnippet, hasFile, year }) })
+  pages.push({ file: 'pages/blog.html', html: withPageData(renderBlogIndex({ posts: records, navSnippet, hasFile, year }), 'Blog') })
   pages.push({ file: 'pages/blog/feed.xml', html: renderFeed(records) })
   const talks = readJson(path.join(repoDir, 'data/talks.json'))
   const conferences = readJson(path.join(repoDir, 'data/conferences.json'))
@@ -138,7 +138,9 @@ function htmlPages(repoDir, generated, frame) {
     if (built.has(file)) return { file, html: built.get(file), framed: false }
     const source = fs.readFileSync(path.join(repoDir, file), 'utf-8')
     try {
-      return { file, html: withFrame(withStyles(fillPlaces(source, frame.places(file)), frame.styles), { ...frame, file }), framed: NAVBAR_PLACE.test(source) }
+      const framed = NAVBAR_PLACE.test(source)
+      const html = withFrame(withStyles(fillPlaces(source, frame.places(file)), frame.styles), { ...frame, file })
+      return { file, html: framed ? withPageData(html) : html, framed }
     } catch (error) {
       throw new Error(`${file}: ${error.message} (menu: scripts/nav-snippet.html, rules: scripts/site/frame.mjs)`)
     }

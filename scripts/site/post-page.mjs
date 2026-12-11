@@ -21,7 +21,7 @@ const RENDERED = new Set([
 
 /** What differs between Ralf's Corner and Elfi's Corner. */
 const SERIES = {
-  ralf: { suffix: ` | ${AUTHOR}`, navLabel: "Ralf's Corner", back: { href: '../blog.html', de: '← Zurück zum Blog', en: '← Back to Blog' } },
+  ralf: { suffix: ` | ${AUTHOR}`, navLabel: "Ralf's Corner", feed: true, back: { href: '../blog.html', de: '← Zurück zum Blog', en: '← Back to Blog' } },
   elfi: { suffix: " | Elfi's Corner", navLabel: "Elfi's Corner", back: { href: '../elfi.html', de: "← Zurück zu Elfi's Corner", en: "← Back to Elfi's Corner" } },
 }
 
@@ -62,7 +62,7 @@ function renderHead(post, series, style) {
     <script type="application/ld+json">
 ${jsonForScript(jsonLd, '    ')}
     </script>
-    <link rel="icon" type="image/svg+xml" href="${ROOT}favicon.svg">
+${series.feed ? `    <link rel="alternate" type="application/atom+xml" title="Blog | ${AUTHOR}" href="feed.xml">\n` : ''}    <link rel="icon" type="image/svg+xml" href="${ROOT}favicon.svg">
     <link rel="stylesheet" href="${ROOT}css/style.min.css">${local}
     <script data-goatcounter="https://rdmueller.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>`
