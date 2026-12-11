@@ -11,6 +11,7 @@
 import fs from 'node:fs'
 import http from 'node:http'
 import path from 'node:path'
+import { pathToFileURL } from 'node:url'
 import { listPages, readPage } from '../lib/site.mjs'
 
 const VIEWPORTS = { desktop: { width: 1200, height: 900 }, mobile: { width: 390, height: 844 } }
@@ -21,9 +22,15 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 
 /** A static file server for one directory, on a free port. */
 function serve(root) {
   const server = http.createServer((request, response) => {
-    const relative = decodeURIComponent(new URL(request.url, 'http://x').pathname).replace(/^\/+/, '')
+    let relative
+    try {
+      relative = decodeURIComponent(new URL(request.url, 'http://x').pathname).replace(/^\/+/, '')
+    } catch {
+      response.writeHead(400).end()
+      return
+    }
     const file = path.join(root, relative)
-    if (!file.startsWith(root) || !fs.existsSync(file) || !fs.statSync(file).isFile()) {
+    if (!file.startsWith(root + path.sep) || !fs.existsSync(file) || !fs.statSync(file).isFile()) {
       response.writeHead(404).end()
       return
     }
@@ -72,8 +79,9 @@ async function shoot(siteDir, outDir) {
 async function diff(dirA, dirB, diffDir) {
   const { PNG } = await import('pngjs')
   const pixelmatch = (await import('pixelmatch')).default
-  const names = fs.readdirSync(dirA).filter((f) => f.endsWith('.png')).sort()
-  const rows = []
+  const shots = (dir) => fs.readdirSync(dir).filter((f) => f.endsWith('.png')).sort()
+  const names = shots(dirA)
+  const rows = shots(dirB).filter((name) => !names.includes(name)).map((name) => [name, 'new in second set'])
   if (diffDir) fs.mkdirSync(diffDir, { recursive: true })
 
   for (const name of names) {
@@ -106,7 +114,7 @@ async function diff(dirA, dirB, diffDir) {
   }
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const [command, a, b, c] = process.argv.slice(2)
   if (command === 'shoot' && a && b) await shoot(a, b)
   else if (command === 'diff' && a && b) await diff(a, b, c)

@@ -8,8 +8,11 @@ import fs from 'node:fs'
 import path from 'node:path'
 import * as cheerio from 'cheerio'
 
-/** Directories that never hold pages of the site. */
-const SKIP_DIRS = new Set(['node_modules', 'scripts', 'docs', 'tests'])
+/**
+ * Directories that never hold pages of the site: tooling, and build output
+ * that may lie inside the repository. Dot entries are skipped as well.
+ */
+const SKIP_DIRS = new Set(['node_modules', 'scripts', 'docs', 'tests', '_site', 'dist'])
 
 /** Site-relative paths of all HTML pages below `root`, sorted. */
 export function listPages(root) {
@@ -57,16 +60,33 @@ export function resolveLocal(pagePath, reference) {
     return null
   }
   if (url.origin !== base.origin) return null
-  const resolved = decodeURIComponent(url.pathname).replace(/^\//, '')
+  const resolved = decode(url.pathname).replace(/^\//, '')
   return resolved === '' || resolved.endsWith('/') ? `${resolved}index.html` : resolved
 }
 
-/** `**` matches across directories, `*` within one. */
+/** A malformed escape such as "100%.html" must not stop a whole run. */
+function decode(pathname) {
+  try {
+    return decodeURIComponent(pathname)
+  } catch {
+    return pathname
+  }
+}
+
+// A glob as in .gitignore: `*` stays within a directory, `**` crosses them,
+// and `**` followed by a slash also matches no directory at all.
+//
+// Globs can come from commit messages. Runs of `*` are collapsed so that a
+// hostile pattern cannot make the match explode.
 export function globToRegExp(glob) {
   const source = glob
-    .replace(/[.+^${}()|[\]\\]/g, '\\$&')
-    .replace(/\*\*/g, '\u0000')
+    .replace(/\*{3,}/g, '**')
+    .replace(/[.+^${}()|[\]\\?]/g, '\\$&')
+    .replace(/\*\*\//g, '\u0000')
+    .replace(/\*\*/g, '\u0001')
     .replace(/\*/g, '[^/]*')
-    .replace(/\u0000/g, '.*')
+    .replace(/\u0000/g, '(?:.*/)?')
+    .replace(/\u0001/g, '.*')
+    .replace(/(\.\*){2,}/g, '.*')
   return new RegExp(`^${source}$`)
 }

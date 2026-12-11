@@ -23,7 +23,13 @@ export function violationsOf(check, pages) {
   const found = []
   for (const page of pages) {
     if (check.appliesTo && !check.appliesTo(page)) continue
-    const detail = check.check(page)
+    // A check that crashes on a page must not pass for it, nor stop the run.
+    let detail
+    try {
+      detail = check.check(page)
+    } catch (error) {
+      detail = `the check crashed: ${error.message}`
+    }
     if (detail) found.push({ page: page.path, detail })
   }
   return found
@@ -37,6 +43,7 @@ export function report(check, violations, { added, fixed }) {
     lines.push(`${check.id} FAILED — ${check.title}`)
     lines.push(`  ${added.length} new violation(s):`)
     for (const page of added) lines.push(`    ${page}: ${detailOf[page]}`)
+    if (check.hint) lines.push(`  How to fix: ${check.hint}`)
   }
   if (fixed.length) {
     lines.push(`${check.id} FAILED — baseline is out of date`)
@@ -45,4 +52,15 @@ export function report(check, violations, { added, fixed }) {
     for (const page of fixed) lines.push(`    ${page}`)
   }
   return lines.join('\n')
+}
+
+/**
+ * A baseline may only shrink. Returns the pages a baseline gained compared
+ * with the one of the base revision; a baseline that is new there may hold
+ * anything.
+ */
+export function grown(baseline, previous) {
+  if (previous === null) return []
+  const known = new Set(previous)
+  return baseline.filter((page) => !known.has(page)).sort()
 }

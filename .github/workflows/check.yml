@@ -3,6 +3,8 @@ name: Check
 on:
   pull_request:
     branches: [main]
+    # edited: declarations in the description; labeled: the visual-diff label
+    types: [opened, synchronize, reopened, edited, labeled]
   push:
     branches: [main]
   workflow_dispatch:
@@ -18,6 +20,7 @@ jobs:
   check:
     name: Tests, invariants, golden master
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -35,19 +38,33 @@ jobs:
         run: npm test
 
       - name: Site invariants
+        if: github.event_name != 'pull_request'
         run: npm run check
+
+      # On a pull request the checkout is the merge commit: HEAD^1 is the
+      # base, HEAD^2 the head of the pull request.
+      - name: Check out the base
+        if: github.event_name == 'pull_request'
+        run: git worktree add --detach "$RUNNER_TEMP/base" HEAD^1
+
+      - name: Site invariants (baselines may only shrink)
+        if: github.event_name == 'pull_request'
+        run: npm run check -- --baseline-may-not-grow "$RUNNER_TEMP/base"
 
       # Nothing the base had may disappear undeclared. The base is recorded
       # with the extractor of this pull request, so both sides are read alike.
-      - name: Golden master against the base of the pull request
+      # The step fails only for structural changes (tooling, or many pages);
+      # for a content change it reports.
+      - name: Golden master against the base
         if: github.event_name == 'pull_request'
         env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          GOLDEN_PR_BODY: ${{ github.event.pull_request.body }}
         run: |
-          git worktree add --detach "$RUNNER_TEMP/base" "$BASE_SHA"
           npm run golden:record -- "$RUNNER_TEMP/base" "$RUNNER_TEMP/base.json"
-          npm run golden:compare -- "$RUNNER_TEMP/base.json" . --expect-from-git "$BASE_SHA..$HEAD_SHA"
+          npm run golden:compare -- "$RUNNER_TEMP/base.json" . \
+            --expect-from-git HEAD^1..HEAD^2 \
+            --expect-from-env GOLDEN_PR_BODY \
+            --gate-on-structural HEAD^1..HEAD
 
   screenshots:
     name: Screenshots (label visual-diff)
@@ -56,6 +73,7 @@ jobs:
       github.event_name == 'workflow_dispatch' ||
       (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'visual-diff'))
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -73,9 +91,9 @@ jobs:
 
       - name: Shoot base and head, compare
         env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          BASE: ${{ github.event_name == 'pull_request' && 'HEAD^1' || 'origin/main' }}
         run: |
-          git worktree add --detach "$RUNNER_TEMP/base" "${BASE_SHA:-origin/main}"
+          git worktree add --detach "$RUNNER_TEMP/base" "$BASE"
           npm run golden:screenshots -- shoot "$RUNNER_TEMP/base" "$RUNNER_TEMP/shots/base"
           npm run golden:screenshots -- shoot . "$RUNNER_TEMP/shots/head"
           npm run golden:screenshots -- diff "$RUNNER_TEMP/shots/base" "$RUNNER_TEMP/shots/head" "$RUNNER_TEMP/shots/diff"

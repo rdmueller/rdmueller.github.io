@@ -3,9 +3,13 @@
  * Runs all site invariants against a directory.
  *
  *   node tests/invariants/run.mjs [siteDir] [--prune] [--init INV-xx]
+ *                                 [--baseline-may-not-grow <baseRepoDir>]
  *
  * --prune       removes fixed pages from the baselines (never adds any)
  * --init ID     writes the first baseline of a new invariant; refuses if one exists
+ * --baseline-may-not-grow DIR
+ *               fails if a baseline lists a page that the baseline in DIR
+ *               (a checkout of the base revision) does not list
  *
  * New violations cannot be accepted by a flag. Fix the page, or — for a new
  * invariant only — create its baseline once with --init.
@@ -14,71 +18,112 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { listPages, readPage } from '../lib/site.mjs'
-import { ratchet, violationsOf, report } from './ratchet.mjs'
+import { ratchet, violationsOf, report, grown } from './ratchet.mjs'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 const CHECKS_DIR = path.join(HERE, 'checks')
 const BASELINE_DIR = path.join(HERE, 'baseline')
 
-const args = process.argv.slice(2)
-const prune = args.includes('--prune')
-const initId = args.includes('--init') ? args[args.indexOf('--init') + 1] : null
-const siteDir = path.resolve(args.find((a, i) => !a.startsWith('--') && args[i - 1] !== '--init') || '.')
+function parseArgs(args) {
+  const options = { siteDir: '.', prune: false, init: null, base: null }
+  for (let i = 0; i < args.length; i++) {
+    if (args[i] === '--prune') options.prune = true
+    else if (args[i] === '--init' || args[i] === '--baseline-may-not-grow') {
+      if (args[i + 1] === undefined || args[i + 1].startsWith('--')) throw new Error(`${args[i]} needs a value`)
+      options[args[i] === '--init' ? 'init' : 'base'] = args[++i]
+    } else if (args[i].startsWith('--')) throw new Error(`unknown option ${args[i]}`)
+    else options.siteDir = args[i]
+  }
+  return options
+}
 
-const baselineFile = (id) => path.join(BASELINE_DIR, `${id}.json`)
-const readBaseline = (id) =>
-  fs.existsSync(baselineFile(id)) ? JSON.parse(fs.readFileSync(baselineFile(id), 'utf-8')) : null
-const writeBaseline = (id, pages) =>
-  fs.writeFileSync(baselineFile(id), JSON.stringify([...pages].sort(), null, 2) + '\n', 'utf-8')
+function readBaseline(file) {
+  if (!fs.existsSync(file)) return null
+  const pages = JSON.parse(fs.readFileSync(file, 'utf-8'))
+  if (!Array.isArray(pages) || pages.some((page) => typeof page !== 'string')) {
+    throw new Error(`${file} must be a JSON array of page paths`)
+  }
+  return pages
+}
+
+const writeBaseline = (file, pages) => fs.writeFileSync(file, JSON.stringify([...pages].sort(), null, 2) + '\n', 'utf-8')
 
 async function loadChecks() {
   const files = fs.readdirSync(CHECKS_DIR).filter((f) => f.endsWith('.mjs') && !f.endsWith('.test.mjs')).sort()
   return Promise.all(files.map(async (f) => (await import(pathToFileURL(path.join(CHECKS_DIR, f)))).default))
 }
 
-const pages = listPages(siteDir).map((p) => readPage(siteDir, p))
-const output = []
-let failed = false
+async function main(args) {
+  const options = parseArgs(args)
+  const siteDir = path.resolve(options.siteDir)
+  const checks = await loadChecks()
+  if (options.init && !checks.some((check) => check.id === options.init)) {
+    throw new Error(`--init ${options.init}: no such invariant (known: ${checks.map((c) => c.id).join(', ')})`)
+  }
 
-for (const check of await loadChecks()) {
-  const violations = violationsOf(check, pages)
-  const violating = violations.map((v) => v.page)
-  let baseline = readBaseline(check.id)
+  const pages = listPages(siteDir).map((p) => readPage(siteDir, p))
+  // An empty directory violates nothing. Pruning against it would wipe the baselines.
+  if (!pages.length) throw new Error(`no pages found in ${siteDir}`)
 
-  if (initId === check.id) {
-    if (baseline) {
-      output.push(`${check.id}: baseline exists already — --init refused.`)
-      failed = true
+  const output = []
+  let failed = false
+  const fail = (text) => {
+    output.push(text)
+    failed = true
+  }
+
+  for (const check of checks) {
+    const file = path.join(BASELINE_DIR, `${check.id}.json`)
+    const violations = violationsOf(check, pages)
+    const violating = violations.map((v) => v.page)
+    let baseline = readBaseline(file)
+
+    if (options.init === check.id) {
+      if (baseline) {
+        fail(`${check.id}: baseline exists already — --init refused.`)
+        continue
+      }
+      writeBaseline(file, violating)
+      baseline = violating
+      output.push(`${check.id}: baseline created with ${violating.length} page(s).`)
+    }
+    if (!baseline) {
+      fail(`${check.id} FAILED — no baseline. Create it once: npm run check -- --init ${check.id}`)
       continue
     }
-    writeBaseline(check.id, violating)
-    baseline = violating
-    output.push(`${check.id}: baseline created with ${violating.length} page(s).`)
-  }
-  if (!baseline) {
-    output.push(`${check.id} FAILED — no baseline. Create it once: npm run check -- --init ${check.id}`)
-    failed = true
-    continue
+
+    if (options.base) {
+      const previous = readBaseline(path.join(path.resolve(options.base), path.relative(process.cwd(), file)))
+      const gained = grown(baseline, previous)
+      if (gained.length) {
+        fail(`${check.id} FAILED — the baseline grew by ${gained.length} page(s). A baseline may only shrink:\n` +
+          gained.map((page) => `    ${page}`).join('\n'))
+        continue
+      }
+    }
+
+    let result = ratchet(violating, baseline)
+    if (options.prune && result.fixed.length) {
+      writeBaseline(file, baseline.filter((page) => !result.fixed.includes(page)))
+      output.push(`${check.id}: removed ${result.fixed.length} fixed page(s) from the baseline.`)
+      result = { ...result, fixed: [], ok: result.added.length === 0 }
+    }
+
+    if (result.ok) output.push(`${check.id} ok — ${check.title} (${violating.length} known violation(s) left)`)
+    else fail(report(check, violations, result))
   }
 
-  let result = ratchet(violating, baseline)
-  if (prune && result.fixed.length) {
-    writeBaseline(check.id, baseline.filter((page) => !result.fixed.includes(page)))
-    output.push(`${check.id}: removed ${result.fixed.length} fixed page(s) from the baseline.`)
-    result = { ...result, fixed: [], ok: result.added.length === 0 }
+  const text = output.join('\n')
+  console.log(text)
+  if (process.env.GITHUB_STEP_SUMMARY) {
+    fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `### Site invariants\n\n\`\`\`\n${text}\n\`\`\`\n`)
   }
-
-  if (result.ok) {
-    output.push(`${check.id} ok — ${check.title} (${violating.length} known violation(s) left)`)
-  } else {
-    output.push(report(check, violations, result))
-    failed = true
-  }
+  return failed ? 1 : 0
 }
 
-const text = output.join('\n')
-console.log(text)
-if (process.env.GITHUB_STEP_SUMMARY) {
-  fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `### Site invariants\n\n\`\`\`\n${text}\n\`\`\`\n`)
+try {
+  process.exit(await main(process.argv.slice(2)))
+} catch (error) {
+  console.error(`invariants: ${error.message}`)
+  process.exit(2)
 }
-process.exit(failed ? 1 : 0)
