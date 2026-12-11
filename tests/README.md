@@ -72,7 +72,8 @@ styles of its own, `<slug>.css`. Every other file is copied as it is.
 The build also generates the blog index and the feed (`scripts/site/blog-index.mjs`)
 and what follows from the pages (`scripts/site/derived.mjs`): `sitemap.xml`,
 the text versions in `text/` and the TalkItOver button between the two markers
-of `index.html`. The folder `text/` belongs to the build: a file there that the
+of `index.html`. Every hand-written page gets the menu from
+`scripts/nav-snippet.html` (`scripts/site/frame.mjs`). The folder `text/` belongs to the build: a file there that the
 build no longer generates is removed by `--sync` and reported by `--check`.
 
 Transition: the checks still run on the repository, so a generated file is

@@ -12,6 +12,34 @@ export function renderNav(snippet, root, activeLabel) {
   return marked
 }
 
+/** Which entry of the menu a page marks as its own. The first rule that fits decides. */
+const ACTIVE = [
+  [/^pages\/manifesto(\.de)?\.html$/, 'Manifest'],
+  [/^pages\/blog\.html$/, "Ralf's Corner"],
+  [/^pages\/blog\/elfi-.*\.html$/, "Elfi's Corner"],
+  [/^pages\/blog\/.*\.html$/, "Ralf's Corner"],
+  [/^pages\/elfi\.html$/, "Elfi's Corner"],
+  [/^pages\/profiles\/.*\.html$/, "Elfi's Corner"],
+  [/^pages\/talks\.html$/, 'Vorträge'],
+  [/^pages\/vortragsangebot\.html$/, 'Vorträge'],
+  [/^pages\/talks\/.*\.html$/, 'Vorträge'],
+  [/^dark-factory\/.*\.html$/, 'Vorträge'],
+]
+export const activeLabelFor = (file) => ACTIVE.find(([pattern]) => pattern.test(file))?.[1]
+
+// GitHub Pages serves 404.html for any missing address, at any depth: only addresses from the root work there.
+const FROM_ROOT = new Set(['404.html'])
+/** From a page to the root of the site: "" at the root, "../" in pages/, "/" where the depth is unknown. */
+export const rootFor = (file) => (FROM_ROOT.has(file) ? '/' : '../'.repeat(file.split('/').length - 1))
+
+const NAV = /<ul class="nav-links">[\s\S]*?<\/ul>/
+/** A hand-written page with the menu of the site in place of the one it carries. A page without menu stays as it is. */
+export function withNav(html, snippet, file) {
+  if (!NAV.test(html)) return html
+  const nav = renderNav(snippet, rootFor(file), activeLabelFor(file))
+  return html.replace(NAV, () => nav)
+}
+
 /** @param root from the page to the site root, e.g. "../../" */
 export function renderNavbar(navSnippet, root, activeLabel) {
   return `    <nav class="navbar">
