@@ -257,3 +257,10 @@ test('#249: two characters must not share an id', () => {
   const problems = validateEntries([character, { ...character, name: 'Other' }], COLLECTIONS.find((c) => c.entity === 'character'), schemaOf)
   assert.match(problems[0].reason, /is used by #1 "Elfi Wang" already/)
 })
+
+test('#249: an answer has no answers of its own — the page would not show them', () => {
+  const dir = commentsRepo({ 'a.json': [{ author: 'elfi', text: 'One.', replies: [{ author: 'ringo', text: 'Two.', replies: [{ author: 'elfi', text: 'Three.' }] }] }] })
+  const { problems } = validateComments(dir, schemaOf, POSTS, CHARACTERS)
+  assert.deepEqual(problems.map((p) => [p.entry, p.field]), [['#1', 'replies.0.replies']])
+  fs.rmSync(dir, { recursive: true })
+})

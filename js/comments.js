@@ -35,6 +35,8 @@
             if (!r.ok) throw new Error('No characters');
             return r.json();
         })
+        // Without the characters the comments still show, under the name the source gives.
+        .catch(function() { return []; })
         .then(function(characters) {
             characters.forEach(function(character) {
                 CHARACTERS[character.name] = character;
@@ -218,10 +220,12 @@
 
         var avatarDiv = document.createElement('div');
         avatarDiv.className = 'comment-avatar';
-        var img = document.createElement('img');
-        img.src = basePath + character.avatar;
-        img.alt = character.name;
-        avatarDiv.appendChild(img);
+        if (character.avatar) {
+            var img = document.createElement('img');
+            img.src = basePath + character.avatar;
+            img.alt = character.name;
+            avatarDiv.appendChild(img);
+        }
 
         var bodyDiv = document.createElement('div');
         bodyDiv.className = 'comment-body';

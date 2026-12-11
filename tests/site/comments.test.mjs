@@ -25,7 +25,14 @@ async function commentsOf(slug) {
   const context = await browser.newContext()
   await context.route((url) => url.origin !== origin, (route) => route.abort())
   const tab = await context.newPage()
-  await tab.goto(`${origin}/pages/blog/${slug}.html`, { waitUntil: 'networkidle' })
+  const errors = []
+  tab.on('pageerror', (error) => errors.push(error.message))
+  // The script asks for the post's file last: once that is answered, it has done its work.
+  const asked = tab.waitForResponse((response) => response.url().endsWith(`/content/comments/${slug}.json`))
+  await tab.goto(`${origin}/pages/blog/${slug}.html`, { waitUntil: 'load' })
+  const status = (await asked).status()
+  await tab.waitForLoadState('networkidle')
+  assert.deepEqual(errors, [])
   const comments = await tab.evaluate(() => [...document.querySelectorAll('#character-comments .comment')].map((comment) => ({
     reply: comment.classList.contains('comment-reply'),
     author: comment.querySelector('.comment-author').textContent,
@@ -36,7 +43,7 @@ async function commentsOf(slug) {
     avatarLoaded: comment.querySelector('img').naturalWidth > 0,
   })))
   await context.close()
-  return comments
+  return { comments, status }
 }
 
 const read = (file) => JSON.parse(fs.readFileSync(path.join(REPO, file), 'utf-8'))
@@ -45,7 +52,7 @@ const flat = (comments) => comments.flatMap((comment) => [{ ...comment, reply: f
 test('#249 AC: with the GitHub API blocked, a post shows the comments of its file, in order, replies marked', async () => {
   const characters = Object.fromEntries(read('data/characters.json').map((character) => [character.id, character]))
   const expected = flat(read('content/comments/eichhorsts-principle.json'))
-  const shown = await commentsOf('eichhorsts-principle')
+  const { comments: shown } = await commentsOf('eichhorsts-principle')
   assert.equal(shown.length, expected.length)
   shown.forEach((comment, index) => {
     const source = expected[index]
@@ -55,18 +62,20 @@ test('#249 AC: with the GitHub API blocked, a post shows the comments of its fil
       { reply: source.reply, author: character.name, role: source.role ?? character.role, text: source.text, avatar: `/${character.avatar}` })
     assert.ok(comment.avatarLoaded, `${comment.avatar} does not load`)
   })
-  assert.equal(shown.find((comment) => comment.author === 'Ringo').likes, '🕊️ Peter liked this')
+  const liked = expected.findIndex((comment) => comment.likes?.length)
+  assert.equal(shown[liked].likes, `${expected[liked].likes.join(', ')} liked this`)
 })
 
 test('#249: a role written on the comment wins over the role of the character', async () => {
-  const shown = await commentsOf('200-line-prompt')
+  const { comments: shown } = await commentsOf('200-line-prompt')
   const source = flat(read('content/comments/200-line-prompt.json'))
   assert.deepEqual(shown.map((comment) => comment.role), source.map((comment) => comment.role ?? read('data/characters.json').find((c) => c.id === comment.author).role))
 })
 
 test('#249: a post without a file shows no comment and breaks nothing', async () => {
-  const withFile = new Set(fs.readdirSync(path.join(REPO, 'content/comments')).map((name) => name.slice(0, -5)))
-  const without = fs.readdirSync(path.join(REPO, 'content/posts')).map((name) => name.slice(0, -5)).find((slug) => slug !== 'CONFLICT' && !withFile.has(slug) && fs.existsSync(path.join(REPO, 'pages/blog', `${slug}.html`)))
+  const slugsIn = (folder) => fs.readdirSync(path.join(REPO, folder)).filter((name) => name.endsWith('.json')).map((name) => name.slice(0, -5))
+  const withFile = new Set(slugsIn('content/comments'))
+  const without = slugsIn('content/posts').find((slug) => !withFile.has(slug))
   assert.ok(without, 'every post has comments: pick another case')
-  assert.deepEqual(await commentsOf(without), [])
+  assert.deepEqual(await commentsOf(without), { comments: [], status: 404 })
 })

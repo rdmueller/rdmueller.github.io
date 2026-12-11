@@ -82,7 +82,7 @@ Rel(giscus, ghdiscussions, "Liest/schreibt Kommentare")
 Hybrid-Ansatz mit drei Schichten:
 
 1. **Statische Tier-Kommentare** (Elfi-Posts): Hardcoded im HTML, funktionieren ohne JS, SEO-indexierbar.
-2. **Dynamische Tier-Kommentare** (alle Posts): Aus `content/comments/<slug>.json` per `js/comments.js` geladen. Skalierbar, zentral pflegbar.
+2. **Dynamische Tier-Kommentare** (alle Posts): Aus `content/comments/<slug>.json` per `js/comments.js` geladen. Skalierbar, je Post pflegbar.
 3. **Echte User-Kommentare** (giscus): Via GitHub Discussions, erscheinen unter den Tier-Kommentaren.
 
 Progressive Enhancement: HTML → CSS → statische Kommentare sichtbar → JS lädt JSON → rendert dynamische Kommentare → giscus initialisiert.

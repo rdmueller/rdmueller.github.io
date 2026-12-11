@@ -33,8 +33,37 @@
     },
     "replies": {
       "type": "array",
+      "description": "Answers to this comment. The page shows one level: an answer has no answers of its own.",
       "items": {
-        "$ref": "#"
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "author",
+          "text"
+        ],
+        "properties": {
+          "author": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+            "description": "Id of a Character."
+          },
+          "role": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Overrides the character's role for this comment."
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1
+          },
+          "likes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
       }
     }
   }
