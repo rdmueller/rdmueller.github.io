@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rdmueller.github.io/content/schemas/conference.schema.json",
+  "title": "Conference",
+  "description": "A conference or meetup shown on the home page.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "name",
+    "aliases",
+    "url",
+    "location",
+    "inverted"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "aliases": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "Event names in talks that mean this conference. Obsolete once every talk names its conference."
+    },
+    "logo": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^(?!/)(?!.*\\.\\.)[A-Za-z0-9._/-]+$"
+        },
+        {
+          "type": "string",
+          "pattern": "^https?://\\S+$"
+        }
+      ],
+      "description": "Path from the site root, or an http(s) address. Absent: the conference is listed without a logo."
+    },
+    "url": {
+      "type": "string",
+      "pattern": "^https?://\\S+$"
+    },
+    "location": {
+      "type": "string",
+      "minLength": 1
+    },
+    "inverted": {
+      "type": "boolean",
+      "description": "The logo is light and needs a dark background."
+    },
+    "role": {
+      "type": "string",
+      "minLength": 1,
+      "description": "A role beyond speaker, e.g. programme committee."
+    }
+  }
+}

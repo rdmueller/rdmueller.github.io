@@ -73,3 +73,13 @@ test('listFiles skips tooling, build output and dot entries at any depth', () =>
   assert.deepEqual(listPages(root), ['index.html', 'pages/a.html'])
   fs.rmSync(root, { recursive: true })
 })
+
+test('#246: content/ is the source at the root, and part of the site further down', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'site-'))
+  for (const file of ['index.html', 'content/schemas/post.schema.json', 'content/posts/a.html', 'pages/content/b.html']) {
+    fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true })
+    fs.writeFileSync(path.join(root, file), '<html></html>')
+  }
+  assert.deepEqual(listPages(root).sort(), ['index.html', 'pages/content/b.html'])
+  fs.rmSync(root, { recursive: true })
+})

@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rdmueller.github.io/content/schemas/post.schema.json",
+  "title": "Post",
+  "description": "One article of the blog. One file per post: front matter and body. Everything a page shows about a post is derived from these fields.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "slug",
+    "title",
+    "description",
+    "date",
+    "lang",
+    "tags",
+    "image",
+    "imageAlt",
+    "series"
+  ],
+  "properties": {
+    "slug": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "description": "File name and address: pages/blog/<slug>.html. Never changes after publication."
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "description": {
+      "type": "string",
+      "minLength": 50,
+      "maxLength": 300,
+      "description": "One source for meta description, Open Graph, JSON-LD, blog index and feed."
+    },
+    "date": {
+      "type": "string",
+      "format": "date",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+      "description": "ISO 8601 calendar date, YYYY-MM-DD."
+    },
+    "lang": {
+      "enum": [
+        "de",
+        "en"
+      ]
+    },
+    "tags": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "Names from the Tag vocabulary. An unknown tag fails the build."
+    },
+    "image": {
+      "type": "string",
+      "pattern": "^(?!/)(?!.*\\.\\.)[A-Za-z0-9._/-]+$",
+      "description": "Hero image; og:image and thumbnails are derived from it."
+    },
+    "imageAlt": {
+      "type": "string",
+      "minLength": 1
+    },
+    "series": {
+      "enum": [
+        "ralf",
+        "elfi"
+      ],
+      "description": "ralf: blog index and feed. elfi: Elfi's Corner only."
+    },
+    "linkedin": {
+      "type": "string",
+      "pattern": "^https?://\\S+$",
+      "description": "Optional. Rendered as 'Discuss on LinkedIn'."
+    },
+    "comments": {
+      "type": "array",
+      "items": {
+        "$ref": "comment.schema.json"
+      },
+      "description": "Seed comments by the characters; authored content of the post."
+    }
+  }
+}

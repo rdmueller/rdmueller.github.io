@@ -4,6 +4,7 @@ Everything here runs against the site as it is served — today the repository
 root, later the build output. Needs Node 22.
 
 ```bash
+npm run validate  # content against its schemas (content/schemas, docs/adr/ADR-001)
 npm test          # unit tests of the checks themselves
 npm run check     # site invariants, with ratchet baselines
 ```
