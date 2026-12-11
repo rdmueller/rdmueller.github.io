@@ -1,7 +1,7 @@
 {
   "slug": "tldr-semantic-anchor",
   "title": "Is TLDR a Semantic Anchor?",
-  "description": "TLDR als Semantic Anchor getestet: Aktiviert es zuverlässig dasselbe Verhalten in verschiedenen LLMs?",
+  "description": "TLDR tested as a Semantic Anchor: does it reliably activate the same behaviour across different LLMs?",
   "date": "2026-02-12",
   "lang": "en",
   "tags": [

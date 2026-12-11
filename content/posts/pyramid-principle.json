@@ -1,7 +1,7 @@
 {
   "slug": "pyramid-principle",
   "title": "New Semantic Anchor: Pyramid Principle",
-  "description": "Semantic Anchors für effiziente LLM-Kommunikation: Statt langer Erklärungen einfach 'Pyramid Principle' sagen - aktiviert sofort BLUF, SCQ, MECE und mehr.",
+  "description": "Semantic Anchors for efficient LLM communication: instead of long explanations, just say 'Pyramid Principle'. It activates BLUF, SCQ, MECE and more at once.",
   "date": "2026-01-21",
   "lang": "en",
   "tags": [

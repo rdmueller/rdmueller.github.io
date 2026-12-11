@@ -573,96 +573,96 @@
         <title>Closed Loop vs. Open Loop: Why the Feedback Loop Is Everything</title>
         <updated>2026-03-19T00:00:00Z</updated>
         <link rel="alternate" href="https://rdmueller.github.io/pages/blog/closed-loop-coding.html" />
-        <summary>Prompting ist offener Regelkreis. Agentic Coding ist geschlossener Regelkreis. Bessere Tests schlagen bessere Prompts.</summary>
+        <summary>Prompting is an open loop. Agentic coding is a closed loop. Better tests beat better prompts.</summary>
         <category term="Software Architecture" />
         <category term="GenAI" />
         <category term="Eichhorst's Principle" />
-        <content type="html">&lt;p&gt;Prompting ist offener Regelkreis. Agentic Coding ist geschlossener Regelkreis. Bessere Tests schlagen bessere Prompts.&lt;/p&gt;&lt;p&gt;&lt;a href="https://rdmueller.github.io/pages/blog/closed-loop-coding.html"&gt;Artikel lesen&lt;/a&gt;&lt;/p&gt;</content>
+        <content type="html">&lt;p&gt;Prompting is an open loop. Agentic coding is a closed loop. Better tests beat better prompts.&lt;/p&gt;&lt;p&gt;&lt;a href="https://rdmueller.github.io/pages/blog/closed-loop-coding.html"&gt;Artikel lesen&lt;/a&gt;&lt;/p&gt;</content>
     </entry>
     <entry>
         <id>https://rdmueller.github.io/pages/blog/eichhorsts-principle.html</id>
         <title>Eichhorst's Principle: Shannon's Noisy Channel Applied to LLM Coding</title>
         <updated>2026-03-18T00:00:00Z</updated>
         <link rel="alternate" href="https://rdmueller.github.io/pages/blog/eichhorsts-principle.html" />
-        <summary>Ein LLM ist ein verrauschter Kanal. Compiler, Tests und Code Review sind die Fehlerkorrektur. Shannon erklärt, warum Agentic Coding funktioniert.</summary>
+        <summary>An LLM is a noisy channel. Compiler, tests and code review are the error correction. Shannon explains why agentic coding works.</summary>
         <category term="Software Architecture" />
         <category term="GenAI" />
         <category term="Eichhorst's Principle" />
-        <content type="html">&lt;p&gt;Ein LLM ist ein verrauschter Kanal. Compiler, Tests und Code Review sind die Fehlerkorrektur. Shannon erklärt, warum Agentic Coding funktioniert.&lt;/p&gt;&lt;p&gt;&lt;a href="https://rdmueller.github.io/pages/blog/eichhorsts-principle.html"&gt;Artikel lesen&lt;/a&gt;&lt;/p&gt;</content>
+        <content type="html">&lt;p&gt;An LLM is a noisy channel. Compiler, tests and code review are the error correction. Shannon explains why agentic coding works.&lt;/p&gt;&lt;p&gt;&lt;a href="https://rdmueller.github.io/pages/blog/eichhorsts-principle.html"&gt;Artikel lesen&lt;/a&gt;&lt;/p&gt;</content>
     </entry>
     <entry>
         <id>https://rdmueller.github.io/pages/blog/solid-semantic-anchor.html</id>
         <title>SOLID: Semantic Anchors Video Series Episode 2</title>
         <updated>2026-03-17T00:00:00Z</updated>
         <link rel="alternate" href="https://rdmueller.github.io/pages/blog/solid-semantic-anchor.html" />
-        <summary>SOLID als Semantic Anchor: Wie fünf Buchstaben ein ganzes Architekturparadigma in LLMs aktivieren.</summary>
+        <summary>SOLID as a Semantic Anchor: how five letters activate a whole architecture paradigm in LLMs.</summary>
         <category term="Semantic Anchors" />
-        <content type="html">&lt;p&gt;SOLID als Semantic Anchor: Wie fünf Buchstaben ein ganzes Architekturparadigma in LLMs aktivieren.&lt;/p&gt;&lt;p&gt;&lt;a href="https://rdmueller.github.io/pages/blog/solid-semantic-anchor.html"&gt;Artikel lesen&lt;/a&gt;&lt;/p&gt;</content>
+        <content type="html">&lt;p&gt;SOLID as a Semantic Anchor: how five letters activate a whole architecture paradigm in LLMs.&lt;/p&gt;&lt;p&gt;&lt;a href="https://rdmueller.github.io/pages/blog/solid-semantic-anchor.html"&gt;Artikel lesen&lt;/a&gt;&lt;/p&gt;</content>
     </entry>
     <entry>
         <id>https://rdmueller.github.io/pages/blog/risk-radar-community.html</id>
         <title>Vibe Coding Risk Radar: First Community Contribution</title>
         <updated>2026-03-16T00:00:00Z</updated>
         <link rel="alternate" href="https://rdmueller.github.io/pages/blog/risk-radar-community.html" />
-        <summary>Erster Community-Beitrag zum Vibe-Coding Risk Radar: Maria Virk ergänzt das Framework um neue Perspektiven.</summary>
+        <summary>The first community contribution to the Vibe-Coding Risk Radar: Maria Virk adds new perspectives to the framework.</summary>
         <category term="Agentic Coding" />
-        <content type="html">&lt;p&gt;Erster Community-Beitrag zum Vibe-Coding Risk Radar: Maria Virk ergänzt das Framework um neue Perspektiven.&lt;/p&gt;&lt;p&gt;&lt;a href="https://rdmueller.github.io/pages/blog/risk-radar-community.html"&gt;Artikel lesen&lt;/a&gt;&lt;/p&gt;</content>
+        <content type="html">&lt;p&gt;The first community contribution to the Vibe-Coding Risk Radar: Maria Virk adds new perspectives to the framework.&lt;/p&gt;&lt;p&gt;&lt;a href="https://rdmueller.github.io/pages/blog/risk-radar-community.html"&gt;Artikel lesen&lt;/a&gt;&lt;/p&gt;</content>
     </entry>
     <entry>
         <id>https://rdmueller.github.io/pages/blog/show-me-the-code.html</id>
         <title>Show Me the Code: Spec-Driven Development with AI</title>
         <updated>2026-03-13T00:00:00Z</updated>
         <link rel="alternate" href="https://rdmueller.github.io/pages/blog/show-me-the-code.html" />
-        <summary>Spec-Driven Development: PRD, Architektur, Tests, dann Code. Der Workflow für produktionsreife AI-generierte Software.</summary>
+        <summary>Spec-Driven Development: PRD, architecture, tests, then code. The workflow for production-ready AI-generated software.</summary>
         <category term="Software Architecture" />
         <category term="Agentic Coding" />
-        <content type="html">&lt;p&gt;Spec-Driven Development: PRD, Architektur, Tests, dann Code. Der Workflow für produktionsreife AI-generierte Software.&lt;/p&gt;&lt;p&gt;&lt;a href="https://rdmueller.github.io/pages/blog/show-me-the-code.html"&gt;Artikel lesen&lt;/a&gt;&lt;/p&gt;</content>
+        <content type="html">&lt;p&gt;Spec-Driven Development: PRD, architecture, tests, then code. The workflow for production-ready AI-generated software.&lt;/p&gt;&lt;p&gt;&lt;a href="https://rdmueller.github.io/pages/blog/show-me-the-code.html"&gt;Artikel lesen&lt;/a&gt;&lt;/p&gt;</content>
     </entry>
     <entry>
         <id>https://rdmueller.github.io/pages/blog/semantic-contracts.html</id>
         <title>Semantic Contracts: Private vs. Public Knowledge</title>
         <updated>2026-03-12T00:00:00Z</updated>
         <link rel="alternate" href="https://rdmueller.github.io/pages/blog/semantic-contracts.html" />
-        <summary>Semantic Contracts erweitern Semantic Anchors um projektspezifisches Wissen. AGENTS.md als Vertrag zwischen Mensch und AI.</summary>
+        <summary>Semantic Contracts extend Semantic Anchors with project-specific knowledge. AGENTS.md as a contract between human and AI.</summary>
         <category term="Semantic Anchors" />
-        <content type="html">&lt;p&gt;Semantic Contracts erweitern Semantic Anchors um projektspezifisches Wissen. AGENTS.md als Vertrag zwischen Mensch und AI.&lt;/p&gt;&lt;p&gt;&lt;a href="https://rdmueller.github.io/pages/blog/semantic-contracts.html"&gt;Artikel lesen&lt;/a&gt;&lt;/p&gt;</content>
+        <content type="html">&lt;p&gt;Semantic Contracts extend Semantic Anchors with project-specific knowledge. AGENTS.md as a contract between human and AI.&lt;/p&gt;&lt;p&gt;&lt;a href="https://rdmueller.github.io/pages/blog/semantic-contracts.html"&gt;Artikel lesen&lt;/a&gt;&lt;/p&gt;</content>
     </entry>
     <entry>
         <id>https://rdmueller.github.io/pages/blog/semantic-anchors-video.html</id>
         <title>Semantic Anchors Video Series</title>
         <updated>2026-03-11T00:00:00Z</updated>
         <link rel="alternate" href="https://rdmueller.github.io/pages/blog/semantic-anchors-video.html" />
-        <summary>Neue Video-Serie zu Semantic Anchors: Konzept, Anwendung, Katalog. Auf YouTube und der Semantic Anchors Website.</summary>
+        <summary>A new video series on Semantic Anchors: concept, application, catalog. On YouTube and on the Semantic Anchors website.</summary>
         <category term="Semantic Anchors" />
-        <content type="html">&lt;p&gt;Neue Video-Serie zu Semantic Anchors: Konzept, Anwendung, Katalog. Auf YouTube und der Semantic Anchors Website.&lt;/p&gt;&lt;p&gt;&lt;a href="https://rdmueller.github.io/pages/blog/semantic-anchors-video.html"&gt;Artikel lesen&lt;/a&gt;&lt;/p&gt;</content>
+        <content type="html">&lt;p&gt;A new video series on Semantic Anchors: concept, application, catalog. On YouTube and on the Semantic Anchors website.&lt;/p&gt;&lt;p&gt;&lt;a href="https://rdmueller.github.io/pages/blog/semantic-anchors-video.html"&gt;Artikel lesen&lt;/a&gt;&lt;/p&gt;</content>
     </entry>
     <entry>
         <id>https://rdmueller.github.io/pages/blog/ide-is-dead.html</id>
         <title>The IDE Is Dead</title>
         <updated>2026-03-10T00:00:00Z</updated>
         <link rel="alternate" href="https://rdmueller.github.io/pages/blog/ide-is-dead.html" />
-        <summary>Die klassische IDE verliert ihre Relevanz. AI-Agenten brauchen keine GUI, sie brauchen CLI-Tools und Feedback-Loops.</summary>
+        <summary>The classic IDE is losing its relevance. AI agents do not need a GUI; they need CLI tools and feedback loops.</summary>
         <category term="Agentic Coding" />
         <category term="Opinion" />
-        <content type="html">&lt;p&gt;Die klassische IDE verliert ihre Relevanz. AI-Agenten brauchen keine GUI, sie brauchen CLI-Tools und Feedback-Loops.&lt;/p&gt;&lt;p&gt;&lt;a href="https://rdmueller.github.io/pages/blog/ide-is-dead.html"&gt;Artikel lesen&lt;/a&gt;&lt;/p&gt;</content>
+        <content type="html">&lt;p&gt;The classic IDE is losing its relevance. AI agents do not need a GUI; they need CLI tools and feedback loops.&lt;/p&gt;&lt;p&gt;&lt;a href="https://rdmueller.github.io/pages/blog/ide-is-dead.html"&gt;Artikel lesen&lt;/a&gt;&lt;/p&gt;</content>
     </entry>
     <entry>
         <id>https://rdmueller.github.io/pages/blog/vacuum-cleaner-duck-typing.html</id>
         <title>Vacuum Cleaner Philosophy: Duck Typing in Real Life</title>
         <updated>2026-03-10T00:00:00Z</updated>
         <link rel="alternate" href="https://rdmueller.github.io/pages/blog/vacuum-cleaner-duck-typing.html" />
-        <summary>Was Staubsauger-Philosophie mit Duck Typing zu tun hat: Wenn es funktioniert, ist es richtig.</summary>
+        <summary>What vacuum cleaner philosophy has to do with duck typing: if it works, it is right.</summary>
         <category term="Opinion" />
-        <content type="html">&lt;p&gt;Was Staubsauger-Philosophie mit Duck Typing zu tun hat: Wenn es funktioniert, ist es richtig.&lt;/p&gt;&lt;p&gt;&lt;a href="https://rdmueller.github.io/pages/blog/vacuum-cleaner-duck-typing.html"&gt;Artikel lesen&lt;/a&gt;&lt;/p&gt;</content>
+        <content type="html">&lt;p&gt;What vacuum cleaner philosophy has to do with duck typing: if it works, it is right.&lt;/p&gt;&lt;p&gt;&lt;a href="https://rdmueller.github.io/pages/blog/vacuum-cleaner-duck-typing.html"&gt;Artikel lesen&lt;/a&gt;&lt;/p&gt;</content>
     </entry>
     <entry>
         <id>https://rdmueller.github.io/pages/blog/socratic-method-anchor.html</id>
         <title>Socratic Method as a Semantic Anchor</title>
         <updated>2026-03-08T00:00:00Z</updated>
         <link rel="alternate" href="https://rdmueller.github.io/pages/blog/socratic-method-anchor.html" />
-        <summary>Die Sokratische Methode als Semantic Anchor: LLMs stellen bessere Fragen statt vorschnelle Antworten zu geben.</summary>
+        <summary>The Socratic Method as a Semantic Anchor: LLMs ask better questions instead of jumping to answers.</summary>
         <category term="Semantic Anchors" />
-        <content type="html">&lt;p&gt;Die Sokratische Methode als Semantic Anchor: LLMs stellen bessere Fragen statt vorschnelle Antworten zu geben.&lt;/p&gt;&lt;p&gt;&lt;a href="https://rdmueller.github.io/pages/blog/socratic-method-anchor.html"&gt;Artikel lesen&lt;/a&gt;&lt;/p&gt;</content>
+        <content type="html">&lt;p&gt;The Socratic Method as a Semantic Anchor: LLMs ask better questions instead of jumping to answers.&lt;/p&gt;&lt;p&gt;&lt;a href="https://rdmueller.github.io/pages/blog/socratic-method-anchor.html"&gt;Artikel lesen&lt;/a&gt;&lt;/p&gt;</content>
     </entry>
     <entry>
         <id>https://rdmueller.github.io/pages/blog/bausteinsicht-drawio.html</id>
@@ -679,147 +679,147 @@
         <title>200 Stars on GitHub in 10 Days</title>
         <updated>2026-03-04T00:00:00Z</updated>
         <link rel="alternate" href="https://rdmueller.github.io/pages/blog/200-stars.html" />
-        <summary>Semantic Anchors erreicht 200 GitHub-Stars in 10 Tagen. Was funktioniert hat und warum.</summary>
+        <summary>Semantic Anchors reaches 200 GitHub stars in 10 days. What worked, and why.</summary>
         <category term="Semantic Anchors" />
-        <content type="html">&lt;p&gt;Semantic Anchors erreicht 200 GitHub-Stars in 10 Tagen. Was funktioniert hat und warum.&lt;/p&gt;&lt;p&gt;&lt;a href="https://rdmueller.github.io/pages/blog/200-stars.html"&gt;Artikel lesen&lt;/a&gt;&lt;/p&gt;</content>
+        <content type="html">&lt;p&gt;Semantic Anchors reaches 200 GitHub stars in 10 days. What worked, and why.&lt;/p&gt;&lt;p&gt;&lt;a href="https://rdmueller.github.io/pages/blog/200-stars.html"&gt;Artikel lesen&lt;/a&gt;&lt;/p&gt;</content>
     </entry>
     <entry>
         <id>https://rdmueller.github.io/pages/blog/200-line-prompt.html</id>
         <title>200-Line Prompt vs. 5 Words: Why Semantic Anchors Win</title>
         <updated>2026-03-02T00:00:00Z</updated>
         <link rel="alternate" href="https://rdmueller.github.io/pages/blog/200-line-prompt.html" />
-        <summary>Ein 200-Zeilen System-Prompt vs. fünf Wörter mit Semantic Anchors. Weniger ist mehr, wenn die Anker stimmen.</summary>
+        <summary>A 200-line system prompt versus five words with Semantic Anchors. Less is more when the anchors are right.</summary>
         <category term="Semantic Anchors" />
-        <content type="html">&lt;p&gt;Ein 200-Zeilen System-Prompt vs. fünf Wörter mit Semantic Anchors. Weniger ist mehr, wenn die Anker stimmen.&lt;/p&gt;&lt;p&gt;&lt;a href="https://rdmueller.github.io/pages/blog/200-line-prompt.html"&gt;Artikel lesen&lt;/a&gt;&lt;/p&gt;</content>
+        <content type="html">&lt;p&gt;A 200-line system prompt versus five words with Semantic Anchors. Less is more when the anchors are right.&lt;/p&gt;&lt;p&gt;&lt;a href="https://rdmueller.github.io/pages/blog/200-line-prompt.html"&gt;Artikel lesen&lt;/a&gt;&lt;/p&gt;</content>
     </entry>
     <entry>
         <id>https://rdmueller.github.io/pages/blog/devcontainer-claude.html</id>
         <title>devcontainer exec claude</title>
         <updated>2026-03-01T00:00:00Z</updated>
         <link rel="alternate" href="https://rdmueller.github.io/pages/blog/devcontainer-claude.html" />
-        <summary>Claude Code in einem DevContainer ausführen: Reproduzierbare, isolierte Entwicklungsumgebung für AI-Coding.</summary>
+        <summary>Running Claude Code in a DevContainer: a reproducible, isolated development environment for AI coding.</summary>
         <category term="Agentic Coding" />
-        <content type="html">&lt;p&gt;Claude Code in einem DevContainer ausführen: Reproduzierbare, isolierte Entwicklungsumgebung für AI-Coding.&lt;/p&gt;&lt;p&gt;&lt;a href="https://rdmueller.github.io/pages/blog/devcontainer-claude.html"&gt;Artikel lesen&lt;/a&gt;&lt;/p&gt;</content>
+        <content type="html">&lt;p&gt;Running Claude Code in a DevContainer: a reproducible, isolated development environment for AI coding.&lt;/p&gt;&lt;p&gt;&lt;a href="https://rdmueller.github.io/pages/blog/devcontainer-claude.html"&gt;Artikel lesen&lt;/a&gt;&lt;/p&gt;</content>
     </entry>
     <entry>
         <id>https://rdmueller.github.io/pages/blog/docs-as-code-training.html</id>
         <title>Documentation-as-Code Training with Socreatory</title>
         <updated>2026-02-24T00:00:00Z</updated>
         <link rel="alternate" href="https://rdmueller.github.io/pages/blog/docs-as-code-training.html" />
-        <summary>Neues Docs-as-Code Training bei Socreatory: arc42, AsciiDoc, docToolchain, CI/CD-Pipelines für Dokumentation.</summary>
+        <summary>New Docs-as-Code training at Socreatory: arc42, AsciiDoc, docToolchain and CI/CD pipelines for documentation.</summary>
         <category term="Documentation" />
         <category term="Software Architecture" />
-        <content type="html">&lt;p&gt;Neues Docs-as-Code Training bei Socreatory: arc42, AsciiDoc, docToolchain, CI/CD-Pipelines für Dokumentation.&lt;/p&gt;&lt;p&gt;&lt;a href="https://rdmueller.github.io/pages/blog/docs-as-code-training.html"&gt;Artikel lesen&lt;/a&gt;&lt;/p&gt;</content>
+        <content type="html">&lt;p&gt;New Docs-as-Code training at Socreatory: arc42, AsciiDoc, docToolchain and CI/CD pipelines for documentation.&lt;/p&gt;&lt;p&gt;&lt;a href="https://rdmueller.github.io/pages/blog/docs-as-code-training.html"&gt;Artikel lesen&lt;/a&gt;&lt;/p&gt;</content>
     </entry>
     <entry>
         <id>https://rdmueller.github.io/pages/blog/risk-radar-skills.html</id>
         <title>Risk Radar Skills: The Automation Layer</title>
         <updated>2026-02-17T00:00:00Z</updated>
         <link rel="alternate" href="https://rdmueller.github.io/pages/blog/risk-radar-skills.html" />
-        <summary>Claude Code Skills automatisieren den Vibe-Coding Risk Radar Workflow: Risikobewertung direkt im Entwicklungsprozess.</summary>
+        <summary>Claude Code Skills automate the Vibe-Coding Risk Radar workflow: risk assessment right inside the development process.</summary>
         <category term="Agentic Coding" />
-        <content type="html">&lt;p&gt;Claude Code Skills automatisieren den Vibe-Coding Risk Radar Workflow: Risikobewertung direkt im Entwicklungsprozess.&lt;/p&gt;&lt;p&gt;&lt;a href="https://rdmueller.github.io/pages/blog/risk-radar-skills.html"&gt;Artikel lesen&lt;/a&gt;&lt;/p&gt;</content>
+        <content type="html">&lt;p&gt;Claude Code Skills automate the Vibe-Coding Risk Radar workflow: risk assessment right inside the development process.&lt;/p&gt;&lt;p&gt;&lt;a href="https://rdmueller.github.io/pages/blog/risk-radar-skills.html"&gt;Artikel lesen&lt;/a&gt;&lt;/p&gt;</content>
     </entry>
     <entry>
         <id>https://rdmueller.github.io/pages/blog/semantic-anchors-webapp.html</id>
         <title>Semantic Anchors Goes Interactive</title>
         <updated>2026-02-13T00:00:00Z</updated>
         <link rel="alternate" href="https://rdmueller.github.io/pages/blog/semantic-anchors-webapp.html" />
-        <summary>Die Semantic Anchors Website ist jetzt eine interaktive Web-App mit Suche, Filtern und Qualitätsbewertung.</summary>
+        <summary>The Semantic Anchors website is now an interactive web app with search, filters and quality ratings.</summary>
         <category term="Semantic Anchors" />
-        <content type="html">&lt;p&gt;Die Semantic Anchors Website ist jetzt eine interaktive Web-App mit Suche, Filtern und Qualitätsbewertung.&lt;/p&gt;&lt;p&gt;&lt;a href="https://rdmueller.github.io/pages/blog/semantic-anchors-webapp.html"&gt;Artikel lesen&lt;/a&gt;&lt;/p&gt;</content>
+        <content type="html">&lt;p&gt;The Semantic Anchors website is now an interactive web app with search, filters and quality ratings.&lt;/p&gt;&lt;p&gt;&lt;a href="https://rdmueller.github.io/pages/blog/semantic-anchors-webapp.html"&gt;Artikel lesen&lt;/a&gt;&lt;/p&gt;</content>
     </entry>
     <entry>
         <id>https://rdmueller.github.io/pages/blog/tldr-semantic-anchor.html</id>
         <title>Is TLDR a Semantic Anchor?</title>
         <updated>2026-02-12T00:00:00Z</updated>
         <link rel="alternate" href="https://rdmueller.github.io/pages/blog/tldr-semantic-anchor.html" />
-        <summary>TLDR als Semantic Anchor getestet: Aktiviert es zuverlässig dasselbe Verhalten in verschiedenen LLMs?</summary>
+        <summary>TLDR tested as a Semantic Anchor: does it reliably activate the same behaviour across different LLMs?</summary>
         <category term="Semantic Anchors" />
-        <content type="html">&lt;p&gt;TLDR als Semantic Anchor getestet: Aktiviert es zuverlässig dasselbe Verhalten in verschiedenen LLMs?&lt;/p&gt;&lt;p&gt;&lt;a href="https://rdmueller.github.io/pages/blog/tldr-semantic-anchor.html"&gt;Artikel lesen&lt;/a&gt;&lt;/p&gt;</content>
+        <content type="html">&lt;p&gt;TLDR tested as a Semantic Anchor: does it reliably activate the same behaviour across different LLMs?&lt;/p&gt;&lt;p&gt;&lt;a href="https://rdmueller.github.io/pages/blog/tldr-semantic-anchor.html"&gt;Artikel lesen&lt;/a&gt;&lt;/p&gt;</content>
     </entry>
     <entry>
         <id>https://rdmueller.github.io/pages/blog/ai-image-generation.html</id>
         <title>9 Hours, 65 Images: What I Learned About AI Image Generation</title>
         <updated>2026-02-10T00:00:00Z</updated>
         <link rel="alternate" href="https://rdmueller.github.io/pages/blog/ai-image-generation.html" />
-        <summary>Ein Abend mit der OpenAI API: 65 Bilder generiert, Stile verglichen, Charakter-Konsistenz getestet. Was funktioniert, was nicht.</summary>
+        <summary>An evening with the OpenAI API: 65 images generated, styles compared, character consistency tested. What works and what does not.</summary>
         <category term="Agentic Coding" />
-        <content type="html">&lt;p&gt;Ein Abend mit der OpenAI API: 65 Bilder generiert, Stile verglichen, Charakter-Konsistenz getestet. Was funktioniert, was nicht.&lt;/p&gt;&lt;p&gt;&lt;a href="https://rdmueller.github.io/pages/blog/ai-image-generation.html"&gt;Artikel lesen&lt;/a&gt;&lt;/p&gt;</content>
+        <content type="html">&lt;p&gt;An evening with the OpenAI API: 65 images generated, styles compared, character consistency tested. What works and what does not.&lt;/p&gt;&lt;p&gt;&lt;a href="https://rdmueller.github.io/pages/blog/ai-image-generation.html"&gt;Artikel lesen&lt;/a&gt;&lt;/p&gt;</content>
     </entry>
     <entry>
         <id>https://rdmueller.github.io/pages/blog/vibe-coding-risk-radar.html</id>
         <title>Vibe-Coding Risk Radar: MECE Risk Framework for AI-Generated Code</title>
         <updated>2026-02-10T00:00:00Z</updated>
         <link rel="alternate" href="https://rdmueller.github.io/pages/blog/vibe-coding-risk-radar.html" />
-        <summary>5 Dimensionen, 4 Tiers, konkrete Mitigationsmaßnahmen. Ein Framework zur Risikobewertung von KI-generiertem Code.</summary>
+        <summary>5 dimensions, 4 tiers, concrete mitigation measures. A framework for assessing the risk of AI-generated code.</summary>
         <category term="Agentic Coding" />
         <category term="Theory" />
-        <content type="html">&lt;p&gt;5 Dimensionen, 4 Tiers, konkrete Mitigationsmaßnahmen. Ein Framework zur Risikobewertung von KI-generiertem Code.&lt;/p&gt;&lt;p&gt;&lt;a href="https://rdmueller.github.io/pages/blog/vibe-coding-risk-radar.html"&gt;Artikel lesen&lt;/a&gt;&lt;/p&gt;</content>
+        <content type="html">&lt;p&gt;5 dimensions, 4 tiers, concrete mitigation measures. A framework for assessing the risk of AI-generated code.&lt;/p&gt;&lt;p&gt;&lt;a href="https://rdmueller.github.io/pages/blog/vibe-coding-risk-radar.html"&gt;Artikel lesen&lt;/a&gt;&lt;/p&gt;</content>
     </entry>
     <entry>
         <id>https://rdmueller.github.io/pages/blog/code-is-worthless.html</id>
         <title>Your Code Is Worthless: What Actually Protects Your Business in the AI Age</title>
         <updated>2026-02-02T00:00:00Z</updated>
         <link rel="alternate" href="https://rdmueller.github.io/pages/blog/code-is-worthless.html" />
-        <summary>AI kann 80% Deines sorgfältig gehüteten Codes in Tagen nachbauen. Was schützt Dein Geschäft wirklich? Network Effects, proprietäre Daten, operative Exzellenz und Kundenvertrauen.</summary>
+        <summary>AI can rebuild 80% of your carefully guarded code in days. What really protects your business? Network effects, proprietary data, operational excellence and customer trust.</summary>
         <category term="Opinion" />
-        <content type="html">&lt;p&gt;AI kann 80% Deines sorgfältig gehüteten Codes in Tagen nachbauen. Was schützt Dein Geschäft wirklich? Network Effects, proprietäre Daten, operative Exzellenz und Kundenvertrauen.&lt;/p&gt;&lt;p&gt;&lt;a href="https://rdmueller.github.io/pages/blog/code-is-worthless.html"&gt;Artikel lesen&lt;/a&gt;&lt;/p&gt;</content>
+        <content type="html">&lt;p&gt;AI can rebuild 80% of your carefully guarded code in days. What really protects your business? Network effects, proprietary data, operational excellence and customer trust.&lt;/p&gt;&lt;p&gt;&lt;a href="https://rdmueller.github.io/pages/blog/code-is-worthless.html"&gt;Artikel lesen&lt;/a&gt;&lt;/p&gt;</content>
     </entry>
     <entry>
         <id>https://rdmueller.github.io/pages/blog/raspberry-pi-llm.html</id>
         <title>Can a Raspberry Pi 5 run a local LLM for coding assistance?</title>
         <updated>2026-02-01T00:00:00Z</updated>
         <link rel="alternate" href="https://rdmueller.github.io/pages/blog/raspberry-pi-llm.html" />
-        <summary>Experiment: Kann ein Raspberry Pi 5 lokale LLMs für Coding-Assistenz ausführen? Der Showstopper: 11.000 Token System-Prompt bei 5 tok/s = mehrere Minuten nur für den Input.</summary>
+        <summary>An experiment: can a Raspberry Pi 5 run local LLMs for coding assistance? The showstopper: an 11,000-token system prompt at 5 tok/s means several minutes for the input alone.</summary>
         <category term="Agentic Coding" />
-        <content type="html">&lt;p&gt;Experiment: Kann ein Raspberry Pi 5 lokale LLMs für Coding-Assistenz ausführen? Der Showstopper: 11.000 Token System-Prompt bei 5 tok/s = mehrere Minuten nur für den Input.&lt;/p&gt;&lt;p&gt;&lt;a href="https://rdmueller.github.io/pages/blog/raspberry-pi-llm.html"&gt;Artikel lesen&lt;/a&gt;&lt;/p&gt;</content>
+        <content type="html">&lt;p&gt;An experiment: can a Raspberry Pi 5 run local LLMs for coding assistance? The showstopper: an 11,000-token system prompt at 5 tok/s means several minutes for the input alone.&lt;/p&gt;&lt;p&gt;&lt;a href="https://rdmueller.github.io/pages/blog/raspberry-pi-llm.html"&gt;Artikel lesen&lt;/a&gt;&lt;/p&gt;</content>
     </entry>
     <entry>
         <id>https://rdmueller.github.io/pages/blog/doctoolchain-rb.html</id>
         <title>docToolchain rb - Documentation reborn for the AI age</title>
         <updated>2026-01-30T00:00:00Z</updated>
         <link rel="alternate" href="https://rdmueller.github.io/pages/blog/doctoolchain-rb.html" />
-        <summary>Nach 8 Jahren Docs-as-Code: Dokumentation muss jetzt zwei Zielgruppen bedienen - Menschen UND KI-Systeme. Die Frage ist nicht mehr 'Wie schreiben wir Docs?' sondern 'Wie wird KI unsere Docs lesen?'</summary>
+        <summary>After 8 years of Docs-as-Code, documentation has to serve two audiences: humans and AI systems. The question is no longer 'How do we write docs?' but 'How will AI read our docs?'</summary>
         <category term="Documentation" />
-        <content type="html">&lt;p&gt;Nach 8 Jahren Docs-as-Code: Dokumentation muss jetzt zwei Zielgruppen bedienen - Menschen UND KI-Systeme. Die Frage ist nicht mehr 'Wie schreiben wir Docs?' sondern 'Wie wird KI unsere Docs lesen?'&lt;/p&gt;&lt;p&gt;&lt;a href="https://rdmueller.github.io/pages/blog/doctoolchain-rb.html"&gt;Artikel lesen&lt;/a&gt;&lt;/p&gt;</content>
+        <content type="html">&lt;p&gt;After 8 years of Docs-as-Code, documentation has to serve two audiences: humans and AI systems. The question is no longer 'How do we write docs?' but 'How will AI read our docs?'&lt;/p&gt;&lt;p&gt;&lt;a href="https://rdmueller.github.io/pages/blog/doctoolchain-rb.html"&gt;Artikel lesen&lt;/a&gt;&lt;/p&gt;</content>
     </entry>
     <entry>
         <id>https://rdmueller.github.io/pages/blog/ai-license-paradox.html</id>
         <title>No Person, No Rights, No Responsibility: Why AI Contributors Break Our License System</title>
         <updated>2026-01-29T00:00:00Z</updated>
         <link rel="alternate" href="https://rdmueller.github.io/pages/blog/ai-license-paradox.html" />
-        <summary>KI kann rechtlich nichts besitzen. Copyright erfordert menschliche Urheberschaft. Wenn niemand den Code besitzt, bricht das gesamte Lizenz-Framework zusammen.</summary>
+        <summary>AI cannot own anything in law. Copyright requires a human author. If nobody owns the code, the whole license framework breaks down.</summary>
         <category term="Opinion" />
-        <content type="html">&lt;p&gt;KI kann rechtlich nichts besitzen. Copyright erfordert menschliche Urheberschaft. Wenn niemand den Code besitzt, bricht das gesamte Lizenz-Framework zusammen.&lt;/p&gt;&lt;p&gt;&lt;a href="https://rdmueller.github.io/pages/blog/ai-license-paradox.html"&gt;Artikel lesen&lt;/a&gt;&lt;/p&gt;</content>
+        <content type="html">&lt;p&gt;AI cannot own anything in law. Copyright requires a human author. If nobody owns the code, the whole license framework breaks down.&lt;/p&gt;&lt;p&gt;&lt;a href="https://rdmueller.github.io/pages/blog/ai-license-paradox.html"&gt;Artikel lesen&lt;/a&gt;&lt;/p&gt;</content>
     </entry>
     <entry>
         <id>https://rdmueller.github.io/pages/blog/dacli-llm-tool.html</id>
         <title>5 LLMs tested the new tool. Their verdict is clear.</title>
         <updated>2026-01-24T00:00:00Z</updated>
         <link rel="alternate" href="https://rdmueller.github.io/pages/blog/dacli-llm-tool.html" />
-        <summary>dacli: Ein CLI-Tool das LLMs strukturierten Zugang zu Dokumentation gibt - wie LSP für Code. Hierarchische Navigation, Relevanz-Suche, programmatische Bearbeitung.</summary>
+        <summary>dacli: a CLI tool that gives LLMs structured access to documentation, like LSP does for code. Hierarchical navigation, relevance search, programmatic editing.</summary>
         <category term="Documentation" />
         <category term="Agentic Coding" />
-        <content type="html">&lt;p&gt;dacli: Ein CLI-Tool das LLMs strukturierten Zugang zu Dokumentation gibt - wie LSP für Code. Hierarchische Navigation, Relevanz-Suche, programmatische Bearbeitung.&lt;/p&gt;&lt;p&gt;&lt;a href="https://rdmueller.github.io/pages/blog/dacli-llm-tool.html"&gt;Artikel lesen&lt;/a&gt;&lt;/p&gt;</content>
+        <content type="html">&lt;p&gt;dacli: a CLI tool that gives LLMs structured access to documentation, like LSP does for code. Hierarchical navigation, relevance search, programmatic editing.&lt;/p&gt;&lt;p&gt;&lt;a href="https://rdmueller.github.io/pages/blog/dacli-llm-tool.html"&gt;Artikel lesen&lt;/a&gt;&lt;/p&gt;</content>
     </entry>
     <entry>
         <id>https://rdmueller.github.io/pages/blog/pyramid-principle.html</id>
         <title>New Semantic Anchor: Pyramid Principle</title>
         <updated>2026-01-21T00:00:00Z</updated>
         <link rel="alternate" href="https://rdmueller.github.io/pages/blog/pyramid-principle.html" />
-        <summary>Semantic Anchors für effiziente LLM-Kommunikation: Statt langer Erklärungen einfach 'Pyramid Principle' sagen - aktiviert sofort BLUF, SCQ, MECE und mehr.</summary>
+        <summary>Semantic Anchors for efficient LLM communication: instead of long explanations, just say 'Pyramid Principle'. It activates BLUF, SCQ, MECE and more at once.</summary>
         <category term="Semantic Anchors" />
-        <content type="html">&lt;p&gt;Semantic Anchors für effiziente LLM-Kommunikation: Statt langer Erklärungen einfach 'Pyramid Principle' sagen - aktiviert sofort BLUF, SCQ, MECE und mehr.&lt;/p&gt;&lt;p&gt;&lt;a href="https://rdmueller.github.io/pages/blog/pyramid-principle.html"&gt;Artikel lesen&lt;/a&gt;&lt;/p&gt;</content>
+        <content type="html">&lt;p&gt;Semantic Anchors for efficient LLM communication: instead of long explanations, just say 'Pyramid Principle'. It activates BLUF, SCQ, MECE and more at once.&lt;/p&gt;&lt;p&gt;&lt;a href="https://rdmueller.github.io/pages/blog/pyramid-principle.html"&gt;Artikel lesen&lt;/a&gt;&lt;/p&gt;</content>
     </entry>
     <entry>
         <id>https://rdmueller.github.io/pages/blog/semantic-anchors-catalog.html</id>
         <title>Semantic Anchors: Speaking the Same Language as LLMs</title>
         <updated>2025-11-11T00:00:00Z</updated>
         <link rel="alternate" href="https://rdmueller.github.io/pages/blog/semantic-anchors-catalog.html" />
-        <summary>Katalog mit 21+ Semantic Anchors für Software-Architektur, Testing, Requirements, Entscheidungsfindung und Dokumentation. Open Source auf GitHub.</summary>
+        <summary>A catalog of 21+ Semantic Anchors for software architecture, testing, requirements, decision-making and documentation. Open source on GitHub.</summary>
         <category term="Semantic Anchors" />
-        <content type="html">&lt;p&gt;Katalog mit 21+ Semantic Anchors für Software-Architektur, Testing, Requirements, Entscheidungsfindung und Dokumentation. Open Source auf GitHub.&lt;/p&gt;&lt;p&gt;&lt;a href="https://rdmueller.github.io/pages/blog/semantic-anchors-catalog.html"&gt;Artikel lesen&lt;/a&gt;&lt;/p&gt;</content>
+        <content type="html">&lt;p&gt;A catalog of 21+ Semantic Anchors for software architecture, testing, requirements, decision-making and documentation. Open source on GitHub.&lt;/p&gt;&lt;p&gt;&lt;a href="https://rdmueller.github.io/pages/blog/semantic-anchors-catalog.html"&gt;Artikel lesen&lt;/a&gt;&lt;/p&gt;</content>
     </entry>
     <entry>
         <id>https://rdmueller.github.io/pages/blog/semantic-anchors.html</id>
