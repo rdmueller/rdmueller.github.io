@@ -8,11 +8,20 @@
     "build:sitemap": "node scripts/generate-sitemap.mjs",
     "build:talkitover": "node scripts/talkitover.config.mjs",
     "build": "npm run build:css && npm run build:images && npm run build:sitemap && npm run build:talkitover",
-    "lhci": "lhci autorun"
+    "lhci": "lhci autorun",
+    "test": "node --test \"tests/**/*.test.mjs\"",
+    "check": "node tests/invariants/run.mjs",
+    "golden:record": "node tests/golden/cli.mjs record",
+    "golden:compare": "node tests/golden/cli.mjs compare",
+    "golden:screenshots": "node tests/golden/screenshots.mjs"
   },
   "devDependencies": {
     "@lhci/cli": "^0.14.0",
+    "cheerio": "1.2.0",
     "clean-css-cli": "^5.6.3",
+    "pixelmatch": "8.0.0",
+    "playwright": "1.63.0",
+    "pngjs": "7.0.0",
     "sharp": "^0.34.4"
   }
 }
