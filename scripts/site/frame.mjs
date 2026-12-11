@@ -85,9 +85,23 @@ export function pagesFor(file) {
   return `${'../'.repeat(dirs.length)}pages/`
 }
 
-const ANY_PLACE = /<!--\s*site:(?:navbar|footer)/
+const ANY_PLACE = /<!--\s*site:/
 export const NAVBAR_PLACE = /^[ \t]*<!-- site:navbar -->$/m
 export const FOOTER_PLACE = /^[ \t]*<!-- site:footer(?: (.*?))? -->$/m
+
+/**
+ * A hand-written page with the values of the build in the places it marks:
+ * <!-- site:<name> -->. A place alone on its line is replaced with its line,
+ * a place inside a line with the value only. A name the build does not know
+ * stays, and withFrame reports it.
+ */
+export function fillPlaces(html, places) {
+  let filled = html
+  for (const [name, value] of Object.entries(places)) {
+    filled = filled.replace(new RegExp(`^[ \\t]*<!-- site:${name} -->$`, 'gm'), () => value).replaceAll(`<!-- site:${name} -->`, () => value)
+  }
+  return filled
+}
 
 /**
  * A hand-written page with the frame of the site: menu bar and footer in the
@@ -106,6 +120,6 @@ export function withFrame(html, { navSnippet, file, year }) {
     .replace(NAVBAR_PLACE, () => renderNavbar(navSnippet, rootFor(file), activeLabelFor(file), lang))
     .replace(FOOTER_PLACE, (_, credit) => renderFooter(pagesFor(file), year, lang, credit))
   // A second place, or one the pattern does not read, would reach the reader as a comment.
-  if (ANY_PLACE.test(framed)) throw new Error('a place for the frame is marked twice or misspelled')
+  if (ANY_PLACE.test(framed)) throw new Error(`a place is marked twice, misspelled or unknown: ${/<!--\s*site:[^>]*>/.exec(framed)[0]}`)
   return framed
 }

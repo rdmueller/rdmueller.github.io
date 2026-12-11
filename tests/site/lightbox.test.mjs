@@ -73,9 +73,9 @@ test('#257 AC3: nothing is asked of YouTube before the click, the player only af
 test('#257: a recording in the talks list opens in the lightbox, too', async () => {
   const { tab, close } = await open('pages/talks.html')
   // The newest year need not hold a recording: take the first one that is shown, or open its year.
-  const year = await tab.locator('.tab-content:has(.talk-links a[data-youtube])').first().getAttribute('data-year')
-  await tab.locator(`.tab-btn[data-year="${year}"], [data-year="${year}"]:not(.tab-content)`).first().click()
-  const link = tab.locator(`.tab-content[data-year="${year}"] .talk-links a[data-youtube]`).first()
+  const panel = await tab.locator('.tab-content:has(.talk-links a[data-youtube])').first().getAttribute('id')
+  await tab.locator(`.tab-btn[href="#${panel}"]`).click()
+  const link = tab.locator(`#${panel} .talk-links a[data-youtube]`).first()
   await link.scrollIntoViewIfNeeded()
   await link.click()
   await tab.locator('#video-lightbox.active').waitFor()

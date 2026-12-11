@@ -129,9 +129,10 @@ test('#250 AC: the built site holds every file of the site; pages come from the 
     assert.ok(withMenu.length > 20)
     const texts = built.filter((file) => file.startsWith('text/'))
     assert.ok(texts.length > posts.length)
-    assert.equal(generated, withMenu.length + posts.length + 3 + texts.length)
+    // … and what the conference cards open.
+    assert.equal(generated, withMenu.length + posts.length + 4 + texts.length)
     assert.equal(copied, sources.length - withMenu.length)
-    assert.deepEqual(built, [...new Set([...sources, ...posts, 'pages/blog.html', 'pages/blog/feed.xml', 'sitemap.xml', ...texts])].sort())
+    assert.deepEqual(built, [...new Set([...sources, ...posts, 'pages/blog.html', 'pages/blog/feed.xml', 'sitemap.xml', 'data/conference-details.json', ...texts])].sort())
     for (const file of sources.filter((name) => !withMenu.includes(name))) {
       assert.ok(fs.readFileSync(path.join(out, file)).equals(fs.readFileSync(path.join(REPO, file))), file)
     }
@@ -208,7 +209,7 @@ test('#250: the year of the copyright line comes from the newest post, so a buil
   try {
     const pages = new Map((await renderSite(repo)).map((page) => [page.file, page.html]))
     assert.ok(pages.get('pages/blog/a.html').includes('<span class="current-year">2031</span>'))
-    assert.deepEqual([...pages.keys()], ['pages/blog/a.html', 'pages/blog.html', 'pages/blog/feed.xml',
+    assert.deepEqual([...pages.keys()], ['pages/blog/a.html', 'pages/blog.html', 'pages/blog/feed.xml', 'data/conference-details.json',
       'sitemap.xml', 'text/index.txt', 'text/pages-blog.txt', 'text/pages-blog-a.txt', 'index.html'])
     assert.deepEqual((await renderSite(repo)).map((page) => page.html), [...pages.values()])
   } finally {
@@ -410,8 +411,9 @@ test('#253: a page that marks one place only, a place twice or a misspelled plac
   const frame = { navSnippet: NAV, file: 'a.html', year: 2031 }
   assert.throws(() => withFrame('<html lang="de"><body>\n<!-- site:navbar -->\n</body></html>', frame), /marks both places/)
   assert.throws(() => withFrame('<html lang="de"><body><!-- site:navbar -->\n<!-- site:footer -->\n</body></html>', frame), /marks both places/)
-  assert.throws(() => withFrame(SOURCE('de').replace('<main>', '<!-- site:navbar -->\n<main>'), frame), /twice or misspelled/)
-  assert.throws(() => withFrame(SOURCE('de', '<!-- site:footer -->\n<!--  site:footer -->'), frame), /twice or misspelled/)
+  assert.throws(() => withFrame(SOURCE('de').replace('<main>', '<!-- site:navbar -->\n<main>'), frame), /twice, misspelled or unknown: <!-- site:navbar -->/)
+  assert.throws(() => withFrame(SOURCE('de', '<!-- site:footer -->\n<!--  site:footer -->'), frame), /twice, misspelled or unknown/)
+  assert.throws(() => withFrame(SOURCE('de').replace('<main>', '<main><!-- site:talsk -->'), frame), /unknown: <!-- site:talsk -->/)
   const { repo, write, remove } = tempRepo()
   try {
     write('pages/talks.html', '<html lang="de"><head><title>T</title></head><body>\n<!-- site:navbar -->\n</body></html>')

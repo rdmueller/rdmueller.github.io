@@ -18,7 +18,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import sharp from 'sharp'
 import { listFiles, NOT_SERVED } from './site/files.mjs'
 import { renderPostPage } from './site/post-page.mjs'
-import { NAVBAR_PLACE, withFrame } from './site/frame.mjs'
+import { NAVBAR_PLACE, fillPlaces, withFrame } from './site/frame.mjs'
+import { renderConferenceCards, renderConferenceDetails, renderTalksList } from './site/talks.mjs'
 import { renderBlogIndex, renderFeed } from './site/blog-index.mjs'
 import { datesOf, renderButton, renderSitemap, renderTexts } from './site/derived.mjs'
 import { format, validateRepo } from './validate-content.mjs'
@@ -101,7 +102,16 @@ export async function renderSite(repoDir, { year } = {}) {
   const hasFile = (file) => fs.existsSync(path.join(repoDir, file))
   pages.push({ file: 'pages/blog.html', html: renderBlogIndex({ posts: records, navSnippet, hasFile, year }) })
   pages.push({ file: 'pages/blog/feed.xml', html: renderFeed(records) })
-  const all = htmlPages(repoDir, pages, { navSnippet, year })
+  const talks = readJson(path.join(repoDir, 'data/talks.json'))
+  const conferences = readJson(path.join(repoDir, 'data/conferences.json'))
+  // What a hand-written page may ask for by name. Paths inside are written for the page that uses the place.
+  const places = {
+    talks: renderTalksList(talks, conferences, '../'),
+    'talks-count': String(talks.length),
+    conferences: renderConferenceCards(conferences, talks, ''),
+  }
+  pages.push({ file: 'data/conference-details.json', html: renderConferenceDetails(conferences, talks, '') })
+  const all = htmlPages(repoDir, pages, { navSnippet, year, places })
   const framed = all.filter((page) => page.framed).map(({ file, html }) => ({ file, html }))
   // The home page appears once: with its menu and, from the derived stage, its button.
   const derived = renderDerived(all, records)
@@ -120,7 +130,7 @@ function htmlPages(repoDir, generated, frame) {
     if (built.has(file)) return { file, html: built.get(file), framed: false }
     const source = fs.readFileSync(path.join(repoDir, file), 'utf-8')
     try {
-      return { file, html: withFrame(source, { ...frame, file }), framed: NAVBAR_PLACE.test(source) }
+      return { file, html: withFrame(fillPlaces(source, frame.places), { ...frame, file }), framed: NAVBAR_PLACE.test(source) }
     } catch (error) {
       throw new Error(`${file}: ${error.message} (menu: scripts/nav-snippet.html, rules: scripts/site/frame.mjs)`)
     }
