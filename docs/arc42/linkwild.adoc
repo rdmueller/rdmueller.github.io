@@ -78,7 +78,7 @@ Rel(website, ghpages, "Deployed via git push")
 Kommentare sind Inhalt, kein Dienst (ADR-002 in `docs/adr/`).
 
 1. Der Autor pflegt die Kommentare eines Posts in `content/comments/<slug>.json`. Wer die Charaktere sind, steht einmal in `data/characters.json`.
-2. `scripts/render-comments.mjs` rendert sie in die Seite des Posts.
+2. Der Build (`scripts/build-site.mjs`, Layout `scripts/site/comments.mjs`) rendert sie in die Seite des Posts.
 3. Der Browser führt für Kommentare kein Script aus und fragt keinen anderen Host.
 
 == 5. Bausteinsicht
@@ -98,7 +98,7 @@ Person(author, "Autor")
 System_Boundary(website, "rdmueller.github.io") {
     Container(html, "HTML-Seiten", "Static HTML", "Posts mit ihren Kommentaren, Hub, Profile")
     Container(css, "css/style.css", "CSS", "Zentrale Styles inkl. Comment, Threading, Profile Cards")
-    Container(render, "scripts/render-comments.mjs", "Node.js, Build", "Rendert die Kommentare in die Seite; --check für CI")
+    Container(render, "scripts/site/comments.mjs", "Node.js, Build", "Rendert die Kommentare in die Seite des Posts")
     Container(commentsjson, "content/comments/<slug>.json", "JSON", "Kommentare eines Posts mit Likes und Replies")
     Container(characters, "data/characters.json", "JSON", "Name, Rolle und Avatar der Charaktere")
     Container(avatars, "images/", "PNG, JPG", "Avatare: Elfi, Lala, Peter, Madame, Ringo (images/blog/elfi/), Ralf (images/ralf-mueller.jpg)")
@@ -120,8 +120,8 @@ Rel(render, html, "Schreibt den Kommentarblock")
 
 1. Der Autor ändert `content/comments/<slug>.json`.
 2. `npm run validate` prüft Datei, Charaktere und Post.
-3. `node scripts/render-comments.mjs` schreibt den Block `<section class="comments-section">` über den Footer des Artikels. Ein Post ohne Datei trägt keinen Block.
-4. CI ruft das Script mit `--check` und scheitert, wenn eine Seite andere Kommentare zeigt als ihre Datei.
+3. `npm run build:site` schreibt den Block `<section class="comments-section">` über den Footer des Artikels in die Seite unter `_site/`. Ein Post ohne Datei trägt keinen Block.
+4. Die Seite existiert nur im Build: Sie kann nichts anderes zeigen als ihre Datei. CI prüft den gebauten Stand.
 
 === Pageload
 
@@ -240,6 +240,6 @@ NOTE: Seit Story #249 liegt eine Datei pro Post unter `content/comments/<slug>.j
 | QS-2 | JS deaktiviert | Besucher ohne JS öffnet einen Post | Post und Kommentare sichtbar, kein Fehler
 | QS-3 | Datenschutz | Besucher öffnet einen Post | Der Browser fragt für Kommentare keinen anderen Host
 | QS-4 | Mobile | Besucher auf Smartphone | Profile Cards und Kommentare responsive
-| QS-5 | Neuer Kommentar | Autor fügt Tier-Kommentar hinzu | `content/comments/<slug>.json` editieren, `node scripts/render-comments.mjs` aufrufen; kein HTML von Hand
+| QS-5 | Neuer Kommentar | Autor fügt Tier-Kommentar hinzu | `content/comments/<slug>.json` editieren, `npm run build:site` aufrufen; kein HTML von Hand
 | QS-6 | Vergessener Build | Autor committet die Datei ohne die Seite | CI scheitert und nennt Seite und Befehl
 |===

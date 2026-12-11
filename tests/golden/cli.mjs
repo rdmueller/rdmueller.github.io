@@ -78,7 +78,7 @@ export function main(argv) {
   const { positional, options } = parseArgs(args)
 
   if (command === 'record') {
-    const siteDir = path.resolve(positional[0] || '.')
+    const siteDir = path.resolve(positional[0] || '_site')
     const file = path.resolve(positional[1] || DEFAULT_RECORD)
     const record = recordSite(siteDir)
     if (!Object.keys(record.pages).length) throw new Error(`no pages found in ${siteDir}`)
@@ -91,7 +91,7 @@ export function main(argv) {
   if (command === 'compare') {
     if (!positional[0]) throw new Error('compare needs a record file')
     const base = JSON.parse(fs.readFileSync(path.resolve(positional[0]), 'utf-8'))
-    const next = recordSite(path.resolve(positional[1] || '.'))
+    const next = recordSite(path.resolve(positional[1] || '_site'))
     const { declarations, problems } = collectDeclarations(options)
     const verdict = judge(losses(base, next), declarations)
 

@@ -1,2 +1,2 @@
-# The generators write LF; a checkout with CRLF would make every generated page look stale.
+# The build writes LF and copies files as they are: a checkout with CRLF would deploy other bytes.
 * text=auto eol=lf

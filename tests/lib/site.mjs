@@ -2,7 +2,7 @@
  * The one definition of "the pages of the site" for all checks.
  *
  * Every check works on a directory that holds the site as it is served:
- * today the repository root, later the build output.
+ * the build output.
  */
 import fs from 'node:fs'
 import path from 'node:path'

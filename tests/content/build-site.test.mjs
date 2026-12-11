@@ -154,6 +154,8 @@ test('#253 AC: the repository contains no generated file', () => {
   const posts = new Set(loadPosts(REPO).map(({ post }) => `pages/blog/${post.slug}.html`))
   const generated = tracked.filter((file) => posts.has(file) || file.startsWith('text/') || ['pages/blog.html', 'pages/blog/feed.xml', 'sitemap.xml'].includes(file))
   assert.deepEqual(generated, [])
+  // A page in pages/blog/ without a record would be deployed, but missing from index and feed.
+  assert.deepEqual(tracked.filter((file) => file.startsWith('pages/blog/')), ['pages/blog/index.html'])
   // A hand-written page holds a place for the menu, not a menu; the home page a place for its button.
   for (const file of tracked.filter((name) => name.endsWith('.html') && !/^(content|tests|docs|scripts)\//.test(name))) {
     const html = fs.readFileSync(path.join(REPO, file), 'utf-8')

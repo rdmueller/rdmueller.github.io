@@ -102,7 +102,7 @@ It is built for documentation microsites and not released; the site would be its
 Positive:
 
 * A build needs Node and `npm ci`, nothing else; of the packages it uses `ajv` for validation and `sharp` for image sizes. It takes well under a second.
-* The scripts the repository has (`validate-content`, `render-comments`) become stages as they are.
+* The scripts the repository has (`validate-content`, `render-comments`) become stages as they are (`render-comments` is `scripts/site/comments.mjs` since issue #253).
 * An upgrade of a generator can never break the site.
 
 Negative:
