@@ -1,0 +1,49 @@
+        .article-hero img,
+        .article-content figure img {
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+            border-radius: 6px;
+            max-width: 100%;
+            height: auto;
+            display: block;
+            margin: 0 auto;
+        }
+        .article-content figure {
+            margin: 2.5rem 0;
+            text-align: center;
+        }
+        .article-hero figcaption,
+        .article-content figcaption {
+            margin-top: 0.9rem;
+            font-size: 0.88rem;
+            font-style: italic;
+            color: #666;
+            text-align: center;
+            padding: 0 1rem;
+        }
+        .article-hero figcaption::before,
+        .article-content figcaption::before {
+            content: "Abbildung. ";
+            font-weight: 600;
+            font-style: normal;
+            color: #333;
+        }
+        .method-callout {
+            background: #f4f7fa;
+            border-left: 4px solid #1F5673;
+            padding: 1.25rem 1.5rem;
+            margin: 1.5rem 0 2.5rem 0;
+            border-radius: 4px;
+            font-size: 0.95rem;
+        }
+        .method-callout p {
+            margin: 0;
+        }
+        .method-callout strong {
+            color: #1F5673;
+        }
+        .method-callout code {
+            background: rgba(31, 86, 115, 0.08);
+            padding: 0.1em 0.35em;
+            border-radius: 3px;
+            font-size: 0.9em;
+        }

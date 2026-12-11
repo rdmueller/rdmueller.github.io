@@ -1,6 +1,7 @@
 {
   "slug": "semantic-anchors",
   "title": "Semantische Anker: Warum \"TDD London School\" besseren Code generiert als lange Erklärungen",
+  "subtitle": "LLMs machen Pattern-Completion, kein logisches Denken",
   "description": "LLMs machen Pattern-Completion, kein logisches Denken. Etablierte Begriffe wie 'TDD, London School' aktivieren relevante Trainingsmuster besser als lange Erklärungen.",
   "date": "2025-11-07",
   "lang": "de",
@@ -10,6 +11,6 @@
   ],
   "image": "images/blog/semantic-anchors.svg",
   "imageAlt": "Semantic Anchors - Kurze Begriffe aktivieren Trainingsmuster",
-  "linkedin": "https://www.linkedin.com/feed/update/urn:li:activity:7337120686999580673/",
-  "series": "ralf"
+  "series": "ralf",
+  "linkedin": "https://www.linkedin.com/feed/update/urn:li:activity:7337120686999580673/"
 }

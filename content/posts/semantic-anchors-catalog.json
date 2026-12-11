@@ -1,6 +1,7 @@
 {
   "slug": "semantic-anchors-catalog",
   "title": "Semantic Anchors: Speaking the Same Language as LLMs",
+  "subtitle": "A catalog of 21+ terms for efficient AI communication",
   "description": "A catalog of 21+ Semantic Anchors for software architecture, testing, requirements, decision-making and documentation. Open source on GitHub.",
   "date": "2025-11-11",
   "lang": "en",
@@ -9,6 +10,6 @@
   ],
   "image": "images/blog/semantic-anchors-catalog.svg",
   "imageAlt": "Semantic Anchors Catalog - 21+ Anchors for LLM Communication",
-  "linkedin": "https://www.linkedin.com/feed/update/urn:li:activity:7393922423005319169/",
-  "series": "ralf"
+  "series": "ralf",
+  "linkedin": "https://www.linkedin.com/feed/update/urn:li:activity:7393922423005319169/"
 }

@@ -1,0 +1,45 @@
+            <div class="article-content">
+                <p class="lead">Warum generieren LLMs manchmal exzellenten Code und manchmal schlechten? Die Antwort liegt in "semantischen Ankern" — kompakten, etablierten Begriffen, die umfassende Wissensmuster in Sprachmodellen aktivieren.</p>
+
+                <h2>Das Problem</h2>
+                <p>Vergleiche diese zwei Prompts:</p>
+
+                <div class="code-comparison">
+                    <div class="code-bad">
+                        <span class="code-label">❌ Verbose</span>
+                        <p>"Implementiere Test-Driven Development mit Mocks, teste Interfaces zuerst, arbeite outside-in..."</p>
+                    </div>
+                    <div class="code-good">
+                        <span class="code-label">✅ Semantic Anchor</span>
+                        <p>"TDD, London School"</p>
+                    </div>
+                </div>
+
+                <h2>Warum funktioniert das?</h2>
+                <p>LLMs machen <strong>Pattern-Completion</strong>, kein logisches Denken. Wenn ein Begriff konsistent mit bestimmten Mustern in den Trainingsdaten erscheint, aktiviert dieser Begriff genau diese Muster.</p>
+
+                <h2>Weitere Beispiele</h2>
+                <ul>
+                    <li><strong>"ADRs nach Nygard"</strong> → Architecture Decision Records im Originalformat</li>
+                    <li><strong>"Pugh-Matrix"</strong> → Strukturierte Entscheidungsfindung</li>
+                    <li><strong>"EARS Syntax"</strong> → Easy Approach to Requirements Syntax</li>
+                    <li><strong>"C4 Model"</strong> → Context, Container, Component, Code Diagramme</li>
+                </ul>
+
+                <h2>Der Katalog</h2>
+                <p>Ich habe einen Katalog mit <strong>21+ Semantic Anchors</strong> erstellt, der fünf Bereiche abdeckt:</p>
+                <ul>
+                    <li>🏛️ Software-Architektur (DDD, Clean Architecture, C4)</li>
+                    <li>🧪 Testing-Methodologien (TDD Schools, Property-Based Testing)</li>
+                    <li>📋 Requirements & Kommunikation (EARS, Impact Mapping, JTBD)</li>
+                    <li>🎯 Entscheidungsfindung (Pugh-Matrix, Wardley Mapping)</li>
+                    <li>📚 Dokumentation (Docs-as-Code, Diátaxis)</li>
+                </ul>
+
+                <p><a href="https://github.com/LLM-Coding/Semantic-Anchors" target="_blank" rel="noopener">→ Semantic Anchors auf GitHub</a></p>
+
+                <h2>Praktischer Tipp</h2>
+                <blockquote>
+                    <p>Etablierte Domain-Terminologie übertrifft lange Erklärungen beim Prompting von LLMs für Code-Generierung.</p>
+                </blockquote>
+            </div>

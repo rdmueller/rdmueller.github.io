@@ -11,5 +11,6 @@
   ],
   "image": "images/blog/linkedin/socratic-code-theory-recovery.png",
   "imageAlt": "Socratic Code-Theory Recovery: Tests and code on the right feed an LLM, which interacts with a human and produces recovered PRD, Spec, and arc42 on the left, while the original Archiv sits orphaned at the bottom.",
+  "imageCaption": "Socratic Code-Theory Recovery in one picture: code is read, the team is asked, recovered artefacts emerge.",
   "series": "ralf"
 }

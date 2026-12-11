@@ -1,6 +1,7 @@
 {
   "slug": "code-is-worthless",
   "title": "Your Code Is Worthless: What Actually Protects Your Business in the AI Age",
+  "subtitle": "Traditional competitive advantages based on complex, proprietary code have become obsolete",
   "description": "AI can rebuild 80% of your carefully guarded code in days. What really protects your business? Network effects, proprietary data, operational excellence and customer trust.",
   "date": "2026-02-02",
   "lang": "en",
@@ -9,6 +10,6 @@
   ],
   "image": "images/blog/linkedin/code-is-worthless.jpg",
   "imageAlt": "Code is worthless - What actually matters in the AI age",
-  "linkedin": "https://www.linkedin.com/pulse/your-code-worthless-what-actually-protects-business-ai-ralf-d-m%C3%BCller-h1ndf/",
-  "series": "ralf"
+  "series": "ralf",
+  "linkedin": "https://www.linkedin.com/pulse/your-code-worthless-what-actually-protects-business-ai-ralf-d-m%C3%BCller-h1ndf/"
 }

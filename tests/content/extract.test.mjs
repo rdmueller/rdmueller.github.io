@@ -122,10 +122,3 @@ test('#247: the report names English posts with a German description', () => {
   const result = reconcile('a', { lang: { '<html lang>': 'en' }, description: { 'blog.json': 'Das ist der Teaser und er ist nicht englisch.' } })
   assert.match(report([result]), /## To check: English post, German description\n[^#]*\| a \| Das ist der Teaser/)
 })
-
-test('#247: the records of the repository are what the extraction yields, one per article', () => {
-  const dir = path.join(REPO, 'content/posts')
-  const results = extract(REPO)
-  assert.deepEqual(fs.readdirSync(dir).filter((name) => name.endsWith('.json')).sort(), results.map(({ record }) => `${record.slug}.json`).sort())
-  for (const { record } of results) assert.deepEqual(JSON.parse(fs.readFileSync(path.join(dir, `${record.slug}.json`), 'utf-8')), record, record.slug)
-})

@@ -1,6 +1,7 @@
 {
   "slug": "alternative-sicht-ki",
   "title": "Meine alternative Sicht auf KI Modelle",
+  "subtitle": "Warum die Medien eine verschobene Perspektive haben",
   "description": "Die Medien haben eine verschobene Sicht: Claude Sonnet übertrifft OpenAI für Software-Entwicklung. Mistral und Black Forest Labs führen Leaderboards an. Europa hat kompetitive KI-Fähigkeiten.",
   "date": "2025-02-04",
   "lang": "de",
@@ -9,6 +10,6 @@
   ],
   "image": "images/blog/linkedin/alternative-sicht-ki.jpg",
   "imageAlt": "Alternative Sicht - Europa ist stärker als gedacht",
-  "linkedin": "https://www.linkedin.com/feed/update/urn:li:activity:7292441780266905600/",
-  "series": "ralf"
+  "series": "ralf",
+  "linkedin": "https://www.linkedin.com/feed/update/urn:li:activity:7292441780266905600/"
 }

@@ -64,9 +64,10 @@ host, load it only after a click.
 ## Build
 
 `npm run build:site` builds the site into `_site/` (ADR-003): validate, render,
-copy. A post with a body file `content/posts/<slug>.html` next to its record
-is generated through the layout `scripts/site/post-page.mjs`; every other file
-is copied as it is.
+copy. Every post is generated through the layout `scripts/site/post-page.mjs`
+from its content files in `content/posts/`: the record `<slug>.json`, the body
+`<slug>.html` (the blocks between hero and comments) and, where a post needs
+styles of its own, `<slug>.css`. Every other file is copied as it is.
 
 Transition: GitHub Pages still serves the branch, so a generated page is
 committed as well. After a change to a record, a body or the layout run

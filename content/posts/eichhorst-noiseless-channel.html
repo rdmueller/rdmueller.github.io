@@ -1,0 +1,31 @@
+            <div class="article-content">
+                <p>Your compiler is not a tool. It is Shannon's noiseless channel.</p>
+
+                <p>I had a conversation with Avraham Poupko that changed how I think about Eichhorst's Principle. Eichhorst's Principle applies Shannon's noisy channel theorem to LLM coding: an LLM is a noisy, non-deterministic channel, and an agent in a feedback loop is error correction.</p>
+
+                <p>But Shannon's theorem has a prerequisite that I had been overlooking. Before you can do error correction, sender and receiver must agree on the correction method over a separate, noiseless channel. In agentic coding, that noiseless channel is the compiler. It is deterministic, unambiguous, and not open to interpretation. When it says "type mismatch," there is no negotiation.</p>
+
+                <p>This has a consequence that surprised me.</p>
+
+                <p>Modifiers like <code>private</code>, <code>static</code>, <code>final</code> were invented for human programmers. They protect API boundaries. The running program does not care whether a field is private. But the compiler does. And now the LLM does too. When an agent tries to access a private field, the compiler returns an error, the agent reads it, and corrects itself. A language feature designed for human discipline turns out to be error correction for machines.</p>
+
+                <p>The stricter the language, the stronger the error correction. That makes language choice a channel capacity decision, not just a preference.</p>
+
+                <p>But here is where it gets practical. The real cost of error correction is not the compiler running (milliseconds). It is the full round trip: LLM generates, compiler rejects, error goes back to the LLM, LLM reasons about the fix, generates again. Every round trip costs tokens and time.</p>
+
+                <p>The optimization is obvious once you see it: push error correction into layers that do not need the LLM at all. A formatter like <code>gofmt</code> or <code>prettier</code> fixes an entire class of errors without a single LLM round trip. An <code>eslint --fix</code> corrects patterns before the LLM even sees them. Every auto-corrected error is an error the LLM does not spend tokens on.</p>
+
+                <p>Three levels of error correction, ranked by cost:</p>
+
+                <p>Auto-correction (prettier, gofmt, eslint --fix): zero LLM involvement, near-zero cost.<br>
+                Diagnostics (compiler, type checker): LLM reads the error and fixes it. Medium cost.<br>
+                Behavioral verification (tests, BDD): LLM must understand the failing test, find the root cause, and fix it. High cost, often multiple round trips.</p>
+
+                <p>The goal: maximize the first level. Free the LLM budget for the errors that actually require reasoning.</p>
+
+                <p>"You can communicate over noisy channels, but you should invest in clear channels." That line from our conversation stuck with me. Better models give us a clearer channel. Better error correction gives us a safety net. Both matter.</p>
+
+                <p>Thanks Avraham Poupko for a conversation that made me rethink the fundamentals.</p>
+
+                <p><em>Part of the series on <a href="../eichhorsts-principle.html">Eichhorst's Principle</a>. The concept page has the definition, all posts, and how to cite it.</em></p>
+            </div>

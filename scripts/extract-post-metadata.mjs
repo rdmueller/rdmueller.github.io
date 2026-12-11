@@ -1,22 +1,13 @@
-#!/usr/bin/env node
 /**
- * One-time migration: collects the metadata of every post from the places
- * that hold it today, and writes one record per post. (Story #247)
+ * How the metadata of the posts was collected from the pages, once. (Story #247)
  *
- *   node scripts/extract-post-metadata.mjs [repoDir]
- *
- * Where the sources agree, the value goes into content/posts/<slug>.json.
- * Where they disagree, the author's rule decides (RULES, DECISIONS below).
- * Where no rule speaks, nothing is written for that field: the conflict goes
- * into content/posts/CONFLICTS.md, and the author decides. The script does
- * not guess. The report also lists what each rule overrode.
- *
- * This is the one script that may read finished pages (ADR-001): it exists
- * to end that practice, and goes once the records are the source.
+ * The records in content/posts are the source now, and the pages are generated
+ * from them (story #251). This module no longer writes anything: it has no
+ * command line. What remains is used by invariant INV-10, which reads a page
+ * to compare it with its record, and goes with data/blog.json.
  */
 import fs from 'node:fs'
 import path from 'node:path'
-import { pathToFileURL } from 'node:url'
 import * as cheerio from 'cheerio'
 
 const SITE = 'https://rdmueller.github.io/'
@@ -223,15 +214,4 @@ export function extract(repoDir) {
     results.push(reconcile(slug, merge(sourcesOfPage(slug, html), sourcesOfIndex(bySlug.get(slug)))))
   }
   return results
-}
-
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const repoDir = path.resolve(process.argv[2] ?? '.')
-  const outDir = path.join(repoDir, 'content', 'posts')
-  fs.mkdirSync(outDir, { recursive: true })
-  const results = extract(repoDir)
-  for (const { record } of results) fs.writeFileSync(path.join(outDir, `${record.slug}.json`), JSON.stringify(record, null, 2) + '\n', 'utf-8')
-  fs.writeFileSync(path.join(outDir, 'CONFLICTS.md'), report(results) + '\n', 'utf-8')
-  const sum = (key) => results.reduce((total, r) => total + r[key].length, 0)
-  console.log(`${results.length} records written to content/posts. ${sum('conflicts')} open conflict(s), ${sum('overridden')} decided by rule, see content/posts/CONFLICTS.md.`)
 }

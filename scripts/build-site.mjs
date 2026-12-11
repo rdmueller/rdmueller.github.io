@@ -35,9 +35,11 @@ export function loadPosts(repoDir) {
     const record = path.join(dir, `${slug}.json`)
     if (!fs.existsSync(record)) throw new Error(`content/posts/${name}: no record content/posts/${slug}.json`)
     const comments = path.join(repoDir, 'content/comments', `${slug}.json`)
+    const style = path.join(dir, `${slug}.css`)
     return {
       post: readJson(record),
       body: fs.readFileSync(path.join(dir, name), 'utf-8'),
+      style: fs.existsSync(style) ? fs.readFileSync(style, 'utf-8') : '',
       comments: fs.existsSync(comments) ? readJson(comments) : [],
     }
   })
@@ -74,10 +76,10 @@ export async function renderSite(repoDir, { year } = {}) {
   const characters = Object.fromEntries(readJson(path.join(repoDir, 'data/characters.json')).map((c) => [c.id, c]))
   const navSnippet = fs.readFileSync(path.join(repoDir, 'scripts/nav-snippet.html'), 'utf-8')
   const pages = []
-  for (const { post, body, comments } of loadPosts(repoDir)) {
+  for (const { post, body, style, comments } of loadPosts(repoDir)) {
     const hero = await sizeOf(repoDir, post.image)
     try {
-      pages.push({ file: `pages/blog/${post.slug}.html`, html: renderPostPage({ post, body, hero, comments, characters, navSnippet, year }) })
+      pages.push({ file: `pages/blog/${post.slug}.html`, html: renderPostPage({ post, body, style, hero, comments, characters, navSnippet, year }) })
     } catch (error) {
       throw new Error(`content/posts/${post.slug}.json: ${error.message}`)
     }

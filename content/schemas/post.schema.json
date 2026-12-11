@@ -27,6 +27,11 @@
       "minLength": 1,
       "maxLength": 120
     },
+    "subtitle": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Optional. One line under the heading of the article."
+    },
     "description": {
       "type": "string",
       "minLength": 50,
@@ -64,6 +69,21 @@
       "type": "string",
       "minLength": 1
     },
+    "imageCaption": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Optional. Caption under the hero image, plain text."
+    },
+    "imageLink": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^https://",
+      "description": "Optional. The hero image links to this address, e.g. a video."
+    },
+    "imageInArticle": {
+      "type": "boolean",
+      "description": "Optional, default true. false: the image stands for the post in index and previews only; the article shows no hero."
+    },
     "series": {
       "enum": [
         "ralf",
@@ -74,7 +94,7 @@
     "linkedin": {
       "type": "string",
       "pattern": "^https?://\\S+$",
-      "description": "Optional. Rendered as 'Discuss on LinkedIn'."
+      "description": "Optional. Rendered as the button 'Discuss on LinkedIn' in the language of the post."
     },
     "comments": {
       "type": "array",
