@@ -78,6 +78,12 @@ of `index.html`. A hand-written page marks two places, `<!-- site:navbar -->` an
 with the menu from `scripts/nav-snippet.html` and in the language of the page:
 every entry of the menu carries its German label as text and its English one in `data-en`.
 
+The build makes lighter variants of the images (`scripts/site/images.mjs`, ADR-004):
+WebP in up to three widths under `v/`, a JPEG for link previews. The pages of
+the built site ask for the variants; the sources name the originals, which
+stay in the repository untouched. Variants are kept in `.cache/images/`, so
+only the first build takes a few seconds longer.
+
 A hand-written page with the frame gets a description of itself for search
 engines (JSON-LD `WebPage`), made from what its `<head>` says: address, title,
 description, language; the blog index is a `Blog`. A page that carries its own

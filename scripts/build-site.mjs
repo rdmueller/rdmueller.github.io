@@ -17,6 +17,7 @@ import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import sharp from 'sharp'
 import { listFiles, NOT_SERVED } from './site/files.mjs'
+import { withImages } from './site/images.mjs'
 import { renderPostPage } from './site/post-page.mjs'
 import { NAVBAR_PLACE, fillPlaces, rootFor, withFrame, withPageData, withStyles } from './site/frame.mjs'
 import { renderConferenceCards, renderConferenceDetails, renderTalksList } from './site/talks.mjs'
@@ -198,9 +199,24 @@ function writePages(outDir, pages) {
   }
 }
 
-/** validate → render → copy. Throws with every problem named, before anything is written. */
+/**
+ * The pages with their images as lighter variants (ADR-004), and the variants themselves.
+ * Every HTML page takes part: the generated ones and the ones the build would copy.
+ */
+async function withVariants(repoDir, rendered) {
+  const generated = new Set(rendered.map((page) => page.file))
+  const copied = listFiles(repoDir).filter((file) => file.endsWith('.html') && !generated.has(file) && !NOT_SERVED.has(file))
+    .map((file) => ({ file, html: fs.readFileSync(path.join(repoDir, file), 'utf-8') }))
+  const html = [...rendered.filter((page) => page.file.endsWith('.html')), ...copied]
+  const { pages, variants } = await withImages(repoDir, html)
+  const last = new Map([...rendered, ...pages, ...variants].map((page) => [page.file, page]))
+  return [...last.values()]
+}
+
+/** validate → render → variants of the images → copy. Throws with every problem named, before anything is written. */
 export async function build(repoDir, outDir, options) {
-  const pages = await renderSite(repoDir, options)
+  const rendered = await renderSite(repoDir, options)
+  const pages = await withVariants(repoDir, rendered)
   prepareOutput(repoDir, outDir)
   const copied = copySite(repoDir, outDir, pages.map((page) => page.file))
   writePages(outDir, pages)

@@ -37,7 +37,8 @@ async function visit(slug) {
     role: comment.querySelector('.comment-role').textContent,
     text: [...comment.querySelectorAll('p')].map((p) => p.textContent).join('\n\n'),
     visible: comment.getBoundingClientRect().height > 0,
-    avatar: new URL(comment.querySelector('img').src).pathname,
+    // The build may serve a lighter variant of the avatar (v/<original>.<width>.webp): the original names the character.
+    avatar: new URL(comment.querySelector('img').src).pathname.replace(/^\/v\/(.*)\.\d+\.webp$/, '/$1'),
     avatarLoaded: comment.querySelector('img').complete && comment.querySelector('img').naturalWidth > 0,
   })))
   const sections = await tab.locator('.comments-section').count()

@@ -1,0 +1,63 @@
+= ADR-004: The build makes WebP variants of the images; the originals stay
+:revdate: 2026-12-11
+
+== Status
+
+Accepted by the maintaining agent, within the owner's decision of 2026-12-11 on issue #222:
+"keep the originals in the repository as source; the pipeline builds variants. No history rewrite, no LFS."
+The owner may overrule the choice of format and the one point where this ADR departs from that decision (see Consequences).
+
+== Context
+
+74 of 126 pages loaded more than 500 kB of images; `pages/elfi.html` loaded 48 MB.
+Article heroes were PNGs of 3 to 4 MB, shown 800 pixels wide.
+75 pages pointed `og:image` at a file above 300 kB; crawlers of social platforms may drop those.
+The budgets are the owner's: 500 kB of images per page, 300 kB per link preview (issue #244).
+
+Two constraints come from outside the site:
+
+* Published comments and other sites link to images by their address, such as `images/blog/elfi/avatar-elfi.png`. These addresses must keep working.
+* Social platforms have cached the old `og:image` addresses.
+
+== Decision
+
+The build makes lighter variants of every raster image a page shows (`scripts/site/images.mjs`):
+
+* WebP, quality 80, in the widths 480, 960 and 1600 pixels, never wider than the original.
+* A page asks for them with `<img src srcset sizes>`. An image with a stated size narrower than its original gets one variant of twice that width.
+* An image is never shown from fewer pixels than it has: an original up to 1600 pixels wide is offered in its own width too.
+* A page that knows how wide it shows an image states `sizes` itself; otherwise the widest place of the layout counts, 800 pixels.
+* A link preview (`og:image`, `twitter:image`) becomes a JPEG that fits 1200 × 1200 pixels.
+* Every image after the first of a page gets `loading="lazy"`; an image without `width` and `height` gets them.
+* A variant has a new address: `v/<path of the original>.<width>.<format>`. An original lighter than 30 kB is served as it is.
+* Variants are made once and kept in `.cache/images/`, by the hash of the original. Nothing is written back to a source.
+
+The options, against the chosen one as baseline (`+` better, `0` equal, `-` worse):
+
+[cols="3,2,2,2,2",options="header"]
+|===
+| Criterion | WebP in `srcset` (chosen) | `<picture>`: WebP plus JPEG | `<picture>`: AVIF plus WebP | Resized files in the repository
+
+| Bytes a reader loads | 0 | 0 | + | 0
+| Change to the markup of 126 pages | 0 | - (a wrapper around every image; CSS that selects images must follow) | - | 0 (the pages need `srcset` all the same)
+| Browsers served | 0 | + (browsers before 2020) | 0 | 0
+| Build time (cold 10 to 15 s, warm 1 s) | 0 | - | - (AVIF encodes many times slower) | +
+| Originals stay the one source | 0 | 0 | 0 | - (against the owner's decision)
+| *Sum* | *0* | *-1* | *-2* | *0*
+|===
+
+"Resized files in the repository" scores as high as the chosen option and is not chosen: it contradicts the owner's decision, and it is how the site got here — a script that overwrote its sources.
+Among the options the decision allows, WebP in `srcset` is the simplest that meets the budgets.
+Every browser released since September 2020 reads WebP.
+
+== Consequences
+
+* No page loads more than 500 kB of images on a first visit; no link preview weighs more than 300 kB. A test holds both: it visits every page in a browser, on a desktop and on a phone (`tests/site/images.test.mjs`).
+* The originals are still deployed, under their old addresses, though no page shows them. This departs from "deploys only variants": the old addresses must keep working. The deployed site grows by the variants (43 MB).
+* A browser without WebP shows no images. That is the price of the simpler markup.
+* `sizes` assumes the widest place of the layout, 800 pixels. A page that shows many images side by side must state their size (`width`, or `sizes`): a browser loads a lazy image near the window at once, so a gallery without stated sizes breaks the budget. `pages/elfi.html` and the post `design-anchors` state them.
+* The structured data of a post (JSON-LD `image`) still names the original.
+* The cache is never emptied by the build; delete `.cache/` to start over.
+* The thumbnails of the blog index (`images/blog/linkedin/thumb/`) are still files in the repository, made by `npm run new:post`. They can become variants in a later step.
+
+Review trigger: AVIF encoding becomes fast enough for a cold build, or the share of browsers without WebP matters to a reader who reports it.

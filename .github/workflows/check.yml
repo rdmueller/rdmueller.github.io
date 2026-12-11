@@ -42,12 +42,13 @@ jobs:
       - name: Install the browser
         run: npx playwright install --with-deps chromium
 
-      - name: Unit tests
-        run: npm test
-
       # The repository holds no generated page: every check below reads the built site.
+      # Built before the tests: they build the site too, and find the image variants made here.
       - name: Build the site
         run: npm run build:site
+
+      - name: Unit tests
+        run: npm test
 
       - name: Site invariants
         if: github.event_name != 'pull_request'

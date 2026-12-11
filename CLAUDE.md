@@ -26,6 +26,7 @@ Personal website of Ralf D. Müller. Static, on GitHub Pages, built by its own N
 | Content model | `content/schemas/`, `docs/adr/ADR-001-content-model.adoc` |
 | Build | `scripts/build-site.mjs`, stages in `scripts/site/` |
 | Checks, invariants, golden master | `tests/README.md` |
+| Images | originals in `images/`; the build makes the variants (`scripts/site/images.mjs`, ADR-004) |
 | Decisions | `docs/adr/` |
 
 ## Conventions
