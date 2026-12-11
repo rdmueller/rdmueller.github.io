@@ -2,7 +2,7 @@
 Page: https://rdmueller.github.io/pages/blog/docs-as-code-training.html
 
 EN
- 24. Februar 2026
+ 24 February 2026
  
 
  
@@ -46,3 +46,28 @@ EN
  
 
 ## LinkedWild
+
+ 
+ 
+ 
+
+ 
+ Madame Head of Garden Security · Loyalty Consultant
+
+ Training. Structure. Discipline. These are words I understand. When I was a puppy I was trained with consistency and patience. The result: impeccable garden security for eight years. Documentation should receive the same treatment. Bravo to anyone who takes training seriously. It is a sign of bon caractere.
+
+ 🐿️ Ringo liked this
+
+ 
+
+ 
+
+ 
+ 
+
+ 
+ Peter Pigeon Aerial Observer · Oak Tree Branch Manager
+
+ Documentation pipelines are fascinating from above. The hoomans write words, the machines transform the words, other machines publish the words. Nobody reads the words. I have data. My documentation system is simpler: I coo. Everyone understands. No CI/CD required. No arc42. Just coo.
+
+ 🐾 Elfi, 🐕 Madame liked this

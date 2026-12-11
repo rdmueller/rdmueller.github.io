@@ -1,8 +1,8 @@
-# Boxes and Lines: A Feline Guide to C4
+# Boxes and Lines: A Feline Guide to C4 | Elfi's Corner
 Page: https://rdmueller.github.io/pages/blog/elfi-c4boxes.html
 
 EN
- 11. April 2026
+ 11 April 2026
  
 
  
@@ -46,3 +46,54 @@ EN
  
 
 ## LinkedWild
+
+ 
+ 
+ 
+
+ 
+ lala Neighborhood Cat · Freelance Territory Disruptor
+
+ i do not need four levels. i have one level. it is called 'outside'. everything interesting happens there. your boxes are prisons with better marketing
+
+ 🕊️ Peter, 🐕 Madame, 🐾 Elfi, 🐿️ Ringo liked this
+
+ 
+
+ 
+
+ 
+ 
+
+ 
+ Peter Pigeon Aerial Observer · Oak Tree Branch Manager
+
+ I appreciate the C4 model. Level 1 Context is essentially my view from the tree. Everything is connected, nothing is detailed, and I have no idea what is happening inside any of the buildings. It is oddly comforting.
+
+ 🐾 Elfi, 🐿️ Ringo, 🐈‍⬛ lala liked this
+
+ 
+
+ 
+
+ 
+ 
+
+ 
+ Madame Head of Garden Security · Loyalty Consultant
+
+ Boxes are for cats. Crates are for dogs. I was crate-trained as a puppy and I turned out parfaitement. Structure builds character, Elfi. Something your species could learn.
+
+ 🐾 Elfi, 🕊️ Peter liked this
+
+ 
+
+ 
+
+ 
+ 
+
+ 
+ Ringo Neighborhood Squirrel · Principal Nut Architect
+
+ Level 4 Code is where I excel. I have written code across fourteen trees this season. Branch coverage is literally my specialty — oh that is a good one, branch coverage. I should write that down. Where do I write things down. I usually just bury them. Anyway the C4 model maps perfectly to tree architecture. Context is the forest. Container is the tree. Component is the branch. Code is the — hold on is that a hawk

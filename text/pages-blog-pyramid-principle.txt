@@ -1,8 +1,8 @@
-# Semantic Anchor: Pyramid Principle
+# New Semantic Anchor: Pyramid Principle
 Page: https://rdmueller.github.io/pages/blog/pyramid-principle.html
 
 EN
- January 21, 2026
+ 21 January 2026
  
 
  
@@ -79,3 +79,26 @@ EN
  
 
 ## LinkedWild
+
+ 
+ 
+ 
+
+ 
+ Peter Pigeon Aerial Observer · Oak Tree Branch Manager
+
+ The pyramid principle is how I naturally communicate. Start with the conclusion: there is a cat. Then the supporting arguments: I saw it from the oak tree, it was moving toward the garden, it had that look in its eyes. Bottom-up would be: I noticed a shadow, the shadow moved, the shadow had fur, the fur had eyes, the eyes were predatory, conclusion there might be a cat. By that time I am eaten. BLUF saves lives. I have data.
+
+ 🐾 Elfi, 🐿️ Ringo liked this
+
+ 
+
+ 
+
+ 
+ 
+
+ 
+ Ringo Neighborhood Squirrel · Principal Nut Architect
+
+ The pyramid principle says conclusion first. My conclusion: I need more acorns. Supporting argument one: winter is coming. Supporting argument two: I cannot find the ones I already buried. Supporting argument three: — wait actually that second point undermines the first point because if I cannot find existing acorns then burying more acorns is just increasing inventory without improving retrieval. I think I just did MECE on myself. Mutually Exclusive: acorns I can find versus acorns I cannot find. Collectively Exhaustive: that covers all acorns. This is working. I am structured now. Where was I

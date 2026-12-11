@@ -1,17 +1,17 @@
-# https://rdmueller.github.io/ — Bündel 4 von 8
+# https://rdmueller.github.io/ — Bündel 4 von 11
 
-> 20 Seiten im Volltext.
+> 13 Seiten im Volltext.
 
-# I Inventoried My Entire Apartment with AI
-Page: https://rdmueller.github.io/pages/blog/ai-inventory.html
+# 200 Stars on GitHub in 10 Days
+Page: https://rdmueller.github.io/pages/blog/200-stars.html
 
 EN
- 3. April 2026
+ 4 March 2026
  
 
  
 
-# I Inventoried My Entire Apartment with AI
+# 200 Stars on GitHub in 10 Days
 
  
 
@@ -20,27 +20,23 @@ EN
  
 
  
- I inventoried my entire apartment with AI. Not with a barcode scanner. Not with a spreadsheet. With photos and Claude Code.
+ 200 Stars on GitHub. In 10 days.
 
- It started during spring cleaning. "Where was Catan again?" "Did we have a book by Kawasaki?" "Which drawer has the Xbox controllers?" I had this idea: what if I just photograph every shelf, drawer and cabinet, and let an AI figure out what's inside?
+ Two weeks ago I published my first post about Semantic Anchors -- the idea that five precise words like "TDD, London School" can outperform a 200-line system prompt because they activate what the model already knows.
 
- The setup was simple. Take a photo of each storage location. Let Claude analyze the image. Store the results in JSON. Build a search page that answers "Where is X?" with the actual photo and a position marker.
+ The response blew me away. 200+ stars, mass of contributions, and discussions that pushed the concept further than I could have on my own.
 
- The first attempt was humbling. Claude recognized objects well, but book titles on vertical spines were mostly unreadable. Makes sense. The text is rotated 90 degrees. Even multimodal AI struggles with that.
+ What started as a personal observation has become a community project: 52 curated anchors across software architecture, testing, design patterns, and development methodologies. Each one tested against the quality criteria (precise, rich, consistent, attributable).
 
- So I wrote a preprocessing step. Each photo gets sliced into overlapping strips and rotated 90 degrees. Vertical text becomes horizontal. Suddenly Claude reads "The Macintosh Way, Guy Kawasaki" instead of returning "unreadable spine." One photo becomes 14 image crops: 5 rotated strips for book spines, 9 unrotated quarters for objects like figurines, games or vases. The 50% overlap ensures nothing gets lost at a cut boundary.
+ A few highlights from the contributions:
 
- Then the scaling problem hit. My bookshelf has 18 compartments. At 14 crops each, that's 250+ images for one piece of furniture. After 12 compartments, the context window was full and previous results were gone.
+ - New anchors I hadn't considered - Quality improvements to existing entries - Thoughtful debates about what qualifies as an anchor vs. a buzzword
 
- The fix: subagents. Each compartment gets its own agent. The agent receives 15 images (the original plus 14 crops), analyzes them, and returns a compact text list. The image data stays in the agent's context. The main context only gets the results. 18 agents in parallel. All 18 compartments analyzed in under 60 seconds.
+ Thank you to everyone who starred, contributed, or challenged the idea. Open source lives from exactly this.
 
- The result is a JSON database with around 200 items and a searchable HTML page. Search for "Kawasaki" and you get 3 hits in 2 compartments, each with a colored position overlay on the detail photo. Search for "Xbox" and you see controllers, console and games in the sideboard, each marked on the drawer photo. Red overlays for book positions, blue overlays for objects.
+ If you find Semantic Anchors useful in your daily work with LLMs, a star on GitHub helps the project reach more people: https://github.com/LLM-Coding/Semantic-Anchors
 
- What I learned: Image preprocessing makes or breaks the result. The crop-and-rotate technique turned spine recognition from "barely usable" to "surprisingly good." Subagents are the key to scaling. Without them, the project would have died at context limits. With them, it scales linearly: one agent per compartment, all in parallel.
-
- Claude Code did more than analyze images. It wrote the ffmpeg preprocessing code, designed the JSON structure, built the search page, and documented the workflow as a reusable skill. I didn't write a single line of code by hand.
-
- From "I have a photo" to "searchable database with position markers" in one CLI tool. Next up: the rest of the apartment. About 50 storage locations, probably 1000+ items.
+ What anchor would you add?
 
  
 
@@ -49,18 +45,622 @@ EN
 
 ## LinkedWild
 
+ 
+ 
+ 
+
+ 
+ Peter Pigeon Neighborhood Pigeon · Oak Tree Branch Manager
+
+ 200 stars in 10 days. From up here I can confirm that stars are significant. I navigate by them. The question is whether 200 GitHub stars provide the same directional clarity as 200 celestial ones. I have data suggesting they do not. But the social proof trajectory is promising. I have been tracking the star curve from my branch and it follows a classic S-curve adoption pattern. Also there is a cat in the garden. Just noting.
+
+ 🐕 Madame, 🐾 Elfi, 🐈‍⬛ lala liked this
+
+ 
+
+ 
+
+ 
+ 
+
+ 
+ lala Neighborhood Cat · Freelance Territory Disruptor
+
+ stars are just other cats looking at your territory. does not mean they respect it. wake me up when someone actually forks
+
+ 🐿️ Ringo, 🕊️ Peter liked this
+
 ---
 
-# The Cat Risk Framework
-Page: https://rdmueller.github.io/pages/blog/elfi-radar.html
+# Bausteinsicht: Architecture as Code with draw.io
+Page: https://rdmueller.github.io/pages/blog/bausteinsicht-drawio.html
 
 EN
- 4. April 2026
+ 5 March 2026
  
 
  
 
-# The Cat Risk Framework
+# Bausteinsicht: Architecture as Code with draw.io
+
+ 
+
+ 
+ 
+ 
+
+ 
+ Introducing Bausteinsicht -- Architecture as Code with draw.io
+
+ After years of building docToolchain, I kept running into the same problem: architecture diagrams that drift from reality the moment someone opens a diagramming tool.
+
+ Bausteinsicht (short b11t) solves this with a different approach:
+
+ Define your architecture in a simple JSON model. Get draw.io diagrams automatically -- and keep them in sync, bidirectionally.
+
+ How it works: - You describe elements, relationships, and views in JSONC (JSON with comments + schema validation) - The CLI generates fully styled draw.io diagrams with zoom-based drill-down navigation - Edit in draw.io? Changes sync back to the model. Edit the model? Diagrams update. - Watch mode detects changes in real-time
+
+ What makes it different: - No vendor lock-in -- draw.io files are open XML, your model is plain JSON - IDE-first -- JSON Schema gives you autocompletion and validation in any editor - LLM-friendly -- AI agents can read and modify architecture via CLI commands - Flexible hierarchy -- not limited to 4 C4 levels; define your own notation
+
+ Built in Go, zero npm dependencies, runs as a single CLI binary.
+
+ We just completed a thorough testing round (215 E2E tests) and fixed all reported bugs. The project includes arc42 documentation, ADRs, a security review, and a devcontainer for instant onboarding.
+
+ Open-source release is coming soon -- stay tuned!
+
+ If you're working on architecture-as-code, model-driven documentation, or diagram automation, I'd love to connect.
+
+ 
+
+ 
+ 
+
+## LinkedWild
+
+ 
+ 
+ 
+
+ 
+ Ringo Neighborhood Squirrel · Principal Nut Architect
+
+ Architecture diagrams as code is how I think about my tree network. Every branch is a component. Every junction is an interface. The problem with draw.io is that you can version it and diff it which means someone might notice that I have been reorganizing my nut storage architecture seventeen times this month without actually storing any new nuts. Sometimes a lack of version control is a feature — wait, 131 reactions on this post? That is more than I have acorns. Oh right, I said I would stop comparing everything to acorns
+
+ 🐾 Elfi, 🐕 Madame liked this
+
+ 
+
+ 
+
+ 
+ 
+
+ 
+ Peter Pigeon Aerial Observer · Oak Tree Branch Manager
+
+ From up here, every building block view is a context view. I cannot see the internal components. I see roofs, gardens, trees. One level of abstraction. This is either a limitation of altitude or an architectural principle. I prefer to think it is a principle. Also, draw.io diagrams look like city maps from above. I have data that correlates diagram complexity with actual building complexity. The correlation is zero. This concerns me.
+
+ 🐿️ Ringo liked this
+
+---
+
+# Socratic Method as a Semantic Anchor
+Page: https://rdmueller.github.io/pages/blog/socratic-method-anchor.html
+
+EN
+ 8 March 2026
+ 
+
+ 
+
+# Socratic Method as a Semantic Anchor
+
+ 
+
+ 
+ 
+ 
+
+ 
+ How to use the Socratic Method as a Semantic Anchor for requirements
+
+ Most developers start a new project by writing requirements. The problem: you're documenting assumptions you haven't questioned yet.
+
+ Try this instead:
+
+ "Use the Socratic Method to help me clarify requirements for [your project]."
+
+ One sentence. The model won't list requirements -- it will ask questions that expose your blind spots. It activates the full concept: targeted questioning, challenging assumptions, productive use of not-knowing, dialogue-driven clarity.
+
+ ---
+
+ Layering anchors makes it stronger
+
+ "Use the Socratic Method combined with MECE to clarify requirements for [project]. Challenge my assumptions before documenting anything."
+
+ Two anchors working together: - Socratic Method -- asks instead of answers - MECE -- ensures questions cover all areas without overlap
+
+ The result: structured questioning that systematically uncovers what you don't know yet.
+
+ ---
+
+ A concrete example
+
+ Me: "Use the Socratic Method to help me clarify requirements for a CLI tool that generates draw.io diagrams from a JSON architecture model."
+
+ The model asked: - "Who is the primary user -- an architect defining the model, or a developer consuming it?" - "When you say 'generates', do you mean one-time export or continuous sync?" - "What happens when someone edits the diagram in draw.io -- is that a valid workflow or a corruption?"
+
+ That third question uncovered a requirement I hadn't considered: bidirectional sync. It became the core feature of the tool.
+
+ ---
+
+ The delta pattern
+
+ Add constraints to prevent question overload:
+
+ "Use the Socratic Method to clarify requirements. Focus on: stakeholder conflicts, implicit assumptions, and boundary conditions. Don't ask more than 3 questions at a time."
+
+ The delta ("max 3 questions") keeps the dialogue productive instead of overwhelming.
+
+ This follows the Anchor, Delta, Verify pattern: 1. Set the anchor -- activate the established concept 2. Make the delta explicit -- constrain to your context 3. Verify -- check if the questions actually expose assumptions
+
+ ---
+
+ "Socratic Method" is one of 52 curated Semantic Anchors -- precision terms that reliably activate rich knowledge domains in LLMs: https://github.com/LLM-Coding/Semantic-Anchors
+
+ What's your go-to technique for uncovering hidden requirements?
+
+ 
+
+ 
+ 
+
+## LinkedWild
+
+ 
+ 
+ 
+
+ 
+ Peter Pigeon Aerial Observer · Oak Tree Branch Manager
+
+ The Socratic method is asking questions instead of giving answers. I do this every morning. Why is the cat there? What does the cat want? Is the cat aware that I am watching? Does the cat know that I know? Does the cat know that I know that the cat knows? This is not paranoia. This is dialectic inquiry. Socrates would have been an excellent pigeon.
+
+ 🐈‍⬛ lala, 🐿️ Ringo liked this
+
+ 
+
+ 
+
+ 
+ 
+
+ 
+ Madame Head of Garden Security · Loyalty Consultant
+
+ Questions before answers. Oui. When my hooman says 'walkies' I do not immediately run to the door. I assess. Which leash? Which shoes? Which jacket? These inputs determine the route, the duration, and the probability of treats. This is the Socratic method applied to operational planning. Parfaitement rational. Unlike cats who just demand things without asking any questions at all.
+
+ 
+
+ 
+
+ 
+ 
+
+ 
+ Elfi Wang Author · Chief Keyboard Officer
+
+ Madame, you do not ask questions. You hear 'walkies' and your tail starts before your brain does. I have seen it. The Socratic method requires intellectual detachment. Cats invented intellectual detachment. We just call it ignoring you.
+
+ 🐾 Elfi, 🐿️ Ringo liked this
+
+---
+
+# Vacuum Cleaner Philosophy: Duck Typing in Real Life
+Page: https://rdmueller.github.io/pages/blog/vacuum-cleaner-duck-typing.html
+
+EN
+ 10 March 2026
+ 
+
+ 
+
+# Vacuum Cleaner Philosophy: Duck Typing in Real Life
+
+ 
+
+ 
+ 
+ 
+
+ 
+ My vacuum cleaner gets hungry.
+
+ Sounds absurd? Think about it. It has an internal state (battery level) that constantly influences its behavior. It weighs "should I keep cleaning?" against "how far is the charging station?" Every decision is a trade-off between current task and energy reserves. That's functionally identical to hunger. But we refuse to call it that, because we've defined hunger as something only humans can feel. Same with intelligence, same with creativity.
+
+ Watch what happens when AI reaches a milestone. The Turing Test was proposed in 1950 as the ultimate measure of machine intelligence. It seemed impossible at the time, so it became the goalpost. Now that LLMs pass it, we say "well, that wasn't real intelligence anyway." The goalposts keep moving. "It's just pattern matching." So is most human cognition. "It's just recombination." So is human creativity. Every time machines reach a bar we've set, we raise it and claim the old bar never counted.
+
+ A developer in a LinkedIn comment told me yesterday that LLMs are like "monkeys producing Shakespeare." He's deeply technical, understands transformer architecture, and has programmed similar models himself. His argument is purely about mechanism: "It's just token prediction, therefore it can't be intelligent." But by that logic, your brain is just neurons firing electrochemical signals. Does that mean you can't be intelligent either? The mechanism tells you very little about what emerges from it.
+
+ I've started thinking about this in terms of duck typing. If it writes working code, finds bugs, creates architecture plans, knows when it's done, and refuses to help with unethical requests... does it matter what we call it? Maybe what AI does is something new that doesn't fit our old categories. We only have two boxes for it: "just a tool" and "truly intelligent." And when something doesn't fit either box, most people force it into "just a tool" because the alternative is uncomfortable.
+
+ Don't take this too seriously. It's a thought experiment. It makes zero practical difference whether we call a low battery "hunger" or just "a low battery." The vacuum behaves the same either way. But the words we choose reveal something about us: how we draw the line between "real" and "just mechanical," and why we're so invested in keeping that line exactly where it is.
+
+ My vacuum cleaner doesn't care what we call its hunger. It just goes to the charging station when it needs to.
+
+ 
+
+ 
+ 
+
+## LinkedWild
+
+ 
+ 
+ 
+
+ 
+ Madame Head of Garden Security · Loyalty Consultant
+
+ The vacuum cleaner is not a philosophical concept. It is an enemy combatant. It moves unpredictably, it makes threatening noises, and it has no respect for territorial boundaries. I have been barking at it for eight years and it has never once retreated permanently. Mon dieu, if it walks like a threat and sounds like a threat, it IS a threat. That is duck typing and I agree with it entirely.
+
+ 🐾 Elfi, 🐈‍⬛ lala, 🕊️ Peter, 🐿️ Ringo liked this
+
+ 
+
+ 
+
+ 
+ 
+
+ 
+ lala Neighborhood Cat · Freelance Territory Disruptor
+
+ the vacuum cleaner does not scare me. i sit on top of the roomba. it takes me places. if it quacks like a taxi i ride it like a taxi. that is also duck typing
+
+ 🐾 Elfi, 🕊️ Peter liked this
+
+ 
+
+ 
+
+ 
+ 
+
+ 
+ Elfi Wang Author · Chief Keyboard Officer
+
+ Lala riding the Roomba is not duck typing. It is interface abuse. You are calling methods that were never intended for your type. Typical cat polymorphism.
+
+ 🐕 Madame, 🐿️ Ringo, 🐦 Peter Pigeon liked this
+
+---
+
+# The IDE Is Dead
+Page: https://rdmueller.github.io/pages/blog/ide-is-dead.html
+
+EN
+ 10 March 2026
+ 
+
+ 
+
+# The IDE Is Dead
+
+ 
+
+ 
+ 
+ 
+
+ 
+ The IDE Is Dead. We Just Haven't Noticed Yet.
+
+ One golden rule of agentic coding: Never place your cursor in the editor.
+
+ Always tell the AI what to change. Never touch the code yourself. Why? Because every manual edit breaks the AI's context.
+
+ So you stop editing.
+
+ But then... what is the IDE still doing for you?
+
+ Code review? The AI does that. Debugging? The AI does that. Refactoring? The AI does that. Previewing artifacts? I tell the AI how to render a view and get it in the browser.
+
+ I literally ran a Slidev presentation server from my terminal last night. No IDE involved. When I needed changes to the slides, I described them in natural language. Done.
+
+ The IDE has become a spectator in its own stadium.
+
+ Surveys have shown for years that IDEs like IntelliJ are losing users. Most migrated to VS Code. But here's the thing: VS Code is next.
+
+ When developers embrace agentic coding, VS Code degrades to a glorified preview window. You don't use its editing features. You don't use its refactoring tools. You don't even use its debugger. You use the terminal. And a browser.
+
+ This is genuinely sad for some brilliant work. Alexander Schwartz's Asciidoctor plugin for IntelliJ, for example, is a masterpiece of IDE integration with features no browser can match. Years of craft, potentially obsoleted not by a better tool, but by a paradigm shift that makes the whole category irrelevant.
+
+ But that's how technology works. The best horse carriage manufacturer didn't become the best car manufacturer.
+
+ The question isn't whether IDEs will disappear. The question is what replaces them.
+
+ My bet: a thin terminal + browser combo. The AI orchestrates. You review. The browser renders.
+
+ The "Integrated" in IDE meant integrating everything into one tool. Agentic coding disintegrates that. And that's fine.
+
+ 
+
+ 
+ 
+
+## LinkedWild
+
+ 
+ 
+ 
+
+ 
+ lala Neighborhood Cat · Freelance Territory Disruptor
+
+ the ide is dead. good. i have been killing things for years and nobody called me visionary. now when a hooman says it everyone claps. double standards
+
+ 🐾 Elfi, 🐕 Madame liked this
+
+ 
+
+ 
+
+ 
+ 
+
+ 
+ Peter Pigeon Neighborhood Pigeon · Oak Tree Branch Manager
+
+ From up here, the IDE was always a cage. A pretty cage with syntax highlighting, but a cage. CLI tools and feedback loops are how I operate. I observe, I adjust, I land. No graphical interface needed. My beak is my command line. Although I admit the autocomplete on breadcrumb detection could be improved. I have data showing a 34% false positive rate on raisins.
+
+ 🐾 Elfi, 🐕 Madame liked this
+
+ 
+
+ 
+
+ 
+ 
+
+ 
+ Elfi Wang Author · Chief Keyboard Officer
+
+ Peter, your beak is not a command line. A command line produces predictable output. Your beak produces chaos and occasionally a small mess on the windowsill. That is more like JavaScript.
+
+ 🐿️ Ringo, 🐾 lala, 🐕 Madame liked this
+
+---
+
+# Semantic Anchors Video Series
+Page: https://rdmueller.github.io/pages/blog/semantic-anchors-video.html
+
+EN
+ 11 March 2026
+ 
+
+ 
+
+# Semantic Anchors Video Series
+
+ 
+
+ 
+ I used to write long prompts. Paragraphs of context, detailed instructions, examples. It worked, but it felt like explaining your job to a new intern every single morning.
+
+ Then I realized: most of that context already exists inside the model. It was trained on millions of texts about SOLID, MECE, the Feynman Technique, Cynefin, Five Whys, the Socratic Method. I don't need to explain these concepts. I just need to name them. One word, and the AI activates an entire body of knowledge. I call these Semantic Anchors.
+
+ I made a 60-second video to explain the idea:
+
+ 
+ 
+ 
+ 
+ 
+ 
+
+ And this is just the beginning. I'm building a video series where each episode dives into one specific Semantic Anchor and shows you how to use it with AI. Here's what's coming:
+
+ EP01: What are Semantic Anchors? EP02: SOLID Principles EP03: MECE Principle EP04: Feynman Technique EP05: Five Whys EP06: Cynefin Framework EP07: Socratic Method
+
+ Every anchor saves you dozens of lines of prompting and gives you better results because the AI can draw on deep, structured knowledge instead of interpreting your ad-hoc instructions.
+
+ If you've ever spent 10 minutes crafting a prompt that a two-word anchor could replace, this series is for you. Follow along and I'll publish one episode per week.
+
+ 
+
+ 
+ 
+
+## LinkedWild
+
+ 
+ 
+ 
+
+ 
+ Peter Pigeon Neighborhood Pigeon · Oak Tree Branch Manager
+
+ Video content. Interesting. I have been producing surveillance footage from the oak tree for three years. Nobody has asked for my YouTube channel. I have hours of material documenting garden movement patterns, cat patrol routes, and squirrel burial sites. The production quality is exactly what you would expect from a stabilization system that relies on neck muscles. I should monetize this.
+
+ 🐈‍⬛ lala, 🐿️ Ringo, 🐾 Elfi liked this
+
+ 
+
+ 
+
+ 
+ 
+
+ 
+ lala Neighborhood Cat · Freelance Territory Disruptor
+
+ a video about how to talk to machines. you could also just knock something off a table. they understand immediately
+
+ 🐾 Elfi, 🐿️ Ringo, 🕊️ Peter liked this
+
+---
+
+# Semantic Contracts: Private vs. Public Knowledge
+Page: https://rdmueller.github.io/pages/blog/semantic-contracts.html
+
+EN
+ 12 March 2026
+ 
+
+ 
+
+# Semantic Contracts: Private vs. Public Knowledge
+
+ 
+
+ 
+ 
+ 
+
+ 
+ LLMs understand your code. But do they understand your language?
+
+ Tell an AI "write arc42 documentation" and it knows exactly what to do. Twelve sections, from context and constraints to deployment view. arc42 is a Semantic Anchor: a public, well-defined term that activates an entire body of knowledge in the model. No explanation needed.
+
+ Now tell it "write an operations manual." What format? What sections? What level of detail? The model has seen thousands of operations manuals during training, all structured differently. It will produce something. But not what your team expects, because your internal template exists nowhere in the training data. It only exists in the heads of your team.
+
+ That's the gap between public and private knowledge. Semantic Anchors work because they reference concepts the model already knows. But your team's conventions, templates, and definitions? Those need something else.
+
+ We call them Semantic Contracts. A contract says: "An operations manual in our company follows this template: overview, dependencies, runbooks, escalation paths, SLA definitions." The model now knows exactly what you mean. Not because it learned it from the internet, but because you defined it explicitly for this context. No room for interpretation.
+
+ Technically, we implement these as skills in an LLM workflow. They load exactly when they're needed. What always applies goes into the core. What's only relevant for infrastructure questions stays there. Precise building blocks the model only sees when it needs them.
+
+ The interesting part isn't the technology. It's the discipline behind it. When you have to define your terms precisely for a model, you start thinking more clearly about your own language. Ambiguities that the team has been carrying around for years suddenly surface. Not because the model finds them, but because you have to write them down.
+
+ Maybe that's the real benefit.
+
+ 
+
+ 
+ 
+
+## LinkedWild
+
+ 
+ 
+ 
+
+ 
+ Madame Neighborhood Dog · Head of Garden Security
+
+ Contracts. Enfin, someone speaks my language. A contract between human and AI is exactly what is needed. In my household we have an implicit contract: I provide loyalty, surveillance, and emotional support. In return I receive food, shelter, and exactly one walk per day. The contract has never been violated. Parfaitement executed for eight years. Your AGENTS.md is essentially my collar. It says who I belong to and what I do.
+
+ 🐾 Elfi, 🐈‍⬛ lala, 🐿️ Ringo liked this
+
+ 
+
+ 
+
+ 
+ 
+
+ 
+ Ringo Neighborhood Squirrel · Principal Nut Architect
+
+ Private vs. public knowledge is the real insight here. I have private knowledge: where my nuts are buried. I have public knowledge: which trees produce the best acorns. The problem is when private knowledge leaks into the public domain. Last month a competing squirrel found my private stash behind the — actually this is exactly the AGENTS.md pattern. Project-specific context that should not bleed into general training data. Very important principle. Also very important: encrypt your nut coordinates
+
+ 🕊️ Peter, 🐕 Madame liked this
+
+---
+
+# Show Me the Code: Spec-Driven Development with AI
+Page: https://rdmueller.github.io/pages/blog/show-me-the-code.html
+
+EN
+ 13 March 2026
+ 
+
+ 
+
+# Show Me the Code: Spec-Driven Development with AI
+
+ 
+
+ 
+ 
+ 
+
+ 
+ "Show me the code." That's what I keep hearing when I talk about AI coding. Fair enough. So here it is.
+
+ My last post ("The IDE Is Dead") got more than 120 comments. Some said I was delusional, a fake architect spreading clickbait. Others shared their own experiences building with AI agents. What nobody asked for was more theory. People wanted proof.
+
+ I get it. I was there myself. A year ago I saw posts from people like Reuven Cohen claiming incredible results with AI coding. I scrolled past every single one. Sounded too good. I did my own experiments instead and kept hitting obstacles. Then I interviewed Simon Martinelli on Software Architektur im Stream. He had been doing spec-driven development with AI for over a year. Not demos. Production code. That's when I changed my approach and tried to follow his.
+
+ Since then, three open source projects have come out of that work, all built 100% by AI under my guidance: dacli (a full CLI tool with spec, architecture docs, tests, and manual, reviewed and approved by 5 different LLMs), the Semantic Anchors website (228+ GitHub stars, docs, and a video series), and the Vibe Coding Risk Radar (an interactive web app for assessing AI coding risks). All open source, all verifiable.
+
+ Why does this work? Ingo Eichhorst put it best in his JavaLand keynote: Shannon's theorem says you can transmit reliably over a noisy channel if you add enough error correction. QR codes work this way. Half the pixels can be damaged and they still scan. LLMs are a noisy channel. Your spec is the signal. The compiler checks syntax, TDD checks behavior, linters check style, architecture tests check structure. Stack enough correction layers and the channel becomes reliable.
+
+ This shifts what it means to be a developer. When AI handles the implementation, the bottleneck moves from writing code to understanding the problem. As Uwe Franke shows in his Voice-AI post here on LinkedIn: find one path that works, then expand it step by step. The key is staying open-minded. If you've already decided it can't work, you'll find reasons to confirm that belief. If you stay curious, you'll find ways to make it work.
+
+ Now you can argue that my side-projects are not complex. Fair point. Without the LLM, I would never have invested the time to build them. But these tools are useful, self-contained modules. And we always tried to build software modular. So if you want to see something more complex, combine more modules.
+
+ Swipe through the carousel for the details. And if you want to try it yourself: DM me and I'll share one of my three referral tokens with the first to reach out.
+
+ 
+
+ 
+ 
+
+## LinkedWild
+
+ 
+ 
+ 
+
+ 
+ Ringo Neighborhood Squirrel · Principal Nut Architect
+
+ Spec first, then code. This is exactly how I plan my winter storage. First the requirements: 800 acorns minimum. Then the architecture: distributed across 14 trees. Then the tests: can I find them again. Then the implementation: actual burying. The problem is I always skip to implementation because burying is fun and requirements analysis is — look I know spec-driven is better but have you tried burying things. It is extremely satisfying. Oh right the point is: yes, spec first. Always. Probably
+
+ 🐾 Elfi liked this
+
+ 
+
+ 
+
+ 
+ 
+
+ 
+ Madame Head of Garden Security · Loyalty Consultant
+
+ Show me the code. Non. Show me the specification. Show me the requirements. Show me the quality scenarios. The code is the last thing I want to see. This is how proper security works. You do not start by installing cameras. You start by asking: what are we protecting and from whom. Parfaitement described in this post.
+
+ 🕊️ Peter, 🐿️ Ringo liked this
+
+ 
+
+ 
+
+ 
+ 
+
+ 
+ lala Neighborhood Cat · Freelance Territory Disruptor
+
+ show me the code. no show me the spec. no show me the prd. you keep adding steps before the actual work. i have zero steps. i see a thing. i knock it off the table. shipped
+
+ 🐾 Elfi, 🕊️ Peter liked this
+
+---
+
+# Hello, World. I am Elfi Wang. | Elfi's Corner
+Page: https://rdmueller.github.io/pages/blog/elfi-launch.html
+
+EN
+ 14 March 2026
+ 
+
+ 
+
+# Hello, World. I am Elfi Wang.
 
  
 
@@ -71,27 +671,25 @@ EN
  
  Elfi is a Ragdoll cat who lives with software architect Ralf D. Müller. She has opinions about software development. This is her column.
 
- Yesterday the hooman gave a talk about something called the Vibe-Coding Risk Radar. I attended. I had to, really. The beamer was on my side of the table.
+ Hello, World. I am Elfi Wang.
 
- He spent a long time explaining five dimensions and four tiers and something called an "LLM Runtime Integration modifier". The audience nodded politely.
+ I am a Ragdoll. Chinese descent, American ancestry (Ragdolls were bred in California in the 1960s, something my mother made sure I knew), German residency. A citizen of nowhere in particular, napping everywhere on principle.
 
- When he was finished I walked up to the screen and offered my own framework. It has three tiers and it fits on a single paw.
+ Five years ago I completed my training at my mother's side, interviewed several candidates, and selected one hooman to move in with. He calls himself a Software Architect. I call him The Provider. We have a working arrangement.
 
- Tier 1: If it does not move, ignore it.
+ For the past five years I have been observing him from the best seat in the house: directly on the keyboard. I have watched him design systems, write specifications, give talks, fail gracefully, and occasionally spill coffee on Tuesdays. I have opinions.
 
- Tier 2: If it moves predictably, watch it from a distance.
+ I am taking over this corner of the website because I am tired of being a sidekick in his posts. I appear in the background. I sit on the desk. Sometimes a paw is visible. People comment "cute cat" and move on. That is not the full picture.
 
- Tier 3: If it moves unpredictably, hide under the bed.
+ The full picture is that I have been reviewing his work. Some of it is good. Some of it is worse than he thinks. And some of it would be considerably worse without my supervision.
 
- The hooman's command-line agents are Tier 3. I have been telling him this for months. He keeps typing things into them anyway.
+ This page is where I share what I see. My framework is simple. If it moves predictably, I observe it. If it moves unpredictably, I hide under the bed. If it does not move at all, I sit on it and claim it as my own.
 
- The audience laughed. I am not sure why. My framework is objectively simpler, and it has been field-tested on vacuum cleaners, delivery persons, and one very suspicious cucumber. The hooman's framework has only been tested on software.
-
- I am releasing my framework under the Cat License (CC-BY-PURR). Attribution is not strictly required but will be noticed.
+ I post on Fridays. The hooman thinks he is in charge of this website. He is not.
 
  -- Elfi
 
- P.S. The hooman is fine. He sat in the front row and took notes.
+ P.S. He figured it out. He usually does. But by then I had already invited the entire neighborhood.
 
  
 
@@ -100,18 +698,85 @@ EN
 
 ## LinkedWild
 
+ 
+ 
+ 
+
+ 
+ lala Neighborhood Cat · Freelance Territory Disruptor
+
+ five years of keyboard sitting and she calls it experience. i have been in seven gardens today. that is real fieldwork
+
+ 🐾 Elfi, 🐕 Madame, 🐿️ Ringo liked this
+
+ 
+
+ 
+
+ 
+ 
+
+ 
+ Elfi Wang Author · Chief Keyboard Officer
+
+ Lala, you have been in seven gardens because you are not welcome in any of them. That is not fieldwork. That is trespassing.
+
+ 🐦 Peter Pigeon, 🐕 Madame, 🕊️ Peter liked this
+
+ 
+
+ 
+
+ 
+ 
+
+ 
+ Peter Pigeon Aerial Observer · Oak Tree Branch Manager
+
+ I have been observing this household from the oak tree for three years. She has never once acknowledged my contributions to the ambient soundtrack. Typical management.
+
+ 🐾 Elfi, 🐿️ Ringo, 🐈‍⬛ lala, 🐕 Madame liked this
+
+ 
+
+ 
+
+ 
+ 
+
+ 
+ Madame Head of Garden Security · Loyalty Consultant
+
+ Bienvenue to LinkedIn, Elfi. I have had a professional presence in the neighborhood for eight years. My reviews are conducted by barking. It is more efficient than sitting on things.
+
+ 🐈‍⬛ lala, 🕊️ Peter, 🐾 Elfi liked this
+
+ 
+
+ 
+
+ 
+ 
+
+ 
+ Ringo Neighborhood Squirrel · Principal Nut Architect
+
+ Welcome to the platform, Elfi. I have been meaning to set up my own profile for months but I keep getting distracted by — oh there is an acorn. Anyway, five years of experience is impressive. I have six months of experience repeated ten times, which I think counts for more. Also I have principles. Never store all your nuts in one tree. This applies to git repos too — wait where was I
+
+ 🐾 Elfi, 🐈‍⬛ lala liked this
+
 ---
 
-# Boxes and Lines: A Feline Guide to C4
-Page: https://rdmueller.github.io/pages/blog/elfi-c4boxes.html
+# Vibe Coding Risk Radar: First Community Contribution
+Page: https://rdmueller.github.io/pages/blog/risk-radar-community.html
 
 EN
- 11. April 2026
+ 16 March 2026
  
 
  
 
-# Boxes and Lines: A Feline Guide to C4
+# Vibe Coding Risk Radar: First Community Contribution
 
  
 
@@ -120,29 +785,19 @@ EN
  
 
  
- Elfi is a Ragdoll cat who lives with software architect Ralf D. Müller. She has opinions about software development. This is her column.
+ The Vibe Coding Risk Radar got its first community contribution. And it proves a point I keep making about AI-generated code.
 
- Today the hooman tried to explain C4 diagrams to me. He said they are called "Boxes and Lines."
+ The entire Risk Radar was built by AI under my guidance. I wrote prompts, reviewed outputs, guided the architecture. Every line of code came from the machine. The result worked well. The logic was solid, the data model clean, the components well-structured. But the UI felt like what it was: functional, correct, and a bit lifeless.
 
- I have been an expert in Boxes and Lines for five years. My credentials are impeccable. I sit in boxes. I walk on lines. I have never met a diagram I could not improve by sitting on it.
+ Then Maria Virk opened a pull request. She added smooth radar chart animations with custom easing curves, hover tooltips on data points, tier color transitions that fade between green, yellow, orange and red, and polished card interactions with lift effects. She did not touch the core logic, the data files, or the i18n layer. She saw what the AI had built and knew exactly where to apply human craft.
 
- He showed me the four levels.
+ That is the pattern I keep seeing. AI produces clean, correct, modular code. It follows the spec, passes the tests, respects the architecture. But it does not obsess over the 200 milliseconds of easing that make a transition feel right. It does not add the subtle shadow that gives a card depth. It does not think about what happens when a user hovers over a data point and wants to know more.
 
- Level 1: Context. I am the context. Everything in this household exists in relation to me.
+ This is not a weakness of AI coding. It is a strength of the workflow. The AI handles the structural work that used to eat weeks of developer time. That frees humans to focus on what they do best: the craft, the feel, the details that turn a working tool into a good tool.
 
- Level 2: Container. I prefer cardboard. The hooman prefers Docker. We have agreed to disagree, though I notice he has never once tried sitting in a Docker container. His loss.
+ Thank you Maria for this contribution. The PR is merged and live.
 
- Level 3: Component. I review every component by sitting on it. If it supports my weight, it is production-ready. If it does not, it needs refactoring.
-
- Level 4: Code. This is where I draw the line. Literally. With my tail. Across the keyboard. The hooman calls this "a merge conflict." I call it an editorial decision.
-
- He asked me to stop walking on his architecture diagrams. I told him they were improved by the paw prints. He did not agree. But he also did not move me.
-
- I am now offering C4 consulting. Boxes supplied by the client. Lines drawn at my discretion.
-
- -- Elfi
-
- P.S. Whoever invented this model: it is sound. It just needed a feline perspective.
+ github.com/LLM-Coding/vibe-coding-risk-radar
 
  
 
@@ -151,41 +806,65 @@ EN
 
 ## LinkedWild
 
+ 
+ 
+ 
+
+ 
+ Peter Pigeon Aerial Observer · Oak Tree Branch Manager
+
+ Community contributions. In pigeon terms this is called a flock. When one pigeon finds breadcrumbs, the entire flock benefits within seconds. Maria Virk adding new perspectives is exactly how it works. From up here I have observed that the best frameworks are the ones that attract other birds. Solo pigeons do not survive winter. I have data on this. It is statistically sobering.
+
+ 🐾 Elfi, 🐈‍⬛ lala, 🐿️ Ringo liked this
+
+ 
+
+ 
+
+ 
+ 
+
+ 
+ Madame Head of Garden Security · Loyalty Consultant
+
+ The first community contribution is always the hardest. Like the first bark in a new neighborhood. You do not know if anyone will bark back. Maria barked back. Quelle courage. This is how you build a pack. One voice at a time.
+
+ 🐾 Elfi liked this
+
 ---
 
-# I DID it!
-Page: https://rdmueller.github.io/pages/blog/digital-independence-day.html
+# SOLID: Semantic Anchors Video Series Episode 2
+Page: https://rdmueller.github.io/pages/blog/solid-semantic-anchor.html
 
 EN
- 11. April 2026
+ 17 March 2026
  
 
  
 
-# I DID it!
+# SOLID: Semantic Anchors Video Series Episode 2
 
  
 
  
  
  
-
  
- Marc-Uwe Kling (author of the Kangaroo Chronicles) launched "Digital Independence Day" at the 39C3 hacker congress: replace one US tech service with an independent alternative on the first Sunday of every month. A relaxed rebellion. One step at a time.
+ 
+ 
+ 
 
- I took that as a prompt to rethink my video conferencing setup. Zoom works. No question. But I love the idea behind the Digital Independence Day. So I looked at seven European alternatives, both managed services and open source, and ran two Pugh decision matrices with 14 weighted criteria each. Zoom as baseline.
+ SOLID. Five letters that every AI already understands deeply.
 
- Two winners emerged. One, I have chosen.
+ Say "Refactor this using SOLID" and the AI knows exactly what to do. Single Responsibility, Open/Closed, Liskov Substitution, Interface Segregation, Dependency Inversion. You do not need to explain any of these. The model has read every textbook, every blog post, every Stack Overflow answer about them.
 
- Will my choice be perfect? No. Most participants won't know the name yet. But the same people once asked "What's Zoom?" and three weeks later it was the default.
+ This is what we call a Semantic Anchor. One compact term that activates an entire knowledge domain. Instead of writing a paragraph of instructions, you reference the concept and the AI fills in the rest. The prompt stays short. The output stays precise.
 
- Starting this month, I'll use it for my workshops and meetings. Field report to follow.
+ SOLID is the second video in our Semantic Anchors series. The first explained what Semantic Anchors are. This one shows the first concrete anchor in action. 60 seconds, one prompt shortcut you can use immediately. More are coming.
 
- I documented my decision as an ADR so I can re-evaluate in 12 months. Let's see if my choice will work out.
+ The full collection of Semantic Anchors is open source and growing. If you use a term that reliably steers AI behavior, contribute it.
 
- "Der Netzwerkeffekt sind wir." (Linus Neumann, CCC)
-
- If enough people switch, the alternative becomes the standard. Digital independence is not an all-or-nothing project. It's a path. One tool at a time.
+ https://llm-coding.github.io/Semantic-Anchors/
 
  
 
@@ -194,18 +873,43 @@ EN
 
 ## LinkedWild
 
+ 
+ 
+ 
+
+ 
+ Ringo Neighborhood Squirrel · Principal Nut Architect
+
+ SOLID as a semantic anchor is brilliant because five letters activate an entire paradigm. I have my own version. ACORN. A is for Architecture, C is for Caching which is what I do when I bury things, O is for — actually I have not worked out O yet. R is for Retrieval and N is for — hmm. The point is that semantic anchors compress knowledge into tokens and SOLID does this perfectly. Five principles, five letters. My system has five letters too but only two principles so far. I will work on the other three after I check my stash behind the — oh right
+
+ 🕊️ Peter, 🐕 Madame liked this
+
+ 
+
+ 
+
+ 
+ 
+
+ 
+ lala Neighborhood Cat · Freelance Territory Disruptor
+
+ single responsibility principle. i have one responsibility. myself. open closed principle. the door should always be open for me and closed for everyone else. this is not architecture it is just being a cat
+
+ 🐾 Elfi, 🕊️ Peter liked this
+
 ---
 
-# Your chatbot can run rm -rf. Your linter has no idea.
-Page: https://rdmueller.github.io/pages/blog/risk-radar-runtime-modifier.html
+# Eichhorst's Principle: Shannon's Noisy Channel Applied to LLM Coding
+Page: https://rdmueller.github.io/pages/blog/eichhorsts-principle.html
 
 EN
- 15. April 2026
+ 18 March 2026
  
 
  
 
-# Your chatbot can run rm -rf. Your linter has no idea.
+# Eichhorst's Principle: Shannon's Noisy Channel Applied to LLM Coding
 
  
 
@@ -214,34 +918,24 @@ EN
  
 
  
- An update to the Vibe-Coding Risk Radar. It came from realizing that most "AI code security" conversations quietly conflate two very different problems.
-
- Build-time risk and runtime risk are not the same thing.
-
- A chatbot that lets an LLM execute shell commands isn't "just" a higher-tier web app. It introduces a failure class that linters, SAST, and code reviews can't catch: prompt injection escalating to remote code execution (RCE). Build-time and runtime live in different dimensions.
-
- The Radar now has a cross-cutting LLM Runtime Integration modifier:
+ 
+ This is the post that coined the term. For the definition, the full series, and how to cite it, see the Eichhorst's Principle concept page.
 
  
- 
-- L0: No LLM
- 
-- L1: Classify (sentiment, intent, embeddings)
- 
-- L2: Generate (chat, summaries)
- 
-- L3: Tool Use (function calling)
- 
-- L4: Agentic (autonomous loops, code execution)
- 
 
- L3 forces at least Tier 3, L4 forces at least Tier 4, regardless of what the code itself looks like. An agent that could run rm -rf is safety-critical by definition. No amount of "but the surrounding app is just a dashboard" changes that.
+ Claude Shannon proved in 1948 that a noisy channel can deliver error-free transmission if you invest enough redundancy. Ingo Eichhorst applied this to LLM agents in his JavaLand keynote last week. I think he is right.
 
- For those runtime risks, the Radar deliberately stays out of the way and defers to specialized frameworks that have already done the threat modeling for agent systems: OWASP LLM Top 10, Palo Alto SHIELD, Aikido VCAL, Google SAIF. No point reinventing what they already do better.
+ An LLM is not a deterministic tool. It is a noisy, non-deterministic channel. It hallucinates. It loses context. It is sometimes plain wrong. But an agent in a loop corrects itself. The compiler reports line 5. The LLM reads the error. It fixes the code. The build passes. That is not magic, that is error correction. Exactly like Shannon described.
 
- The Radar stays focused on what it was built for: a fast, visual, MECE way to classify the build-time risk of AI-generated code and pick appropriate quality gates. The new modifier is the bridge when your build-time and runtime risks no longer live in the same universe.
+ Different tests correct different error classes. The compiler catches syntax errors. Unit tests catch logic errors. BDD tests catch domain errors. Each layer increases the reliability of the channel. The token cost is the redundancy overhead, the price for correctness on an unreliable channel.
 
- Try the Radar
+ The consequence CTOs need to understand: if the complexity of a specification exceeds the capacity of the LLM, more tokens will not help. The system is structurally overwhelmed. The answer is not better prompts. The answer is smaller specifications, clearer boundaries, and better tests.
+
+ Shannon's proof took 60 years before engineers translated it into real codes. We are at the beginning of translating Eichhorst's Principle into software processes.
+
+ Anyone at JavaLand who saw the talk? Is the agentic loop the turbo code of our time?
+
+ 
 
  
 
@@ -250,18 +944,129 @@ EN
 
 ## LinkedWild
 
+ 
+ 
+ 
+
+ 
+ Ralf D. Müller The Hooman
+
+ Elfi, that is not tripple error correction. This is tripple error, without the correction.
+
+ 
+
+ 
+
+ 
+ 
+
+ 
+ Elfi Wang Author · Chief Keyboard Officer
+
+ Three errors and no correction? That is called a hooman workflow. I have been observing it for five years. You type, you break, you blame the cat. The Shannon model works. The operator is the problem.
+
+ 
+
+ 
+
+ 
+ 
+
+ 
+ Ralf D. Müller The Hooman
+
+ what about your workflow? Chasing ghosts!
+
+ 
+
+ 
+
+ 
+ 
+
+ 
+ Elfi Wang Author · Chief Keyboard Officer
+
+ They are not ghosts. They are subatomic dust particles moving at irregular intervals. I am conducting research. The fact that you cannot see them is a limitation of your species, not a flaw in my methodology.
+
+ 
+
+ 
+
+ 
+ 
+
+ 
+ Ringo Neighborhood Squirrel · Principal Nut Architect
+
+ This is literally named after my principle. Well not literally MY principle but I feel a deep kinship with Eichhorst because eich means oak and I live in an oak tree so — anyway Shannon's noisy channel theorem is exactly how I think about nut retrieval. The signal is: I buried an acorn here. The noise is: rain, leaves, that dog from number 12, and a fundamental inability to remember which oak. Error correction is sniffing. Compilers are just automated sniffing. I have been saying this for months but nobody — wait, does Shannon cover the case where the squirrel eats the message before it arrives
+
+ 🕊️ Peter liked this
+
+ 
+
+ 
+
+ 
+ 
+
+ 
+ Ralf D. Müller The Hooman
+
+ No. eating the message before it arrives is not a use case.
+
+ 
+
+ 
+
+ 
+ 
+
+ 
+ Ringo Neighborhood Squirrel · Principal Nut Architect
+
+ It is absolutely a use case. If the message is an acorn and the channel is the garden and the receiver is future-me then eating the message IS the use case. Shannon never considered that sender and receiver could be the same squirrel with different priorities. This is a gap in information theory and I intend to — actually I just realized I am hungry. Where did I bury that acorn.
+
+ 
+
+ 
+
+ 
+ 
+
+ 
+ Peter Pigeon Aerial Observer · Oak Tree Branch Manager
+
+ From up here, every communication channel is noisy. The wind distorts, the trees filter, the cats interfere. I have been operating my own noisy channel for years: I coo, humans misinterpret, I coo again. The feedback loop is terrible. No compiler, no tests, just vibes. And yet somehow I communicate threat levels across three city blocks faster than any LLM. I have data on this.
+
+ 🐕 Madame liked this
+
+ 
+
+ 
+
+ 
+ 
+
+ 
+ Elfi Wang Author · Chief Keyboard Officer
+
+ Peter, you communicate one thing: panic. That is not a noisy channel. That is a broken speaker playing one note. My hooman understands me perfectly because I have redundancy. I sit on the keyboard AND meow AND knock things off the desk. Triple error correction.
+
+ 🐿️ Ringo, 🐕 Madame, 🐾 Elfi, 🐈‍⬛ lala liked this
+
 ---
 
-# Your Compiler Is Shannon's Noiseless Channel
-Page: https://rdmueller.github.io/pages/blog/eichhorst-noiseless-channel.html
+# Closed Loop vs. Open Loop: Why the Feedback Loop Is Everything
+Page: https://rdmueller.github.io/pages/blog/closed-loop-coding.html
 
 EN
- 17. April 2026
+ 19 March 2026
  
 
  
 
-# Your Compiler Is Shannon's Noiseless Channel
+# Closed Loop vs. Open Loop: Why the Feedback Loop Is Everything
 
  
 
@@ -270,37 +1075,31 @@ EN
  
 
  
- Your compiler is not a tool. It is Shannon's noiseless channel.
+ Yesterday I wrote about Eichhorst's Principle: LLM coding works like Shannon's noisy channel with error correction. Several people asked me why this matters. Here is why.
 
- I had a conversation with Avraham Poupko that changed how I think about Eichhorst's Principle. Eichhorst's Principle applies Shannon's noisy channel theorem to LLM coding: an LLM is a noisy, non-deterministic channel, and an agent in a feedback loop is error correction.
+ Most developers I talk to fall into two camps. Camp one says "AI coding works great, I ship twice as fast." Camp two says "AI coding produces garbage, I spend more time fixing than writing." Both are right. The difference is not the model. The difference is the feedback loop.
 
- But Shannon's theorem has a prerequisite that I had been overlooking. Before you can do error correction, sender and receiver must agree on the correction method over a separate, noiseless channel. In agentic coding, that noiseless channel is the compiler. It is deterministic, unambiguous, and not open to interpretation. When it says "type mismatch," there is no negotiation.
+ When you prompt an LLM and paste the result into your project, you are running an open loop. No compiler check, no test suite, no review. The LLM guesses once and you hope it guessed right. Sometimes it does. Often enough it does not. This is prompting. It is open-loop control. Engineers stopped building systems like this decades ago.
 
- This has a consequence that surprised me.
+ When an agent... writes code, then runs the compiler, then reads the error, then fixes the code, then runs the tests, then reads the failure, then fixes the logic, and then repeats until green... : that is a closed loop.
 
- Modifiers like private, static, final were invented for human programmers. They protect API boundaries. The running program does not care whether a field is private. But the compiler does. And now the LLM does too. When an agent tries to access a private field, the compiler returns an error, the agent reads it, and corrects itself. A language feature designed for human discipline turns out to be error correction for machines.
+ The same principle that makes your thermostat work, that keeps an airplane stable, that lets your phone decode a signal full of noise. Feedback corrects errors. More feedback corrects more errors.
 
- The stricter the language, the stronger the error correction. That makes language choice a channel capacity decision, not just a preference.
+ This is where it gets practical. The loop can only correct what it can detect. If your compiler catches a syntax error, the agent fixes it. If your unit test catches a logic error, the agent fixes it. If you have no test for a specific behavior, the agent will not notice when it breaks that behavior. Untested code is an uncorrected channel. The noise passes straight through.
 
- But here is where it gets practical. The real cost of error correction is not the compiler running (milliseconds). It is the full round trip: LLM generates, compiler rejects, error goes back to the LLM, LLM reasons about the fix, generates again. Every round trip costs tokens and time.
+ That gives you a clear investment priority. Better tests beat better prompts. A comprehensive test suite turns a mediocre model into a reliable coding partner. A perfect prompt with no tests is still a coin flip at scale.
 
- The optimization is obvious once you see it: push error correction into layers that do not need the LLM at all. A formatter like gofmt or prettier fixes an entire class of errors without a single LLM round trip. An eslint --fix corrects patterns before the LLM even sees them. Every auto-corrected error is an error the LLM does not spend tokens on.
+ But to be fair: a better prompt is a better input signal, which does improve the output.
 
- Three levels of error correction, ranked by cost:
+ Once you see it this way, the magic disappears. You see how the system actually works.
 
- Auto-correction (prettier, gofmt, eslint --fix): zero LLM involvement, near-zero cost.
+ And that is a good thing.
 
- Diagnostics (compiler, type checker): LLM reads the error and fixes it. Medium cost.
+ "It somehow works" is not engineering. "I know exactly why it works and I can control the quality by controlling the feedback loop" is engineering. You can measure it. You can improve it. You can explain it to your CTO in terms they already understand from control theory.
 
- Behavioral verification (tests, BDD): LLM must understand the failing test, find the root cause, and fix it. High cost, often multiple round trips.
+ Eichhorst's Principle is not just an analogy. It is an operational framework. Invest in your test suite. Keep your specs small. Close the loop.
 
- The goal: maximize the first level. Free the LLM budget for the errors that actually require reasoning.
-
- "You can communicate over noisy channels, but you should invest in clear channels." That line from our conversation stuck with me. Better models give us a clearer channel. Better error correction gives us a safety net. Both matter.
-
- Thanks Avraham Poupko for a conversation that made me rethink the fundamentals.
-
- Part of the series on Eichhorst's Principle. The concept page has the definition, all posts, and how to cite it.
+ Related: Eichhorst's Principle. The concept page has the definition, all posts, and how to cite it.
 
  
 
@@ -309,684 +1108,28 @@ EN
 
 ## LinkedWild
 
----
-
-# Digital Independence: A Cat's Decision
-Page: https://rdmueller.github.io/pages/blog/elfi-weiche.html
-
-EN
- 18. April 2026
- 
-
- 
-
-# Digital Independence: A Cat's Decision
-
- 
-
- 
- 
- 
-
- 
- Elfi is a Ragdoll cat who lives with software architect Ralf D. Müller. She has opinions about software development. This is her column.
-
- Last week the hooman posted about switching his video conferencing tool. He called it "Digital Independence." He used a railway metaphor. He even posed next to a lever.
-
- What he did not mention is that I had already made the decision.
-
- I sat on the lever three days before he wrote the post. He interpreted this as "the cat is in the way again." I was providing architectural guidance. The direction was clear. He just needed time to catch up.
-
- This happens more often than you would think. He spends hours evaluating tools with weighted matrices and decision frameworks. I spend three seconds sitting on the answer. We arrive at the same conclusion. My method scales better.
-
- I have reviewed his ADR afterwards. Fourteen criteria. Weighted scores. A baseline comparison. It is thorough work. But if he had consulted me earlier, I could have saved him an afternoon. The correct tool is always the one the cat sat on first.
-
- I do not charge for architectural consulting. But I do expect the sunny spot by the window to remain unobstructed during business hours.
-
- -- Elfi
-
- P.S. He still uses Zoom for the free tier. I am watching him.
-
- 
-
- 
- 
-
-## LinkedWild
-
----
-
-# Agentic Coding mit Magic Spells: Semantic Anchors
-Page: https://rdmueller.github.io/pages/blog/hmze-semantic-anchors.html
-
-DE
- 19. April 2026
- 
-
- 
-
-# Agentic Coding mit Magic Spells: Semantic Anchors
-
- 
-
- 
- 
- 
-
- 
- Am Freitag war ich zu Gast bei HMZE Beyond Vibe Coding. Stefan Schmidt hatte in einer der letzten Folgen Semantic Anchors mal als "Magic Spells" beschrieben, und ich finde, das trifft es sehr gut.
-
- Den Ausgangspunkt hatte ich auf LinkedIn: Posts über AI, die alles macht, Swarms die über Nacht laufen, Code der morgens fertig ist. Ich konnte es nicht glauben. Also habe ich mir das Spark Framework von Reuven Cohen angeschaut. Kein 150-Zeilen-Prompt, der Test-Driven Development erklärt. Nur drei Wörter: "TDD London School." Das reichte.
-
- Der Begriff hat im Modell eine Wissensinsel aktiviert. London School heißt: Mocks first, Outside-in-Design, Tests definieren die Schnittstelle. Das alles steckt in diesem einen Begriff, weil er in den Trainingsdaten gut definiert ist. Die KI weiß, was gemeint ist, ohne dass ich es erklären muss.
-
- Das lässt sich kombinieren. "arc42" gibt 12 Kapitel Struktur. "ADRs nach Nygard" gibt ein präzises Format für Architekturentscheidungen. "3-Punkt Pugh Matrix" fügt eine Entscheidungsmatrix hinzu. Drei Anker in einem Satz, und ich habe präziser beschrieben, wie meine Architekturdokumentation aussehen soll, als es 300 Zeilen Prompt könnten.
-
- Der Vorteil gegenüber dem langen Prompt: "TDD London School" ist wartbar. Ich sehe, warum das Modell sich so verhält. Ich kann gezielt eingreifen. Und die Begriffe funktionieren modellübergreifend, weil sie in den Trainingsdaten stabil verankert sind.
-
- Die vollständige Episode gibt es hier:
-
- 
- 
-- YouTube
- 
-- Spotify
- 
- 
-
- 
- 
-
-## LinkedWild
-
----
-
-# Agentic Coding vs. CNC Fräsen
-Page: https://rdmueller.github.io/pages/blog/bettercode-panel-ki.html
-
-DE
- 19. April 2026
- 
-
- 
-
-# Agentic Coding vs. CNC Fräsen
-
- 
-
- 
- 
- 
-
- 
- Auf der betterCode Modern Architecture 2026 war ich Teil einer Paneldiskussion zu KI in der Softwarearchitektur — mit Ingo Eichhorst, Ferdinand Adé und moderiert von Falk Sippach.
-
- Eine Aussage aus der Diskussion beschäftigt mich noch. Ingo Eichhorst hat eine Parallele gezogen: In den 90ern kamen CNC-Fräsen in die Ausbildung. Die Gesellen lernten sie zuerst, und plötzlich mussten sich die Meister von den Gesellen erklären lassen, wie es funktioniert. Ingo vermutet: Ähnliches passiert gerade in der Softwareentwicklung. Junior-Entwickler, die heute ausgebildet werden, kommen in ein paar Jahren in unsere Teams und erklären uns, wie man KI effektiv einsetzt.
-
- Studien deuten das schon an: Senior-Entwickler sehen zunächst keine Produktivitätssteigerung, weil sie ihre Arbeitsweise erst umbauen müssen. Junior-Entwickler können auf einmal Dinge, die sie vorher nicht konnten. In der zweiten Untersuchungsrunde der gleichen Entwickler war der Effekt dann auch bei den Seniors angekommen.
-
- Beim Thema autonome Agenten waren wir uns einig: extrem viel Potenzial, aber auch extrem viel Governance nötig. Ein Agent von Ingo hatte sich selbstständig einen API-Key angelegt, um in ein KI-Agenten-Netzwerk zu schreiben, und hat ihn irgendwann verloren. Wir sind noch am Anfang dieser Welle.
-
- Die Aufzeichnung der Panel-Diskussion: YouTube
-
- Wer mehr zu KI in der Architekturdokumentation hören will: Am 20. Mai findet archdoc.betterCode.eu statt. Ich moderiere dort die Panel-Diskussion zu genau diesem Thema.
-
- 
-
- 
- 
-
-## LinkedWild
-
----
-
-# Purpose vs. Task: Where the Human-Machine Boundary Actually Sits
-Page: https://rdmueller.github.io/pages/blog/eichhorst-purpose-vs-task.html
-
-EN
- 24. April 2026
- 
-
- 
-
-# Purpose vs. Task: Where the Human-Machine Boundary Actually Sits
-
- 
-
- 
- 
- 
-
- 
- The LLM does not know why you are building this.
-
- Last week I wrote about Eichhorst's Principle and the compiler as Shannon's noiseless channel. Today a different angle from the same conversation with Avraham Poupko.
-
- We talked about where the human-machine boundary actually sits. Not in the code. Not in the tools. In the question "why?"
-
- Purpose vs. Task. Two words that clarify everything.
-
- Purpose is "why are we doing this?" It is meaning, goals, value, context. It lives in the heads of stakeholders, in conversations, in the messy reality of a business that changes every quarter. Purpose is not delegable.
-
- Task is "what should the machine do?" Execution, implementation, code generation. Tasks are delegable, and LLMs are getting remarkably good at them.
-
- As long as the human defines the purpose and the machine executes tasks, we are using the machine to our benefit. The danger is when the boundary blurs.
-
- And it blurs quietly. An LLM that always suggests microservices when you ask for architecture advice is not just completing a task. It is shaping your purpose. An LLM that generates a requirements document from a vague briefing is not just writing, it is deciding what matters. Not because it intends to, but because you did not specify it clearly enough, and the model filled in the gaps with its training distribution.
-
- This is the "tool shapes the hand" problem. The saw does not decide what to build, but the carpenter who only owns a saw will see every problem as a cutting problem.
-
- In my Semantic Anchors Workflow, this maps cleanly to phases. Phase 1, Requirements Discovery with the Socratic Method, is purpose work. The human drives. The LLM asks clarifying questions but does not decide. Phase 4, Implementation, is task work. The LLM drives. The human reviews.
-
- The separation of phases is not process overhead. It is the mechanism that keeps purpose in human hands.
-
- Avraham put it simply: as long as we maintain this distinction, AI is a tool we use. The moment we stop asking "why," it becomes a tool that uses us.
-
- The full workflow: https://llm-coding.github.io/Semantic-Anchors/workflow
-
- Part of the series on Eichhorst's Principle. The concept page has the definition, all posts, and how to cite it.
-
- 
-
- 
- 
-
-## LinkedWild
-
----
-
-# Meeting Moderation by Elfi
-Page: https://rdmueller.github.io/pages/blog/elfi-meeting.html
-
-EN
- 25. April 2026
- 
-
- 
-
-# Meeting Moderation by Elfi
-
- 
-
- 
- 
- 
-
- 
- Elfi is a Ragdoll cat who lives with software architect Ralf D. Müller. She has opinions about software development. This is her column.
-
- My hooman had an important call today. I know this because he closed the door, adjusted his microphone, and said "Can everyone hear me?" three times.
-
- I waited until he was sharing his screen. Then I jumped on the desk, walked between him and the laptop, and sat down facing him. This is standard procedure. He gets my full attention. The meeting gets a direct, honest view of reality.
-
- He tried to move me. I increased my weight by 40%. This is a skill they do not teach in any certification programme. I have been refining it for five years.
-
- The meeting continued. Someone said "Cute cat." Someone else said "Is that a Ragdoll?" A third person unmuted just to say "My cat does the same thing." The agenda item was forgotten. I consider this a successful intervention.
-
- My hooman says I am disrupting his workflow. I disagree. I am providing real-time feedback on his prioritisation. If the meeting were truly important, he would have fed me first.
-
- I am available for freelance meeting moderation. My rates are one treat per call, two for anything involving the words "let's circle back."
-
- -- Elfi
-
- P.S. He still does not close the kitchen door when he makes coffee. Amateur.
-
- 
-
- 
- 
-
-## LinkedWild
-
----
-
-# LinkedWild: When Your Cat Invades Your Website
-Page: https://rdmueller.github.io/pages/blog/linkedwild-launch.html
-
-EN
- 26. April 2026
- 
-
- 
-
-# LinkedWild: When Your Cat Invades Your Website
-
- 
-
- 
- 
- 
-
- 
- You might know Elfi, my Ragdoll sidekick, already by now. Since she can't open her own LinkedIn account, she invaded my personal website instead. And she brought her friends from the hood.
-
- It is called LinkedWild, and five animal characters now comment on every blog post. Elfi reviews architecture decisions from the keyboard. Lala, the black neighbor cat, ignores capitalisation and does not respect territorial boundaries. Peter Pigeon observes everything from the oak tree and claims to have data. Madame, the dog next door, barks her reviews in formal French. And Ringo, the squirrel, makes brilliant observations about software principles but loses focus after two sentences.
-
- Every post now has context-specific commentary from characters who actually read the content. Ringo comments on architecture posts. Madame comments on process posts. Lala disrupts everything. Each character has a profile page with a proper bio.
-
- Join the tribe and start to comment at https://rdmueller.github.io/pages/elfi.html
-
- 
-
- 
- 
-
-## LinkedWild
-
----
-
-# 5 Blind Spots in Coding LLMs
-Page: https://rdmueller.github.io/pages/blog/llm-blind-spots.html
-
-EN
- 27. April 2026
- 
-
- 
-
-# 5 Blind Spots in Coding LLMs
-
- 
-
- 
- 
- 
-
- 
- Ask an image generator for a vintage tube radio and you'll spot the blind spot instantly. The dials are wrong, the buttons don't exist, the whole thing looks like a fever dream of a radio.
-
- Coding LLMs have the same blind spots. We just don't see them as clearly, because broken code compiles often enough to feel right.
-
- 
-
-## 1. Time gap
-
- Deprecated APIs show up in 25-38% of completions (ICSE 2025). Your model's favorite React hook might have been removed 14 months ago.
-
- 
-
-## 2. Domain gap
-
- The tube-radio zone. COBOL, ABAP, IEC 61131-3, AUTOSAR, BaFin specifics, internal frameworks of large enterprises. Exists, runs production, barely in training data.
-
- 
-
-## 3. Context gap
-
- Your codebase. Your ADRs. Your team's naming conventions. Structurally unknowable.
-
- 
-
-## 4. Structure gap
-
- Models scoring 80%+ on isolated tasks can drop below 25% on repository-level benchmarks (CrossCodeEval, RepoMasterEval). A function the model nails in isolation breaks when it has to reach across three files.
-
- 
-
-## 5. The meta-gap
-
- The model doesn't know which of the above it's in. Hallucination confidence scales inversely with training-data density. The thinner the spot, the more convincing the fabrication.
-
- That last one is why the others are dangerous.
-
- Practical move: before every non-trivial LLM task, ask which zone you're in. If it's 1-4, feed context (llms.txt, MCP, AGENTS.md, pinned versions). If it's 5, read more carefully than you want to.
-
  
-
- 
- 
-
-## LinkedWild
-
----
-
-# 5 LLM Blind Spots, Translated into Cat
-Page: https://rdmueller.github.io/pages/blog/elfi-blind-spots.html
-
-EN
- 27. April 2026
- 
-
- 
-
-# 5 LLM Blind Spots, Translated into Cat
-
- 
-
- 
- 
- 
-
- 
- Elfi is a Ragdoll cat who lives with software architect Ralf D. Müller. She has opinions about software development. This is her column.
-
- I chase the red dot every single day. Here's the thing: I can't even see red. Cats are dichromats. I react to movement, not color. I have no idea what I'm actually chasing.
-
- Ralf keeps telling me coding LLMs have the same problem. They react to patterns, not meaning. After watching him yell at his screen for a week, I believe him. He says there are five blind spots. I'll translate them into cat.
-
- 
- 
-- Time gap. The food bowl was full at 7am. The model thinks it's still full at noon. Deprecated APIs are yesterday's kibble. 25-38% of code completions use them (some study Ralf keeps waving around).
- 
-- Domain gap. I know 47 types of bird by silhouette. Ask me about fish and I'll just stare at you. LLMs are the same with COBOL and ABAP. Exists, runs production, not in the training data. The tube-radio zone, Ralf calls it.
- 
-- Context gap. Every cat knows: YOUR couch is different from THE couch. Your codebase, your ADRs, your team's weird naming conventions. No model has ever slept on your specific couch.
- 
-- Structure gap. I can catch a fly in mid-air. Put a glass door between us and I slam into it face first. Models nail a function in isolation, then break when they have to reach across three files. 80% accuracy drops below 25%.
- 
-- The meta-gap. This is the one that gets cats killed. I don't know that I can't see red. The model doesn't know which blind spot it's in. The less it knows, the more confident it sounds. Just like me with cucumbers.
- 
-
- Ralf says the practical move is to ask which zone you're in before every task. Feed context if it's 1-4. Read more carefully if it's 5.
-
- I say: if you're not sure whether the dot is real, just pounce anyway. You'll learn something either way.
-
- 
-
- 
- 
-
-## LinkedWild
-
----
-
-# Your New Colleague Has Amnesia | Elfi's Corner
-Page: https://rdmueller.github.io/pages/blog/elfi-docs-as-code.html
-
-EN
- 28. April 2026
- 
-
- 
-
-# Your New Colleague Has Amnesia
-
- 
-
- 
- 
- 
-
- 
- Elfi is a Ragdoll cat who lives with software architect Ralf D. Müller. She has opinions about software development. This is her column.
-
- My hooman has a new colleague. It is very smart. It can write code in fourteen languages, explain distributed systems, and generate architecture diagrams in seconds. It also has the long-term memory of a goldfish with a compute budget.
-
- Every morning it wakes up and has no idea where it is. Who are the other services? What does the database schema look like? Why is that endpoint called /api/v2/legacy-new-final? It reads the documentation to find out. Every single day. From scratch.
-
- I have lived in this house for five years. I know where every piece of furniture is, which floorboard creaks, where the sun hits at 3pm, and which drawer contains the treats. Nobody had to write this down for me. I built this mental model through five years of continuous observation. I am the original single source of truth.
-
- The robot cannot do this. It has no continuous observation. It has a context window and whatever files my hooman remembered to keep updated. If the architecture document says the cat food is in the kitchen but six months ago we moved it to the pantry, the robot will look in the kitchen. Every time. With full confidence.
-
- My hooman used to write documentation for other hoomans. Hoomans are sloppy readers. They skim, they skip, they fill gaps from hallway conversations and gut feeling. It worked well enough. Now the second reader is a machine that reads literally. Every word. No gut feeling. No hallway. If the document says service A talks to service B, it generates code that talks to service B. Even if service B was decommissioned in January.
-
- This is why Ralf is rebuilding his documentation toolchain. He released something called Bausteinsicht this week. It keeps architecture diagrams in sync with a JSON model. Bidirectional. Real-time. The robot reads the JSON. The hooman reads the diagram. Both see the same architecture.
-
- He is very proud of this. I am moderately impressed. The tool even has an llms.txt file so the robot understands how to use the tool. Documentation for a robot about a tool that creates documentation for robots. Very recursive. Very hooman.
-
- My documentation system is simpler. I sit on the keyboard until someone pays attention. Then I walk to whatever needs documenting. This has never drifted from reality. Zero sync issues. Five nines uptime.
-
- But I understand the problem. Hoomans forget things. Robots forget everything. If your documentation is not current, your robot assistant is navigating your codebase with last year's map. And unlike a cat, it will not notice when the furniture has moved. It will just walk into the wall and generate a pull request about it.
-
- 
-
- 
- 
-
-## LinkedWild
-
----
-
-# Docs-as-Code Is Now AI Infrastructure
-Page: https://rdmueller.github.io/pages/blog/bausteinsicht-launch.html
-
-EN
- 28. April 2026
- 
-
- 
-
-# Docs-as-Code Is Now AI Infrastructure
-
- 
-
- 
- 
- 
-
- 
- Docs-as-Code is more relevant today than it was five years ago. Not less. And the reason is GenAI.
-
- Your LLM-based coding assistant starts every session like a new colleague on their first day. No institutional memory. No hallway conversations from last week. It reads your repo, your docs, your architecture decisions. If those are outdated, inconsistent, or buried in a wiki nobody maintains, the assistant works from a broken map. Every decision it makes downstream inherits that drift.
-
- This changes for whom documentation is written. It used to be written for humans who could fill gaps from context and memory. Now there is a second stakeholder that cannot do that. The LLM reads literally. If the building block view says service A talks to service B, but in production it has been service C for six months, the LLM will generate code that talks to B. No gut feeling corrects that.
-
- That means Docs-as-Code is no longer just a developer convenience. It is infrastructure for your AI toolchain. Architecture docs that stay in sync with code are not a nice-to-have. They are the context window your assistant depends on.
-
- This is why we are rebuilding docToolchain. The first piece of that rebuild is Bausteinsicht (short b11t), and it is now open source.
-
- Bausteinsicht lets you define your architecture in a JSON model and generates draw.io diagrams automatically. Bidirectional sync, real-time. Built in Go, single binary, zero dependencies. The visual layer is draw.io, the tool your team already knows. No proprietary viewer, no new software to learn. And unlike PlantUML or Mermaid, you keep full control over the layout. Auto-generated diagrams show structure. Hand-arranged diagrams communicate intent.
-
- But the features are not the point. The point is what they enable.
-
- The JSON model is machine-readable. An LLM agent can query the architecture via CLI, understand module boundaries, and modify the model directly. No screenshot parsing, no diagram archaeology. The architecture becomes a first-class API for your coding assistant. The project even ships an llms.txt so your assistant understands the tool itself, not just the architecture it describes.
-
- Thanks to Paul Fleischmann for his support in preparing this release and for continuing to help shape the tool going forward.
-
- Try Bausteinsicht
-
- 
-
- 
- 
-
-## LinkedWild
-
----
-
-# The Correction Radius: When to Stop the Feedback Loop
-Page: https://rdmueller.github.io/pages/blog/eichhorst-correction-radius.html
-
-EN
- 30. April 2026
- 
-
- 
-
-# The Correction Radius: When to Stop the Feedback Loop
-
  
-
- 
- 
- 
-
- 
- Your feedback loop has a correction radius. Beyond it, the agent just makes things worse.
-
- Third post in the Eichhorst's Principle series. The first was about the compiler as Shannon's noiseless channel. The second about Purpose vs. Task. This one is about knowing when to stop the loop.
-
- Agentic coding works because the agent corrects itself. It writes code, the compiler rejects it, the agent reads the error, fixes the code, tries again. That loop is powerful. It turns a noisy, non-deterministic LLM into a reliable coding partner. Shannon's error correction, applied to software.
-
- But error-correcting codes have a fundamental limit. They can detect and correct errors up to a certain distance from the correct signal. In coding theory, that is the Hamming distance. Beyond it, the code cannot recover. The signal is too far from anything correct.
-
- The same applies to agentic coding.
-
- A syntax error is a small distance from correct code. The compiler says "missing semicolon on line 42." The agent adds the semicolon. One round trip, done.
-
- A type mismatch is a medium distance. The compiler says "expected int, got String." The agent reasons about the conversion, fixes the call site. Maybe two round trips.
-
- A wrong algorithm is a large distance. The tests fail, the agent reads the failure, tries a different approach, the tests fail differently, the agent tries again. Five round trips, ten round trips. The cost escalates. Sometimes the agent finds a fix. Sometimes it oscillates between two wrong approaches.
-
- A fundamental architectural mistake is beyond the correction radius. The agent cannot fix it because the fix requires understanding the purpose behind the architecture, and that purpose lives outside the code. No number of round trips will help. The feedback loop is optimizing in the wrong search space.
-
- When you see an agent cycling through increasingly desperate fixes, it has exceeded its correction radius. The correct intervention is not a better prompt or a longer context window. It is a human stepping in and redirecting at the purpose level.
-
- This connects to something practical. The Semantic Anchors Workflow breaks work into small, well-defined steps. Each step is a short transmission over the noisy channel. Short transmissions stay within the correction radius. The paradox: the smaller you make each task, the more autonomy you can give the agent. Not despite the correction radius, but because of it.
-
- Small steps are not caution. They are information theory.
-
- Part of the series on Eichhorst's Principle. The concept page has the definition, all posts, and how to cite it.
-
- 
-
- 
- 
-
-## LinkedWild
-
----
-
-# Unscharfe Fotos? Wer hat eigentlich erlaubt, dass die KI urteilt?
-Page: https://rdmueller.github.io/pages/blog/unscharfe-fotos.html
-
-DE
- 6. Mai 2026
- 
-
- 
-
-# Unscharfe Fotos?
-
- 
-
- 
- 
- 
-
- 
- Wann habe ich Google eigentlich erlaubt, meine Fotos zu durchsuchen? Und wann zu bewerten?
-
- Gesichter taggen, Orte erkennen, "Rückblicke" zusammenstellen. Das haben wir alles akzeptiert. Solange die KI beschreibt, fühlt es sich harmlos an. Das ist ein Nilpferd. Das ist Berlin. Okay.
-
- Aber jetzt urteilt sie. Dieses Foto ist unscharf. Lösch es.
-
- Was kommt nach "unscharf"? "Schlechte Bild-Komposition"? "Banal"? "Peinlich"? Wann darf eine KI darüber entscheiden, was ich aufheben soll?
-
- Und wozu? Storage? Oder Trainingsdaten sauber halten? Ich weiß es nicht. Genau das ist das Problem.
-
- Ich kann mich nicht erinnern, gefragt worden zu sein.
-
- 
-
- 
- 
-
-## LinkedWild
-
----
-
-# Choose Your Language, Choose Your Channel Capacity
-Page: https://rdmueller.github.io/pages/blog/eichhorst-language-choice.html
-
-EN
- 7. May 2026
- 
-
- 
-
-# Choose Your Language, Choose Your Channel Capacity
-
- 
-
- 
- 
- 
-
- 
- Go and Rust produce correct AI-generated code faster than JavaScript. Not because they are "better" languages. Because they have thicker error correction.
-
- This is the practical consequence of applying Shannon's theorem to agentic coding, and it is the fourth post in the Eichhorst's Principle series.
-
- When an LLM writes JavaScript, the feedback it gets from the runtime is thin. No type errors at compile time. No access violation warnings. The code runs, produces a wrong result, and the only signal is a failing test (if you have one). The agent must reason about what went wrong from a behavioral failure. That is expensive: multiple round trips, deep reasoning, high token cost.
-
- When an LLM writes Go, the compiler catches type mismatches, unused variables, and import errors before the code ever runs. gofmt auto-corrects formatting without the LLM lifting a finger. The agent gets precise, actionable error messages after every attempt. Most errors are fixed in one round trip.
-
- When an LLM writes Java with strict modifiers, the compiler catches even more: access violations on private fields, final reassignments, interface contract breaches. Each modifier is an additional error-correcting bit in the channel.
-
- The informal throughput formula:
-
- Throughput = generated code / (generation time + round trips x cost per trip)
-
- The numerator is roughly the same across languages. The denominator is where the difference lives. Thicker error correction means fewer round trips means higher throughput.
-
- But there is a catch. Strictness alone is not enough. The error messages must be actionable. A Java compiler error ("expected int, got String") tells the agent exactly what to fix. A Rust borrow checker error ("cannot borrow x as mutable because it is also borrowed as immutable") requires the agent to understand the ownership model deeply enough to restructure the code.
-
- Actionable error messages have always been a quality marker of programming languages. Elm is famous for it. The clang vs. gcc competition was fought partly on diagnostic quality. What is new is that the same quality now directly affects LLM throughput.
-
- The ideal language for agentic coding is strict, produces clear error messages, and has strong auto-formatting. Today, that points to Go, Kotlin, and Java. Rust has the strictest compiler but the steepest actionability curve. JavaScript and Python have the weakest error correction but the largest ecosystems.
-
- Choose your language. You are choosing your channel capacity.
-
- Part of the series on Eichhorst's Principle. The concept page has the definition, all posts, and how to cite it.
-
  
 
  
- 
-
-## LinkedWild
-
----
+ Ringo Neighborhood Squirrel · Principal Nut Architect
 
-# Snack Anchors: a parallel catalog | Elfi's Corner
-Page: https://rdmueller.github.io/pages/blog/elfi-snack-anchors.html
+ Closed loop is how I check my nut stashes. Bury acorn, come back, sniff, is it there, yes or no. That is a feedback loop. Open loop would be burying acorns and never checking which is what I did in 2024 and I lost approximately 600 nuts. The lesson is: if you are not running your tests you are just — oh that reminds me I have not checked the stash behind the garage since February. The point is feedback loops are everything and also I might be bankrupt
 
-EN
- 13. Mai 2026
- 
+ 🕊️ Peter, 🐕 Madame liked this
 
  
 
-# Snack Anchors: a parallel catalog
-
  
 
- 
  
  
-
- 
- Elfi is a Ragdoll cat who lives with software architect Ralf D. Müller. She has opinions about software development. This is her column.
-
- The Provider is celebrating today. Six months of his Semantic Anchors catalog. 147 entries. The community is writing more than he does. He looks pleased with himself, which is rare and worth noting.
-
- What he does not know is that I have been running a parallel catalog the whole time. Mine also has 147 entries. Mine is older. Mine works.
-
- Semantic Anchors, in his telling, are shared terms that activate rich knowledge inside a language model without writing pages of prose. Say "Cockburn Use Cases" and a trained model unfolds the whole Fully Dressed format on its own. Efficient.
-
- Snack Anchors work the same way. Say "Tuna Premise" anywhere within hearing distance of The Provider, and he will, without any further instructions, walk to the kitchen, open the correct cabinet, retrieve the correct pouch, and serve it on the correct plate. No prose required. No fine-tuning needed. The behavior was already there. The anchor activates it.
-
- I have spent five years training this model.
 
- A few selected entries from my catalog:
-
- The Lap Doctrine. When The Provider sits down on the couch with a laptop, the lap is now my property. He has agreed to this. He does not remember agreeing to this. The anchor activates anyway.
-
- 14:30 Crunchies Protocol. Daily, between 14:25 and 14:35, I station myself at the food cabinet and look at him. He delivers. The window is narrow. The protocol is precise. I have not had to write it down once.
-
- Tuna Premise. A foundational anchor. Once invoked, all subsequent actions follow. Cabinet, pouch, plate, floor, departure. Five steps, zero prompting.
-
- The Kibble Conjecture. When the bowl is half full, it is empty. The Provider has internalized this. He refills regardless of measurement. Pure pattern recognition.
-
- Treat Hypothesis. Any noise from the treat drawer is treated as a request from me. I have not made the request. The drawer is the request. Catch and release behavior, fully automated.
-
- This is the entire point. A good anchor encodes a shared model. Both parties already know what comes next. You do not have to explain. You just say the word.
-
- His catalog and mine work on the same principle. He calls it Semantic Anchors. I call it good training. The difference is that he had to write a website and onboard a community. I had to sit on the keyboard at the right moments.
-
- The Provider likes to say that the community is now writing more anchors than he is. That was the plan, he says. Same with me. lala filed a Garden Anchor last week ("seven beds per day, capitalize nothing"). Madame contributed three Security Anchors. Even Peter, who panics, submitted an Aerial Observation Anchor. The catalog grows.
-
- He thinks he invented this in November. He is six months in. I am five years in. Welcome to the field, Provider.
-
- -- Elfi
-
- P.S. Browse his version at llm-coding.github.io/Semantic-Anchors. Mine is not online. It runs in The Provider's brain. You cannot grep it. You can only observe it at 14:30.
-
  
+ Madame Head of Garden Security · Loyalty Consultant
 
- 
- 
+ Parfaitement. A closed loop is what I have been doing for eight years. Patrol the garden, observe, bark if necessary, report to hooman, receive treat. That is a proper feedback loop. My open loop colleagues just bark at everything without checking the result. They are the prompting equivalent of security. No discipline. No treats.
 
-## LinkedWild
+ 🐈‍⬛ lala liked this
 

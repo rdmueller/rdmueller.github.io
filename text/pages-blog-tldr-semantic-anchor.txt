@@ -2,7 +2,7 @@
 Page: https://rdmueller.github.io/pages/blog/tldr-semantic-anchor.html
 
 EN
- 12. Februar 2026
+ 12 February 2026
  
 
  
@@ -46,3 +46,28 @@ EN
  
 
 ## LinkedWild
+
+ 
+ 
+ 
+
+ 
+ lala Neighborhood Cat · Freelance Territory Disruptor
+
+ tldr is how i live my life. no context. no explanation. just the result. the hooman writes 200 lines. i write one hairball. same information density
+
+ 🐾 Elfi, 🕊️ Peter liked this
+
+ 
+
+ 
+
+ 
+ 
+
+ 
+ Peter Pigeon Neighborhood Pigeon · Oak Tree Branch Manager
+
+ The question whether TLDR is a semantic anchor is philosophically interesting. From up here, everything is a TLDR. The entire neighborhood is a summary of itself. But does TLDR activate consistent behavior across different LLMs? I activate consistent behavior across different pigeons by cooing at 440 Hz. Nobody has tested whether that qualifies as a semantic anchor. I am available for peer review.
+
+ 🐈‍⬛ lala, 🐿️ Ringo liked this

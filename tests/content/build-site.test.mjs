@@ -120,7 +120,9 @@ test('#250 AC: the built site holds every file of the site; only generated pages
     const { generated, copied } = await build(REPO, out)
     const posts = loadPosts(REPO).map(({ post }) => `pages/blog/${post.slug}.html`)
     assert.ok(posts.includes('pages/blog/genai-guide.html'))
-    assert.equal(generated, posts.length + 2) // the posts, the blog index and the feed
+    // The posts, the blog index and the feed; then what follows from the pages: sitemap, home page, text versions.
+    const texts = listFiles(REPO).filter((file) => file.startsWith('text/')).length
+    assert.equal(generated, posts.length + 2 + 2 + texts)
     const expected = listFiles(REPO).filter((file) => !NOT_SERVED.has(file))
     assert.deepEqual(listFiles(out), expected) // every other URL of the site still resolves
     assert.equal(copied, expected.length - generated)
@@ -180,7 +182,7 @@ function tempRepo(record = {}) {
     tags: ['GenAI'], image: 'images/photo.png', imageAlt: 'A photo', series: 'ralf', ...record,
   })
   write('content/posts/a.html', '            <div class="article-content">\n                <p>Body.</p>\n            </div>\n')
-  write('index.html', '<p>home</p>')
+  write('index.html', '<html><head><title>Home</title></head><body><main>\n  <!-- talkitover:start -->\n  <!-- talkitover:end -->\n</main></body></html>\n')
   return { repo, write, remove: () => fs.rmSync(repo, { recursive: true, force: true }) }
 }
 
@@ -189,8 +191,9 @@ test('#250: --check fails on a stale or missing page, --sync repairs it, and the
   const silenced = [console.log, console.error]
   console.log = console.error = () => {}
   try {
-    assert.deepEqual((await stalePages(repo)).map((page) => page.file), ['pages/blog/a.html', 'pages/blog.html', 'pages/blog/feed.xml'])
-    await assert.rejects(main(['--check'], repo), /3 generated page\(s\) stale/)
+    assert.deepEqual((await stalePages(repo)).map((page) => page.file), ['pages/blog/a.html', 'pages/blog.html', 'pages/blog/feed.xml',
+      'sitemap.xml', 'text/index.txt', 'text/pages-blog.txt', 'text/pages-blog-a.txt', 'index.html'])
+    await assert.rejects(main(['--check'], repo), /8 generated page\(s\) stale/)
     await main(['--sync'], repo)
     await main(['--check'], repo)
     const html = fs.readFileSync(path.join(repo, 'pages/blog/a.html'), 'utf-8')

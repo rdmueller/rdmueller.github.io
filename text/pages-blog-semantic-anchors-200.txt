@@ -2,7 +2,7 @@
 Page: https://rdmueller.github.io/pages/blog/semantic-anchors-200.html
 
 EN
- 25. September 2026
+ 25 September 2026
  
 
  
@@ -31,10 +31,3 @@ EN
  Thanks to Philipp Just, @xamurej, Simon Thum and Roland Weisleder for the proposals.
 
  https://llm-coding.github.io/Semantic-Anchors/
-
- 
-
- 
- 
-
-## LinkedWild

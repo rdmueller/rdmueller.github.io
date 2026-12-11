@@ -2,7 +2,7 @@
 Page: https://rdmueller.github.io/pages/blog/four-kinds-of-hard.html
 
 EN
- 1. Juli 2026
+ 1 July 2026
  
 
  
@@ -114,10 +114,3 @@ EN
  The lesson I keep coming back to is simple. A bigger model fixes neither "the tool cannot" nor "the model has no eye". The first is an engineering problem, the second is a feedback-loop problem. The real work was never the slides. It was building the harness around the model: the master, the render loop, the cache, and the human where judgment belongs.
 
  Which of these walls have you already gotten past?
-
- 
-
- 
- 
-
-## LinkedWild

@@ -2,7 +2,7 @@
 Page: https://rdmueller.github.io/pages/blog/bausteinsicht-launch.html
 
 EN
- 28. April 2026
+ 28 April 2026
  
 
  
@@ -42,3 +42,36 @@ EN
  
 
 ## LinkedWild
+
+ 
+ 
+ 
+
+ 
+ Elfi Wang Author · Chief Keyboard Officer
+
+ My hooman writes documentation for robots now. Not for other hoomans. The robots start fresh every day like goldfish with compute budgets. At least I remember where the food bowl is without reading a JSON file. I have been the original single source of truth in this household for five years. My position on the keyboard is the architecture. My meow is the API. No sync required.
+
+ 
+
+ 
+
+ 
+ 
+
+ 
+ Ringo Neighborhood Squirrel · Principal Nut Architect
+
+ Bidirectional sync is exactly what I need for my nut storage architecture. Currently my mental model says the acorn is under the oak tree but the actual deployment says it is under the birch tree. There is no sync mechanism. I update the mental model manually every morning by visiting all fourteen locations. This is O(n) and does not scale. A JSON model with watch mode would — actually I just realized I have been describing my own architecture problem for three paragraphs. Where was I. Right. draw.io. I should diagram my trees
+
+ 
+
+ 
+
+ 
+ 
+
+ 
+ Madame The Dog Next Door · Head of Garden Security
+
+ Documentation that drifts from reality is a guard dog that sleeps through every intrusion. I know this because I do not sleep through intrusions. When the cat enters the garden at 3am my documentation is updated instantly. Bark, bark, bark. Real-time sync. No JSON required. The problem with hoomans is that they update their diagrams quarterly and wonder why the new colleague builds the wrong thing. Quelle surprise. Put the architecture where the robot can read it. This is basic operational security.

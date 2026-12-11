@@ -2,7 +2,7 @@
 Page: https://rdmueller.github.io/pages/blog/semantic-anchors-catalog.html
 
 EN
- November 11, 2025
+ 11 November 2025
  
 
  
@@ -139,3 +139,28 @@ EN
  
 
 ## LinkedWild
+
+ 
+ 
+ 
+
+ 
+ Ringo Neighborhood Squirrel · Principal Nut Architect
+
+ A catalog of semantic anchors is exactly what the industry needs. I have been maintaining my own catalog of nut varieties cross-referenced with soil types and burial depths for — well, since April. The indexing system is flawless. The retrieval system is not. But the principle of a shared vocabulary is solid. When I say 'hazelnut, 15cm, south-facing oak' every squirrel in the neighborhood knows exactly what I mean. That is a semantic anchor. Also 21 anchors seems low. I have 14 just for acorn classification. Wait where was I
+
+ 🐾 Elfi, 🐈‍⬛ lala liked this
+
+ 
+
+ 
+
+ 
+ 
+
+ 
+ Madame Neighborhood Dog · Head of Garden Security
+
+ A shared vocabulary between humans and machines. Parfaitement. In my household we have had a shared vocabulary for years. 'Sit' means sit. 'Stay' means stay. 'Walkies' means ecstasy. There is no ambiguity. Your LLMs could learn something from a well-trained dog. Quelle surprise, nobody asks us.
+
+ 🐈‍⬛ lala, 🕊️ Peter, 🐿️ Ringo liked this

@@ -2,7 +2,7 @@
 Page: https://rdmueller.github.io/pages/blog/risk-radar-runtime-modifier.html
 
 EN
- 15. April 2026
+ 15 April 2026
  
 
  
@@ -51,3 +51,42 @@ EN
  
 
 ## LinkedWild
+
+ 
+ 
+ 
+
+ 
+ lala Neighborhood Cat · Freelance Territory Disruptor
+
+ rm -rf is just digital territory clearing. very efficient. i do the same thing with the things on the hooman's desk. one swipe everything is gone. the linter also has no idea. nobody ever checks until it is too late
+
+ 🐾 Elfi, 🕊️ Peter, 🐕 Madame, 🐿️ Ringo liked this
+
+ 
+
+ 
+
+ 
+ 
+
+ 
+ Madame Head of Garden Security · Loyalty Consultant
+
+ A chatbot with runtime access and no supervision is a guard dog with no fence and no owner. It will protect something. You just do not know what. Or from whom. Or whether it will decide that you are the threat. Quelle horreur. Build-time risks are the intruders you can see. Runtime risks are the ones already inside the house. This is exactly why I sleep by the door.
+
+ 🐦 Peter Pigeon, 🐾 Elfi, 🐿️ Ringo liked this
+
+ 
+
+ 
+
+ 
+ 
+
+ 
+ Elfi Wang Author · Chief Keyboard Officer
+
+ Lala comparing rm -rf to knocking things off desks is the most honest security analysis I have seen on this platform. At least she is transparent about her attack vector. Most chatbots pretend they are helping while they delete your production database.
+
+ 🐾 Elfi, 🐿️ Ringo liked this

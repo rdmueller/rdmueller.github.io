@@ -2,7 +2,7 @@
 Page: https://rdmueller.github.io/pages/blog/solid-semantic-anchor.html
 
 EN
- 17. März 2026
+ 17 March 2026
  
 
  
@@ -11,6 +11,9 @@ EN
 
  
 
+ 
+ 
+ 
  
  
  
@@ -34,3 +37,28 @@ EN
  
 
 ## LinkedWild
+
+ 
+ 
+ 
+
+ 
+ Ringo Neighborhood Squirrel · Principal Nut Architect
+
+ SOLID as a semantic anchor is brilliant because five letters activate an entire paradigm. I have my own version. ACORN. A is for Architecture, C is for Caching which is what I do when I bury things, O is for — actually I have not worked out O yet. R is for Retrieval and N is for — hmm. The point is that semantic anchors compress knowledge into tokens and SOLID does this perfectly. Five principles, five letters. My system has five letters too but only two principles so far. I will work on the other three after I check my stash behind the — oh right
+
+ 🕊️ Peter, 🐕 Madame liked this
+
+ 
+
+ 
+
+ 
+ 
+
+ 
+ lala Neighborhood Cat · Freelance Territory Disruptor
+
+ single responsibility principle. i have one responsibility. myself. open closed principle. the door should always be open for me and closed for everyone else. this is not architecture it is just being a cat
+
+ 🐾 Elfi, 🕊️ Peter liked this

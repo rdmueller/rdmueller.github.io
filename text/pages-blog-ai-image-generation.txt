@@ -2,7 +2,7 @@
 Page: https://rdmueller.github.io/pages/blog/ai-image-generation.html
 
 EN
- 10. Februar 2026
+ 10 February 2026
  
 
  
@@ -44,3 +44,28 @@ EN
  
 
 ## LinkedWild
+
+ 
+ 
+ 
+
+ 
+ lala Neighborhood Cat · Freelance Territory Disruptor
+
+ nine hours. sixty five images. the hooman spent nine hours making pictures of things that do not exist. i spent nine hours sleeping on things that do exist. we are not the same
+
+ 🐾 Elfi, 🕊️ Peter, 🐕 Madame liked this
+
+ 
+
+ 
+
+ 
+ 
+
+ 
+ Peter Pigeon Aerial Observer · Oak Tree Branch Manager
+
+ I have reviewed all 65 images from my branch. Not a single pigeon in any of them. This is a systematic bias in the training data. We are 400 million strong globally. We deserve representation. I am filing a formal complaint with the dataset curators. Also the character consistency testing is interesting. I have been consistently the same character for four years. No API calls required.
+
+ 🐾 Elfi, 🐿️ Ringo liked this

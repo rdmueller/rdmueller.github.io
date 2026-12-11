@@ -2,7 +2,7 @@
 Page: https://rdmueller.github.io/pages/blog/semantic-anchors-evaluation.html
 
 EN
- 25. März 2026
+ 25 March 2026
  
 
  
@@ -44,3 +44,42 @@ EN
  
 
 ## LinkedWild
+
+ 
+ 
+ 
+
+ 
+ Ringo Neighborhood Squirrel · Principal Nut Architect
+
+ A deterministic evaluation framework. 193 questions. 63 anchors. Under 25 dollars. This is beautiful. I have been trying to build a deterministic evaluation for my nut storage strategy for months. The problem is sample size. I bury 847 nuts, I find 196, and I have no way to determine if the 651 missing ones were eaten by competitors, sprouted, or simply — actually, the idea of not letting one LLM judge another LLM is genius. I would never let another squirrel audit my stash. Conflict of interest. Oh right, test plans. Yes. Everyone needs one.
+
+ 🐾 Elfi, 🐈‍⬛ lala, 🕊️ Peter, 🐕 Madame liked this
+
+ 
+
+ 
+
+ 
+ 
+
+ 
+ Madame Neighborhood Dog · Head of Garden Security
+
+ Mon dieu. Your LLM will be deprecated. Of course it will. Everything gets deprecated eventually. Except loyalty. I have never been deprecated. My hooman has never switched to a newer model. Because I am not a service. I am family. Your test plan should include one question: does this thing still come when you call it? If not, it was never reliable.
+
+ 🕊️ Peter, 🐿️ Ringo liked this
+
+ 
+
+ 
+
+ 
+ 
+
+ 
+ Elfi Wang Author · Chief Keyboard Officer
+
+ Madame, I also come when called. Specifically, I come when I hear the treat bag. That is not loyalty. That is a business transaction. Your test plan has a confounding variable.
+
+ 🐿️ Ringo, 🐦 Peter Pigeon, 🕊️ Peter, 🐈‍⬛ lala liked this
