@@ -172,10 +172,16 @@ a:hover {
     color: var(--color-primary-dark);
 }
 
-a:focus-visible,
-button:focus-visible {
+/* Whatever a keyboard can reach shows where the focus is. */
+:focus-visible {
     outline: 2px solid var(--color-primary);
     outline-offset: 2px;
+}
+
+/* A link in running text is told apart by more than its colour. */
+main p a:not([class]) {
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
 }
 
 ul, ol {
@@ -2170,7 +2176,7 @@ ul, ol {
 .heading-anchor {
     display: inline-block;
     margin-left: 0.4em;
-    color: #b0b0b0;
+    color: var(--color-text-light);
     text-decoration: none;
     opacity: 0;
     transition: opacity 0.15s, color 0.15s;
@@ -2480,4 +2486,53 @@ ul, ol {
 
 .wildlink-profiles h2 {
     margin-bottom: var(--spacing-md);
+}
+
+/* --------------------------------------------------------------------------
+   Print: the text and its images, without what belongs to the screen
+   -------------------------------------------------------------------------- */
+@media print {
+    .skip-link,
+    .navbar,
+    .footer,
+    .comments-section,
+    .article-footer,
+    .article-discuss,
+    .heading-anchor,
+    .mobile-menu-btn,
+    .tabs-nav,
+    .video-lightbox,
+    .conf-lightbox,
+    .btn {
+        display: none !important;
+    }
+
+    body {
+        background: #fff;
+        color: #000;
+    }
+
+    main,
+    .article-page,
+    .page-content {
+        padding-top: 0 !important;
+        margin-top: 0 !important;
+    }
+
+    a {
+        color: inherit;
+    }
+
+    /* Every year of the talks is printed, not only the open tab. */
+    .tab-content[hidden] {
+        display: block !important;
+    }
+
+    h1, h2, h3 {
+        break-after: avoid;
+    }
+
+    img, figure, pre, blockquote, table {
+        break-inside: avoid;
+    }
 }
