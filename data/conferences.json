@@ -318,5 +318,16 @@
     "url": "https://www.infodays.de/sa",
     "location": "Online",
     "inverted": false
+  },
+  {
+    "id": "masters-of-data-bi-ai",
+    "name": "Masters of Data, BI & AI",
+    "aliases": [
+      "Masters of Data, BI & AI"
+    ],
+    "logo": "images/conferences/masters-of-data-bi-ai.jpg",
+    "url": "https://www.youtube.com/@RockyKhanPodcast",
+    "location": "Online",
+    "inverted": false
   }
 ]
