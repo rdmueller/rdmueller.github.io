@@ -7,7 +7,7 @@ export const AUTHOR = 'Ralf D. Müller'
 /** The menu as a page or the menu file carries it. */
 export const NAV = /<ul class="nav-links">[\s\S]*?<\/ul>/
 
-const ENTRY = /<a ([^>]*?) data-en="([^"]*)"([^>]*)>([^<]*)<\/a>/g
+const ENTRY = /<a\s+([^>]*?)\s+data-en="([^"]*)"([^>]*)>([^<]*)<\/a>/g
 
 /**
  * The menu of the site for a page at `root`, the entry `activeLabel` (its German label) marked,
@@ -20,8 +20,8 @@ export function renderNav(snippet, root, activeLabel, lang = 'de') {
   const marked = list.replace(`>${activeLabel}</a>`, ` class="active">${activeLabel}</a>`)
   if (activeLabel && marked === list) throw new Error(`the menu has no entry "${activeLabel}"`)
   textFor(lang)
-  if ((marked.match(/<a /g) ?? []).length !== (marked.match(ENTRY) ?? []).length) {
-    throw new Error('every entry of the menu names its English label: <a href="…" data-en="…">')
+  if ((marked.match(/<a\b/g) ?? []).length !== (marked.match(ENTRY) ?? []).length) {
+    throw new Error('every entry of the menu names its English label after its address: <a href="…" data-en="…">')
   }
   return marked.replace(ENTRY, (_, before, english, after, german) => `<a ${before}${after}>${lang === 'en' ? english : german}</a>`)
 }
@@ -51,6 +51,19 @@ const TEXT = {
   // The legal pages are German and keep their German names: marked, so a screen reader pronounces them right.
   en: { menu: 'Open menu', rights: 'All rights reserved.', legal: ' lang="de"' },
 }
+/**
+ * What the frame says in one language and not in the other: the labels of the
+ * menu and the texts of menu bar and footer. For the check of the language (INV-05).
+ */
+export function frameWords(snippet) {
+  const entries = [...(NAV.exec(snippet)?.[0] ?? '').matchAll(ENTRY)]
+  const said = {
+    de: [...entries.map((entry) => entry[4]), TEXT.de.menu, TEXT.de.rights.replace(/\.$/, ''), 'Impressum', 'Datenschutz'],
+    en: [...entries.map((entry) => entry[2]), TEXT.en.menu, TEXT.en.rights.replace(/\.$/, '')],
+  }
+  return { de: said.de.filter((word) => !said.en.includes(word)), en: said.en.filter((word) => !said.de.includes(word)) }
+}
+
 function textFor(lang) {
   if (!Object.hasOwn(TEXT, lang)) throw new Error(`the frame has no texts for the language "${lang}"`)
   return TEXT[lang]

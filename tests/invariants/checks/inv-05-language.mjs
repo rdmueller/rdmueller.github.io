@@ -5,16 +5,18 @@
  * allowed there only inside an element that says so with `lang`, so a screen
  * reader pronounces it right.
  */
+import fs from 'node:fs'
+import { fileURLToPath } from 'node:url'
+import { frameWords } from '../../../scripts/site/frame.mjs'
+
+// The languages the build has a frame for; it accepts these spellings only.
 const LANGUAGES = ['de', 'en']
 
-// What the frame says, by language. Words both languages share (Trainings, Ralf's Corner) are left out.
-const FRAME_WORDS = {
-  de: ['Über mich', 'Manifest', 'Vorträge', 'Publikationen', 'Kontakt', 'Menü öffnen', 'Alle Rechte vorbehalten', 'Impressum', 'Datenschutz'],
-  en: ['About me', 'Manifesto', 'Talks', 'Publications', 'Contact', 'Open menu', 'All rights reserved', 'Legal notice', 'Privacy'],
-}
+// What the frame says, by language, from the one menu file. Words both languages share (Trainings, Ralf's Corner) are left out.
+const FRAME_WORDS = frameWords(fs.readFileSync(fileURLToPath(new URL('../../../scripts/nav-snippet.html', import.meta.url)), 'utf-8'))
 const FRAME = 'nav.navbar, footer.footer'
 
-const langOf = ($, element) => $(element).closest('[lang]').attr('lang')?.toLowerCase().split('-')[0]
+const langOf = ($, element) => $(element).closest('[lang]').attr('lang')
 
 /** The texts and labels of an element's own, without those of its children. */
 const ownTexts = ($, element) => [
@@ -30,7 +32,7 @@ export default {
   appliesTo: (page) => !page.isRedirect,
   check(page) {
     const { $ } = page
-    const lang = $('html').attr('lang')?.toLowerCase().split('-')[0]
+    const lang = $('html').attr('lang')
     if (!lang) return '<html> names no language'
     if (!LANGUAGES.includes(lang)) return `<html lang="${$('html').attr('lang')}"> is neither de nor en`
     const other = LANGUAGES.find((language) => language !== lang)
@@ -40,7 +42,7 @@ export default {
       for (const text of ownTexts($, element)) {
         for (const word of FRAME_WORDS[other]) {
           // "Manifest" is part of "Manifesto": a word counts only as a whole.
-          if (new RegExp(`(^|[^\\p{L}])${word}($|[^\\p{L}])`, 'u').test(text)) foreign.add(word)
+          if (new RegExp(`(^|[^\\p{L}])${word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}($|[^\\p{L}])`, 'iu').test(text)) foreign.add(word)
         }
       }
     })
