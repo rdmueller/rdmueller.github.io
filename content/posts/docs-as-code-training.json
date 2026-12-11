@@ -1,0 +1,14 @@
+{
+  "slug": "docs-as-code-training",
+  "title": "Documentation-as-Code Training with Socreatory",
+  "description": "Neues Docs-as-Code Training bei Socreatory: arc42, AsciiDoc, docToolchain, CI/CD-Pipelines für Dokumentation.",
+  "date": "2026-02-24",
+  "lang": "en",
+  "tags": [
+    "Documentation",
+    "Software Architecture"
+  ],
+  "image": "images/blog/linkedin/docs-as-code-training.jpg",
+  "imageAlt": "Docs-as-Code Training",
+  "series": "ralf"
+}

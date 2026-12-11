@@ -1,0 +1,14 @@
+{
+  "slug": "semantic-anchors-catalog",
+  "title": "Semantic Anchors: Speaking the Same Language as LLMs",
+  "description": "Katalog mit 21+ Semantic Anchors für Software-Architektur, Testing, Requirements, Entscheidungsfindung und Dokumentation. Open Source auf GitHub.",
+  "date": "2025-11-11",
+  "lang": "en",
+  "tags": [
+    "Semantic Anchors"
+  ],
+  "image": "images/blog/semantic-anchors-catalog.svg",
+  "imageAlt": "Semantic Anchors Catalog - 21+ Anchors for LLM Communication",
+  "linkedin": "https://www.linkedin.com/feed/update/urn:li:activity:7393922423005319169/",
+  "series": "ralf"
+}

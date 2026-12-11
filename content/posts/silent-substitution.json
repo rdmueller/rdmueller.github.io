@@ -1,0 +1,14 @@
+{
+  "slug": "silent-substitution",
+  "title": "An Anchor Delivers Only as Far as the Prior Reaches",
+  "description": "A pull request asked why our anchor still points at Cockburn instead of newer Use-Case 2.0 and 3.0. We turned it into an experiment. The result was Claude Haiku confidently printing a \"Use-Case 3.0\" document whose body was pure Cockburn from 2001. No error, no hedge. This is the failure mode no one notices.",
+  "date": "2026-06-10",
+  "lang": "en",
+  "tags": [
+    "Semantic Anchors",
+    "LLM"
+  ],
+  "image": "images/blog/linkedin/silent-substitution.png",
+  "imageAlt": "A man with grey hair and beard, wearing glasses, looks with raised eyebrow at an opened shipping box labeled 'Use-Case 3.0 (2024) — Fresh from Jacobson'. Inside the box sits a Ragdoll cat on top of a worn copy of Cockburn's 'Writing Effective Use Cases' from 2001.",
+  "series": "ralf"
+}

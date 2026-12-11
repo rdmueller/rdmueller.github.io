@@ -1,0 +1,17 @@
+{
+  "slug": "plotbot-kit",
+  "title": "Kann ein LLM aus 3D-Druckteilen ein Produkt machen?",
+  "description": "Nach rund 40 Tagen mit Claude Code gibt es einen Zwischenstand, den man anfassen kann: PlotBot, ein Zeichenroboter zum Selberbauen. Das CAD-Modell ist OpenSCAD-Code, die Firmware läuft auf einem ESP32, aus dem Handbuch wird ein Buch. Ob die Vermarktung funktioniert, entscheidet sich jetzt.",
+  "date": "2026-11-13",
+  "lang": "de",
+  "tags": [
+    "Maker",
+    "3D Printing",
+    "ESP32",
+    "Claude Code",
+    "Agentic Coding"
+  ],
+  "image": "images/blog/linkedin/plotbot-kit.png",
+  "imageAlt": "Aquarell-Illustration: Ralf sitzt an einer Werkbank und hält lächelnd ein Blatt mit einem gezeichneten Stern und einer Blume hoch. Vor ihm zeichnet ein kleiner Zeichenroboter mit zwei orange-grauen Armen und einem orangen Stift einen Stern auf Papier. Im Hintergrund stehen ein 3D-Drucker und eine Werkzeugwand.",
+  "series": "ralf"
+}

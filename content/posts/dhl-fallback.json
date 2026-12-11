@@ -1,0 +1,14 @@
+{
+  "slug": "dhl-fallback",
+  "title": "Fallbacks nach Recovery Time ordnen, nicht nach Bequemlichkeit",
+  "description": "Als Fallback gewählt wird der Laden, der samstags um 13 Uhr schließt, statt der Packstation um die Ecke. Diesen Fehler sehe ich in Architektur-Reviews oft: Die Fallback-Reihenfolge richtet sich nach der Bequemlichkeit des Aufrufers, nicht nach der Recovery Time des Empfängers.",
+  "date": "2026-10-10",
+  "lang": "de",
+  "tags": [
+    "Software Architecture",
+    "Resilience"
+  ],
+  "image": "images/blog/linkedin/dhl-fallback.png",
+  "imageAlt": "Aquarell: Ralf mit Fahrrad späht durch die Tür eines geschlossenen Schreibwarenladens, die Uhr im Schaufenster zeigt kurz nach eins, drinnen liegt ein Paket. Im Hintergrund steht eine gelbe Packstation.",
+  "series": "ralf"
+}

@@ -89,15 +89,36 @@ test('#246: a file that is no list, or no JSON, is a problem and not a crash', (
   fs.mkdirSync(path.join(dir, 'data'))
   fs.writeFileSync(path.join(dir, 'data/talks.json'), '[{"title": ')
   fs.writeFileSync(path.join(dir, 'data/conferences.json'), '[]')
+  fs.mkdirSync(path.join(dir, 'content/posts'), { recursive: true })
+  fs.writeFileSync(path.join(dir, 'content/posts/a.json'), '{"slug": ')
   const { problems } = validateRepo(dir, schemaOf)
-  assert.deepEqual(problems.map((p) => [p.file, p.entry]), [['data/talks.json', '(file)']])
+  assert.deepEqual(problems.map((p) => [p.file, p.entry]), [['data/talks.json', '(file)'], ['content/posts', '(file)']])
+  assert.match(problems[1].reason, /^a\.json: /)
+  fs.rmSync(dir, { recursive: true })
+})
+
+test('#247: the posts are one record per file, and a record is named after its slug', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'validate-'))
+  fs.mkdirSync(path.join(dir, 'data'))
+  for (const file of ['talks', 'conferences']) fs.writeFileSync(path.join(dir, `data/${file}.json`), '[]')
+  fs.mkdirSync(path.join(dir, 'content/posts'), { recursive: true })
+  const post = { slug: 'a', title: 'A', description: 'x'.repeat(60), date: '2026-01-02', lang: 'de', tags: ['A'], image: 'images/a.png', imageAlt: 'A', series: 'ralf' }
+  fs.writeFileSync(path.join(dir, 'content/posts/a.json'), JSON.stringify(post))
+  fs.writeFileSync(path.join(dir, 'content/posts/b.json'), JSON.stringify({ ...post, slug: 'c', tags: [] }))
+  fs.writeFileSync(path.join(dir, 'content/posts/CONFLICTS.md'), '# no record')
+  const { problems, entries } = validateRepo(dir, schemaOf)
+  assert.equal(entries, 2)
+  assert.deepEqual(problems.map((p) => [p.entry, p.field]), [['#2 "c"', 'tags'], ['#2 "c" (b.json)', 'slug']])
+  assert.match(problems[1].reason, /must be the file name without \.json/)
+  fs.rmSync(dir, { recursive: true })
 })
 
 test('#246: the data of the site is valid', () => {
   const { problems, entries } = validateRepo(REPO, schemaOf)
   assert.deepEqual(problems.map(format), [])
   assert.equal(entries, JSON.parse(fs.readFileSync(path.join(REPO, 'data/talks.json'), 'utf-8')).length +
-    JSON.parse(fs.readFileSync(path.join(REPO, 'data/conferences.json'), 'utf-8')).length)
+    JSON.parse(fs.readFileSync(path.join(REPO, 'data/conferences.json'), 'utf-8')).length +
+    fs.readdirSync(path.join(REPO, 'content/posts')).filter((name) => name.endsWith('.json')).length)
 })
 
 test('#246: there is one schema per entity of the model', () => {

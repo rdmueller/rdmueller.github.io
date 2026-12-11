@@ -1,0 +1,15 @@
+{
+  "slug": "handbag-part-2",
+  "title": "The handbag, part 2: now with numbers",
+  "description": "A study of more than 16,000 coding-agent sessions shows the agent picks your database, payment provider and auth. Stripe, Neon, or a homegrown module nobody chose. Write your architecture down before the agent starts.",
+  "date": "2026-10-11",
+  "lang": "en",
+  "tags": [
+    "arc42",
+    "Agentic Coding",
+    "Software Architecture"
+  ],
+  "image": "images/blog/linkedin/handbag-part-2.png",
+  "imageAlt": "One marker sketch of a tote bag, three real bags made from it: leather, jute, straw. Floating labels ask material?, handles?, hardware?, color? and database?, payments?, auth?. In the background a man ponders which one is right.",
+  "series": "ralf"
+}

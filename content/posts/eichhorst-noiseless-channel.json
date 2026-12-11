@@ -1,0 +1,15 @@
+{
+  "slug": "eichhorst-noiseless-channel",
+  "title": "Your Compiler Is Shannon's Noiseless Channel",
+  "description": "The compiler is Shannon's noiseless channel. Language modifiers like private and final are error correction for LLMs, not just human discipline.",
+  "date": "2026-04-17",
+  "lang": "en",
+  "tags": [
+    "Software Architecture",
+    "GenAI",
+    "Eichhorst's Principle"
+  ],
+  "image": "images/blog/linkedin/eichhorst-noiseless-channel.png",
+  "imageAlt": "Illustration of a compiler as Shannon's noiseless channel in agentic coding",
+  "series": "ralf"
+}

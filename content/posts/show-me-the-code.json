@@ -1,0 +1,14 @@
+{
+  "slug": "show-me-the-code",
+  "title": "Show Me the Code: Spec-Driven Development with AI",
+  "description": "Spec-Driven Development: PRD, Architektur, Tests, dann Code. Der Workflow für produktionsreife AI-generierte Software.",
+  "date": "2026-03-13",
+  "lang": "en",
+  "tags": [
+    "Software Architecture",
+    "Agentic Coding"
+  ],
+  "image": "images/blog/linkedin/show-me-the-code.png",
+  "imageAlt": "show-me-the-code",
+  "series": "ralf"
+}

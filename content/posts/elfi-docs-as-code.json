@@ -1,0 +1,15 @@
+{
+  "slug": "elfi-docs-as-code",
+  "title": "Your New Colleague Has Amnesia",
+  "description": "Elfi explains why LLM assistants need documentation: they start fresh every day like goldfish with compute budgets. Cats never had this problem.",
+  "date": "2026-04-28",
+  "lang": "en",
+  "tags": [
+    "Elfi's Corner",
+    "Docs-as-Code",
+    "GenAI"
+  ],
+  "image": "images/blog/elfi/elfi-docs-as-code.png",
+  "imageAlt": "Elfi the Ragdoll cat sitting on a desk with a perfect mental map of the house, while a robot colleague looks confused",
+  "series": "elfi"
+}

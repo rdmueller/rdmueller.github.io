@@ -1,0 +1,15 @@
+{
+  "slug": "transcription-models-compared",
+  "title": "Whisper wasn't the problem, my settings were: eight transcription models compared",
+  "description": "Eight transcription models compared, five via API and three local. Whisper's bad results came from its settings, not the model, and a two-witness pipeline with a referee keeps the workflow independent of any single vendor.",
+  "date": "2026-09-18",
+  "lang": "en",
+  "tags": [
+    "GenAI",
+    "Tooling",
+    "Software Architecture"
+  ],
+  "image": "images/blog/linkedin/transcription-models-compared.png",
+  "imageAlt": "Two microphones on a desk feeding two paper transcripts, a small referee with a whistle comparing the sheets and pointing at a highlighted word",
+  "series": "ralf"
+}

@@ -1,0 +1,14 @@
+{
+  "slug": "ide-is-dead",
+  "title": "The IDE Is Dead",
+  "description": "Die klassische IDE verliert ihre Relevanz. AI-Agenten brauchen keine GUI, sie brauchen CLI-Tools und Feedback-Loops.",
+  "date": "2026-03-10",
+  "lang": "en",
+  "tags": [
+    "Agentic Coding",
+    "Opinion"
+  ],
+  "image": "images/blog/linkedin/ide-is-dead.png",
+  "imageAlt": "ide-is-dead",
+  "series": "ralf"
+}

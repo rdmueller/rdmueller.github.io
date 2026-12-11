@@ -1,0 +1,13 @@
+{
+  "slug": "ai-image-generation",
+  "title": "9 Hours, 65 Images: What I Learned About AI Image Generation",
+  "description": "Ein Abend mit der OpenAI API: 65 Bilder generiert, Stile verglichen, Charakter-Konsistenz getestet. Was funktioniert, was nicht.",
+  "date": "2026-02-10",
+  "lang": "en",
+  "tags": [
+    "Agentic Coding"
+  ],
+  "image": "images/blog/linkedin/ai-image-generation.jpg",
+  "imageAlt": "AI Image Generation",
+  "series": "ralf"
+}

@@ -1,0 +1,14 @@
+{
+  "slug": "llm-blind-spots",
+  "title": "5 Blind Spots in Coding LLMs",
+  "description": "Deprecated APIs, domain gaps, cross-file failures, and the meta-gap. What AI-generated tube radios teach us about AI-generated code.",
+  "date": "2026-04-27",
+  "lang": "en",
+  "tags": [
+    "GenAI",
+    "LLM"
+  ],
+  "image": "images/blog/linkedin/llm-blind-spots.png",
+  "imageAlt": "AI-generated vintage tube radio with impossible dials and wrong buttons",
+  "series": "ralf"
+}

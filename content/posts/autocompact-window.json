@@ -1,0 +1,15 @@
+{
+  "slug": "autocompact-window",
+  "title": "autoCompactWindow: keep Claude Code's context lean and cheap",
+  "description": "Claude Code made the 1M context window the default, but you can set the point where it compacts yourself. The setting is called autoCompactWindow, reachable through /autocompact, and almost nobody knows about it. Why setting it well below 1M saves cost and keeps answer quality up.",
+  "date": "2026-08-16",
+  "lang": "en",
+  "tags": [
+    "Agentic Coding",
+    "LLM",
+    "GenAI"
+  ],
+  "image": "images/blog/linkedin/autocompact-window.png",
+  "imageAlt": "An illustration of a large context window being compacted down to a lean, tidy summary.",
+  "series": "ralf"
+}

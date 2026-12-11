@@ -1,0 +1,15 @@
+{
+  "slug": "plaintext-todo-format",
+  "title": "My to-do list is a text file, and my AI reads it too",
+  "description": "For years my to-do list moved into a new app every six months. Now it is a plain markdown file in git that my AI reads and writes too. Here is the TODO.md format I use, the est/30-minute/MoSCoW conventions on top of it, and the prompts to set the same thing up with your own assistant.",
+  "date": "2026-08-26",
+  "lang": "en",
+  "tags": [
+    "Agentic Coding",
+    "LLM",
+    "Productivity"
+  ],
+  "image": "images/blog/linkedin/plaintext-todo-format.png",
+  "imageAlt": "Watercolour illustration of a friendly robot assistant and a human hand pointing at the same to-do checklist; one line reads Katze füttern",
+  "series": "ralf"
+}

@@ -1,0 +1,16 @@
+{
+  "slug": "elfi-blind-spots",
+  "title": "5 LLM Blind Spots, Translated into Cat",
+  "description": "A cat translates five LLM blind spots into feline. Deprecated APIs are yesterday's kibble. And the meta-gap is the one that gets cats killed.",
+  "date": "2026-04-27",
+  "lang": "en",
+  "tags": [
+    "Elfi's Corner",
+    "GenAI",
+    "LLM",
+    "Context Engineering"
+  ],
+  "image": "images/blog/elfi/elfi-blind-spots.png",
+  "imageAlt": "5 LLM Blind Spots, Translated into Cat",
+  "series": "elfi"
+}

@@ -1,0 +1,15 @@
+{
+  "slug": "eichhorst-language-choice",
+  "title": "Choose Your Language, Choose Your Channel Capacity",
+  "description": "Go and Rust produce correct AI-generated code faster than JavaScript. Not because they are better languages, but because they have thicker error correction.",
+  "date": "2026-05-07",
+  "lang": "en",
+  "tags": [
+    "Software Architecture",
+    "GenAI",
+    "Eichhorst's Principle"
+  ],
+  "image": "images/blog/linkedin/eichhorst-language-choice.png",
+  "imageAlt": "Illustration comparing programming language strictness as channel capacity for LLM coding",
+  "series": "ralf"
+}

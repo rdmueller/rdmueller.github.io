@@ -1,0 +1,16 @@
+{
+  "slug": "bausteinsicht-launch",
+  "title": "Docs-as-Code Is Now AI Infrastructure",
+  "description": "Your LLM assistant starts every session like a new colleague on their first day. Docs-as-Code is no longer a convenience. It is infrastructure. Bausteinsicht is now open source.",
+  "date": "2026-04-28",
+  "lang": "en",
+  "tags": [
+    "docToolchain",
+    "Software Architecture",
+    "GenAI",
+    "Open Source"
+  ],
+  "image": "images/blog/linkedin/bausteinsicht-launch.png",
+  "imageAlt": "A confused robot holding an outdated city map while standing in a modern city that no longer matches, with a Ragdoll cat beside it",
+  "series": "ralf"
+}

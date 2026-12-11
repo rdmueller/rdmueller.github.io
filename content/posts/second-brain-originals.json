@@ -1,0 +1,15 @@
+{
+  "slug": "second-brain-originals",
+  "title": "Does Your Assistant Keep Your Originals?",
+  "description": "My assistant had grown its own mix of GTD, PARA, Zettelkasten and half of Karpathy's LLM Wiki. Two things were missing: a complete index and the raw/ folder that keeps the originals. A summary is lossy, and later there is nothing left to check it against.",
+  "date": "2026-11-04",
+  "lang": "en",
+  "tags": [
+    "Semantic Anchors",
+    "GenAI",
+    "Claude Code"
+  ],
+  "image": "images/blog/linkedin/second-brain-originals.jpg",
+  "imageAlt": "Watercolour illustration: a smiling robot at a desk holds a letter beside a stack of mail while envelopes dissolve into scraps of paper in the air above it. A Ragdoll cat sitting on the desk reaches up with one paw to catch them. Ralf puts an envelope into an open glass box and looks over at the cat",
+  "series": "ralf"
+}

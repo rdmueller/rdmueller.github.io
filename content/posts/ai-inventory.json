@@ -1,0 +1,13 @@
+{
+  "slug": "ai-inventory",
+  "title": "I Inventoried My Entire Apartment with AI",
+  "description": "Photo-based inventory with Claude Code: AI recognizes books, games and objects from shelf photos, including vertical spine text.",
+  "date": "2026-04-03",
+  "lang": "en",
+  "tags": [
+    "Agentic Coding"
+  ],
+  "image": "images/blog/linkedin/agents-inventory.png",
+  "imageAlt": "Ralf reaching for a book on a white bookshelf while a ragdoll cat watches from an armchair, laptop with search results on the floor",
+  "series": "ralf"
+}

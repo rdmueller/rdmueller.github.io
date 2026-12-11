@@ -1,0 +1,15 @@
+{
+  "slug": "eichhorst-correction-radius",
+  "title": "The Correction Radius: When to Stop the Feedback Loop",
+  "description": "Your feedback loop has a correction radius. Beyond it, the agent just makes things worse. Small steps are not caution, they are information theory.",
+  "date": "2026-04-30",
+  "lang": "en",
+  "tags": [
+    "Software Architecture",
+    "GenAI",
+    "Eichhorst's Principle"
+  ],
+  "image": "images/blog/linkedin/eichhorst-correction-radius.png",
+  "imageAlt": "Illustration of the correction radius concept in agentic coding feedback loops",
+  "series": "ralf"
+}

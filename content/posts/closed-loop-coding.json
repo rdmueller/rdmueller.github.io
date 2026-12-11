@@ -1,0 +1,15 @@
+{
+  "slug": "closed-loop-coding",
+  "title": "Closed Loop vs. Open Loop: Why the Feedback Loop Is Everything",
+  "description": "Prompting ist offener Regelkreis. Agentic Coding ist geschlossener Regelkreis. Bessere Tests schlagen bessere Prompts.",
+  "date": "2026-03-19",
+  "lang": "en",
+  "tags": [
+    "Software Architecture",
+    "GenAI",
+    "Eichhorst's Principle"
+  ],
+  "image": "images/blog/linkedin/closed-loop-coding.png",
+  "imageAlt": "closed-loop-coding",
+  "series": "ralf"
+}

@@ -1,0 +1,15 @@
+{
+  "slug": "pi-software-factory",
+  "title": "My software factory runs on a Raspberry Pi",
+  "description": "I write an issue in Forgejo on a Pi 5. A watcher wakes a Claude Code orchestrator, worker sessions come back with a pull request, and only I can merge to main. I haven't opened a terminal for these projects since.",
+  "date": "2026-10-15",
+  "lang": "en",
+  "tags": [
+    "Agentic Coding",
+    "Dark Factory",
+    "Tooling"
+  ],
+  "image": "images/blog/linkedin/pi-software-factory.png",
+  "imageAlt": "Small white robots run a toy factory built on top of a Raspberry Pi board. Issue cards with checkmarks ride a conveyor belt in, a robot in a hard hat directs the work, and envelopes with the Git logo come out on the other side. A Raspberry Pi mug and a notebook sit on the desk.",
+  "series": "ralf"
+}

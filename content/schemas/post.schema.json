@@ -30,7 +30,7 @@
     "description": {
       "type": "string",
       "minLength": 50,
-      "maxLength": 300,
+      "maxLength": 320,
       "description": "One source for meta description, Open Graph, JSON-LD, blog index and feed."
     },
     "date": {

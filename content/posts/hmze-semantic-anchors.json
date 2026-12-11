@@ -1,0 +1,14 @@
+{
+  "slug": "hmze-semantic-anchors",
+  "title": "Agentic Coding mit Magic Spells: Semantic Anchors",
+  "description": "Semantic Anchors sind Begriffe, die Wissensinseln in LLMs aktivieren. \"TDD London School\" ersetzt 150 Zeilen Prompt — und ist wartbar. Zu Gast beim HMZE Beyond Vibe Coding Podcast.",
+  "date": "2026-04-19",
+  "lang": "de",
+  "tags": [
+    "Semantic Anchors"
+  ],
+  "image": "images/blog/linkedin/hmze-semantic-anchors.png",
+  "imageAlt": "Semantic Anchors — Podcast HMZE Beyond Vibe Coding",
+  "linkedin": "https://www.linkedin.com/feed/update/",
+  "series": "ralf"
+}

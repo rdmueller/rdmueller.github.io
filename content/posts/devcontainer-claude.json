@@ -1,0 +1,13 @@
+{
+  "slug": "devcontainer-claude",
+  "title": "devcontainer exec claude",
+  "description": "Claude Code in einem DevContainer ausführen: Reproduzierbare, isolierte Entwicklungsumgebung für AI-Coding.",
+  "date": "2026-03-01",
+  "lang": "en",
+  "tags": [
+    "Agentic Coding"
+  ],
+  "image": "images/blog/linkedin/devcontainer-claude.jpg",
+  "imageAlt": "devcontainer-claude",
+  "series": "ralf"
+}

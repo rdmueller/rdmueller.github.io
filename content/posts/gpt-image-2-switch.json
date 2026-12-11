@@ -1,0 +1,13 @@
+{
+  "slug": "gpt-image-2-switch",
+  "title": "Same Prompt, New Image Model: Switching to gpt-image-2",
+  "description": "Same prompt, same references, same character description. The only variable was the image model. Top row gpt-image-1.5, bottom row gpt-image-2. Character consistency caught up, composition got more deliberate, and I switched the default in my image-generation skill.",
+  "date": "2026-06-10",
+  "lang": "en",
+  "tags": [
+    "GenAI"
+  ],
+  "image": "images/blog/linkedin/gpt-image-2-switch.png",
+  "imageAlt": "Two rows of three images each. Top row labeled gpt-image-1.5, bottom row labeled gpt-image-2. All six images show the same scene: a grey-haired man with glasses next to an opened shipping box labeled 'Use-Case 3.0 (2024)' with a Ragdoll cat sitting on a Cockburn book inside. The bottom row has sharper text, more consistent characters, and more deliberate composition.",
+  "series": "ralf"
+}

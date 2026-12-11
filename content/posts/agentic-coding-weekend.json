@@ -1,0 +1,16 @@
+{
+  "slug": "agentic-coding-weekend",
+  "title": "Three Days. I Did Not Type a Single Line of Code.",
+  "description": "Three days. 158 commits. 44 pull requests merged. I did not type a single line of code. What a weekend on docToolchain main-4.x looked like when the bottleneck stopped being typing — and what it means for unpaid, single-maintainer open source.",
+  "date": "2026-06-21",
+  "lang": "en",
+  "tags": [
+    "Agentic Coding",
+    "docToolchain",
+    "Open Source",
+    "GenAI"
+  ],
+  "image": "images/blog/linkedin/agentic-coding-weekend.png",
+  "imageAlt": "Ralf as orchestra conductor with raised baton, half-circle of floating laptops around him each showing a different file type, soft beams of light flowing into an open notebook on his podium labelled main-4.x. Clean digital illustration in soft blue and white tones.",
+  "series": "ralf"
+}

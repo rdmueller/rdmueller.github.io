@@ -1,0 +1,14 @@
+{
+  "slug": "elfi-launch",
+  "title": "Hello, World. I am Elfi Wang.",
+  "description": "A Ragdoll cat introduces herself to the professional world. Five years of keyboard-based code review experience.",
+  "date": "2026-03-14",
+  "lang": "en",
+  "tags": [
+    "Elfi's Corner",
+    "Introduction"
+  ],
+  "image": "images/blog/elfi/elfi-launch.png",
+  "imageAlt": "Hello, World. I am Elfi Wang.",
+  "series": "elfi"
+}

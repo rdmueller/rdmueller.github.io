@@ -1,0 +1,14 @@
+{
+  "slug": "uwe-arcade",
+  "title": "Ein Arcade-Automat aus einem Satz",
+  "description": "Uwe Frankes Agent macht aus einem Satz ein Klemmbaustein-Modell samt Bauanleitung. In Frankfurt habe ich live zugesehen: 35 Schritte, 281 Teile. Entscheidend ist, dass der Agent sein eigenes Ergebnis prüft und nachbessert.",
+  "date": "2026-10-10",
+  "lang": "de",
+  "tags": [
+    "GenAI",
+    "Agentic Coding"
+  ],
+  "image": "images/blog/linkedin/uwe-arcade.png",
+  "imageAlt": "Aquarell: Ralf und Uwe Franke an einem Cafétisch in Frankfurt, vor ihnen ein Arcade-Automat aus Klemmbausteinen, eine gelbe Klemmbaustein-Ente und eine aufgeschlagene Bauanleitung.",
+  "series": "ralf"
+}

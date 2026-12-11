@@ -1,0 +1,14 @@
+{
+  "slug": "ai-slop-button",
+  "title": "LinkedIn Shipped the Voight-Kampff Test as a Menu Item",
+  "description": "LinkedIn added a \"Seems like AI slop\" button under every post. It cannot detect AI, so it is really a boredom detector wearing an AI costume. Why that is fine for anyone who writes with AI and still means every word.",
+  "date": "2026-08-06",
+  "lang": "en",
+  "tags": [
+    "GenAI",
+    "Opinion"
+  ],
+  "image": "images/blog/linkedin/ai-slop-button.png",
+  "imageAlt": "A retro-futuristic eye-scanner reading a social feed, with a boredom-index gauge.",
+  "series": "ralf"
+}

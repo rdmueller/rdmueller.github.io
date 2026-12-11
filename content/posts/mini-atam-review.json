@@ -1,0 +1,14 @@
+{
+  "slug": "mini-atam-review",
+  "title": "Review the Review: Mini ATAM with a Coding Agent",
+  "description": "I asked my coding agent to review its own architecture against quality scenarios. It found three problems I had missed. Mini ATAM with AI.",
+  "date": "2026-03-23",
+  "lang": "en",
+  "tags": [
+    "Software Architecture",
+    "Agentic Coding"
+  ],
+  "image": "images/blog/linkedin/mini-atam-review.png",
+  "imageAlt": "AI detective robot investigating architecture diagram with magnifying glass",
+  "series": "ralf"
+}

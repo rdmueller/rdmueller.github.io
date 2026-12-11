@@ -1,0 +1,15 @@
+{
+  "slug": "genai-guide",
+  "title": "A Guide for the Age of GenAI",
+  "description": "A one-page guide for the next few years: a hidden API is no moat anymore, a chat inside your product won't be awesome, and the better move is to open your product to the LLM-based assistants of your customers.",
+  "date": "2026-12-11",
+  "lang": "en",
+  "tags": [
+    "GenAI",
+    "LLM",
+    "Opinion"
+  ],
+  "image": "images/blog/linkedin/genai-guide.jpg",
+  "imageAlt": "A man with glasses and a greying beard turns a wooden winch and lowers a castle drawbridge across a moat, waving a small white robot over with his free hand. The robot waits on the far bank holding a note, and behind it stands a woman with a coffee cup. At the castle wall, a wooden booth with its shutter rolled down is overgrown with ivy",
+  "series": "ralf"
+}
