@@ -11,6 +11,9 @@ const AUTHOR = 'Ralf D. Müller'
 /** From pages/blog/<slug>.html to the site root. */
 const ROOT = '../../'
 
+/** The fields of a record this layout shows. */
+const RENDERED = new Set(['slug', 'title', 'description', 'date', 'lang', 'tags', 'image', 'imageAlt', 'series'])
+
 /** What differs between Ralf's Corner and Elfi's Corner. */
 const SERIES = {
   ralf: { suffix: ` | ${AUTHOR}`, navLabel: "Ralf's Corner", back: { href: '../blog.html', text: 'Alle Artikel' } },
@@ -26,7 +29,8 @@ export function renderNav(snippet, root, activeLabel) {
 }
 
 function renderHead(post, series) {
-  const url = `${SITE_URL}pages/blog/${post.slug}.html`
+  const address = `${SITE_URL}pages/blog/${post.slug}.html`
+  const url = escapeHtml(address)
   const title = escapeHtml(post.title + series.suffix)
   const description = escapeHtml(post.description)
   const image = post.image ? `${SITE_URL}${post.image}` : null
@@ -36,7 +40,7 @@ function renderHead(post, series) {
     headline: post.title,
     description: post.description,
     ...(image && { image }),
-    url,
+    url: address,
     datePublished: post.date,
     inLanguage: post.lang,
     author: { '@type': 'Person', name: AUTHOR, url: SITE_URL },
@@ -84,12 +88,15 @@ function renderHero(post, hero) {
  * @param year        the year of the copyright line; the browser sets the current one
  */
 export function renderPostPage({ post, body, hero = null, comments = [], characters = {}, navSnippet, year }) {
-  const series = SERIES[post.series]
+  const series = Object.hasOwn(SERIES, post.series) ? SERIES[post.series] : null
   if (!series) throw new Error(`no layout for the series "${post.series}"`)
+  // A field the layout does not show yet must not vanish silently.
+  const unrendered = Object.keys(post).filter((field) => !RENDERED.has(field))
+  if (unrendered.length) throw new Error(`the layout does not render the field(s) ${unrendered.join(', ')} yet`)
   const commentsBlock = comments.length ? `${renderSection(comments, characters, '            ')}\n\n` : ''
   const tags = post.tags.map((tag) => `                    <span class="blog-tag">${escapeHtml(tag)}</span>`).join('\n')
   return `<!DOCTYPE html>
-<html lang="${post.lang}">
+<html lang="${escapeHtml(post.lang)}">
 ${renderHead(post, series)}
 <body>
     <nav class="navbar">
@@ -108,8 +115,8 @@ ${renderHead(post, series)}
         <article class="container">
             <header class="article-header">
                 <div class="article-meta">
-                    <span class="lang-badge">${post.lang.toUpperCase()}</span>
-                    <time class="article-date" datetime="${post.date}">${germanDate(post.date)}</time>
+                    <span class="lang-badge">${escapeHtml(post.lang.toUpperCase())}</span>
+                    <time class="article-date" datetime="${escapeHtml(post.date)}">${germanDate(post.date)}</time>
                 </div>
                 <h1>${escapeHtml(post.title)}</h1>
             </header>

@@ -31,7 +31,7 @@ Post, Page, Tag, Talk, Conference, Character and Comment.
 . Validation against the schemas is the first step of every build. It fails with file, entry and field.
 . A post is one file: front matter with the fields of the Post schema, then the body. Its seed comments are part of it.
 +
-NOTE: Refined by ADR-003: record and body are two files side by side, `content/posts/<slug>.json` and `content/posts/<slug>.html`; comments lie in `content/comments/<slug>.json`.
+NOTE: Superseded by ADR-003: record and body are two files side by side, `content/posts/<slug>.json` and `content/posts/<slug>.html`; comments lie in `content/comments/<slug>.json`. Where this ADR says "front matter", read "record". The rows "A new post touches few files" and "Author sees text and metadata together" of the matrix below no longer count for A; A still leads.
 . Lists that are no prose stay JSON: talks, conferences, tags, characters.
 . Unknown is said by leaving a field out. Empty strings and `null` are not values.
 

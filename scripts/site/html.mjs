@@ -6,7 +6,9 @@ const MONTHS = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'A
 
 /** "2026-12-11" → "11. Dezember 2026". Taken from the string: no time zone can shift the day. */
 export function germanDate(iso) {
-  const [year, month, day] = iso.split('-').map(Number)
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso)
+  const [year, month, day] = (match ?? []).slice(1).map(Number)
+  if (!match || month < 1 || month > 12 || day < 1 || day > 31) throw new Error(`"${iso}" is no date of the form YYYY-MM-DD`)
   return `${day}. ${MONTHS[month - 1]} ${year}`
 }
 

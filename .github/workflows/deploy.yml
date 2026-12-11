@@ -4,7 +4,10 @@ name: Deploy
 #
 # Until the owner switches the source of Pages, this workflow only runs by hand:
 #   Settings → Pages → Build and deployment → Source: "GitHub Actions"
-# After the switch, add the trigger "push: branches: [main]" below.
+# After the switch a push to main deploys nothing until the trigger
+# "push: branches: [main]" is added below — that is the second step of the switch.
+# The job only deploys main. Tests and invariants run in the Check workflow on
+# every pull request; running the invariants on _site itself comes with issue #251.
 # Rollback: set the source back to "Deploy from a branch" (main, / root).
 # The branch holds a complete site as long as generated pages are committed.
 on:
@@ -20,7 +23,9 @@ concurrency:
 jobs:
   build:
     name: Build the site
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -31,6 +36,9 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+
+      - name: Generated pages match the build
+        run: node scripts/build-site.mjs --check
 
       - name: Build
         run: npm run build:site
@@ -43,6 +51,7 @@ jobs:
     name: Deploy to GitHub Pages
     needs: build
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       pages: write
       id-token: write

@@ -5,7 +5,9 @@ import os from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import * as cheerio from 'cheerio'
-import { build, loadPosts, stalePages } from '../../scripts/build-site.mjs'
+import { execFileSync } from 'node:child_process'
+import { build, loadPosts, main, parseArgs, prepareOutput, renderSite, stalePages, MARKER } from '../../scripts/build-site.mjs'
+import { NOT_SERVED } from '../../scripts/site/files.mjs'
 import { renderNav, renderPostPage } from '../../scripts/site/post-page.mjs'
 import { germanDate, jsonForScript } from '../../scripts/site/html.mjs'
 import { listFiles } from '../lib/site.mjs'
@@ -15,7 +17,7 @@ const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const NAV = fs.readFileSync(path.join(REPO, 'scripts/nav-snippet.html'), 'utf-8')
 
 const POST = {
-  slug: 'a-post', title: 'Tom & "Jerry" <live>', description: 'What it is & why.', date: '2026-01-05', lang: 'en',
+  slug: 'a-post', title: 'Tom & "Jerry" <live>', description: 'What it "is" & <why>.', date: '2026-01-05', lang: 'en',
   tags: ['GenAI', 'R&D'], image: 'images/a.jpg', imageAlt: 'A "cat"', series: 'ralf',
 }
 const page = (overrides = {}) => renderPostPage({
@@ -116,17 +118,25 @@ test('#250 AC: the built site holds every file of the site; only generated pages
     const posts = loadPosts(REPO).map(({ post }) => `pages/blog/${post.slug}.html`)
     assert.ok(posts.includes('pages/blog/genai-guide.html'))
     assert.equal(generated, posts.length)
-    const tooling = new Set(['package.json', 'package-lock.json', 'lighthouserc.json'])
-    const expected = listFiles(REPO).filter((file) => !tooling.has(file))
+    const expected = listFiles(REPO).filter((file) => !NOT_SERVED.has(file))
     assert.deepEqual(listFiles(out), expected) // every other URL of the site still resolves
     assert.equal(copied, expected.length - generated)
-    for (const file of expected.filter((name) => name.endsWith('.html') || name.endsWith('.xml') || name.endsWith('.json'))) {
+    for (const file of expected) {
       // Transition: the generated pages are committed too, so the built site equals the repository byte for byte.
       assert.ok(fs.readFileSync(path.join(out, file)).equals(fs.readFileSync(path.join(REPO, file))), file)
     }
   } finally {
     fs.rmSync(out, { recursive: true, force: true })
   }
+})
+
+test('#250: every tracked file outside tooling and content source is part of the built site', () => {
+  // The walk decides what is deployed; git knows what belongs to the site. A folder the walk skips by name shows up here.
+  const tooling = /^(\.|scripts\/|docs\/|tests\/|content\/|node_modules\/)/
+  const tracked = execFileSync('git', ['ls-files', '-z'], { cwd: REPO, encoding: 'utf-8', maxBuffer: 64 * 1024 * 1024 }).split('\0')
+    .filter((file) => file && !tooling.test(file) && !NOT_SERVED.has(file))
+  const site = new Set(listFiles(REPO))
+  assert.deepEqual(tracked.filter((file) => !site.has(file)), [])
 })
 
 test('#250 AC: the generated pages in the repository are what the build generates', async () => {
@@ -145,4 +155,127 @@ test('#250: invalid content stops the build before anything is written; a body w
   } finally {
     fs.rmSync(repo, { recursive: true, force: true })
   }
+})
+
+// A small repository of its own: valid content, one generated post.
+function tempRepo(record = {}) {
+  const repo = fs.mkdtempSync(path.join(os.tmpdir(), 'repo-'))
+  const write = (file, text) => {
+    fs.mkdirSync(path.dirname(path.join(repo, file)), { recursive: true })
+    fs.writeFileSync(path.join(repo, file), typeof text === 'string' ? text : JSON.stringify(text))
+  }
+  write('data/talks.json', [])
+  write('data/conferences.json', [])
+  write('data/tags.json', [{ name: 'GenAI' }])
+  write('data/characters.json', JSON.parse(fs.readFileSync(path.join(REPO, 'data/characters.json'), 'utf-8')))
+  write('scripts/nav-snippet.html', NAV)
+  write('images/drawing.svg', '<svg xmlns="http://www.w3.org/2000/svg"/>')
+  fs.mkdirSync(path.join(repo, 'images'), { recursive: true })
+  fs.copyFileSync(path.join(REPO, 'images/blog/elfi/avatar-elfi.png'), path.join(repo, 'images/photo.png'))
+  write('content/posts/a.json', {
+    slug: 'a', title: 'A', description: 'About A, in enough words to satisfy the schema of a post record.', date: '2031-02-03', lang: 'en',
+    tags: ['GenAI'], image: 'images/photo.png', imageAlt: 'A photo', series: 'ralf', ...record,
+  })
+  write('content/posts/a.html', '                <p>Body.</p>\n')
+  write('index.html', '<p>home</p>')
+  return { repo, write, remove: () => fs.rmSync(repo, { recursive: true, force: true }) }
+}
+
+test('#250: --check fails on a stale or missing page, --sync repairs it, and the year comes from the newest post', async () => {
+  const { repo, write, remove } = tempRepo()
+  const silenced = [console.log, console.error]
+  console.log = console.error = () => {}
+  try {
+    assert.deepEqual((await stalePages(repo)).map((page) => page.file), ['pages/blog/a.html'])
+    await assert.rejects(main(['--check'], repo), /1 generated page\(s\) stale/)
+    await main(['--sync'], repo)
+    await main(['--check'], repo)
+    const html = fs.readFileSync(path.join(repo, 'pages/blog/a.html'), 'utf-8')
+    assert.ok(html.includes('<span class="current-year">2031</span>'))
+    write('content/posts/a.html', '                <p>Changed.</p>\n')
+    await assert.rejects(main(['--check'], repo), /stale/)
+  } finally {
+    ;[console.log, console.error] = silenced
+    remove()
+  }
+})
+
+test('#250: check and sync validate too: a record that breaks the schema never reaches a page', async () => {
+  const { repo, remove } = tempRepo({ lang: 'en"><script>alert(1)</script>' })
+  try {
+    await assert.rejects(renderSite(repo), /Content is not valid/)
+    await assert.rejects(main(['--sync'], repo), /Content is not valid/)
+    assert.ok(!fs.existsSync(path.join(repo, 'pages/blog/a.html')))
+  } finally {
+    remove()
+  }
+})
+
+test('#250: without the schema the layout still escapes lang, slug and date; an impossible date is an error', () => {
+  const html = page({ post: { ...POST, lang: 'e"n', slug: 'a"b' } })
+  assert.ok(html.includes('<html lang="e&quot;n">'))
+  assert.ok(html.includes('href="https://rdmueller.github.io/pages/blog/a&quot;b.html"'))
+  assert.throws(() => page({ post: { ...POST, date: '2026-13-45' } }), /is no date/)
+  assert.throws(() => page({ post: { ...POST, date: '2026-01-05"x' } }), /is no date/)
+  const image = page({ post: { ...POST, image: 'images/a"b.jpg' } })
+  assert.ok(image.includes('src="../../images/a&quot;b.jpg"'))
+  assert.ok(image.includes('content="https://rdmueller.github.io/images/a&quot;b.jpg"'))
+  assert.ok(page().includes('<meta name="description" content="What it &quot;is&quot; &amp; &lt;why&gt;.">'))
+})
+
+test('#250: a field the layout does not render yet stops the build by name', () => {
+  assert.throws(() => page({ post: { ...POST, linkedin: 'https://www.linkedin.com/posts/x' } }), /does not render the field\(s\) linkedin yet/)
+})
+
+test('#250: the hero of a raster image carries its size, an SVG none; a missing image is an error', async () => {
+  for (const [image, sized] of [['images/photo.png', true], ['images/drawing.svg', false]]) {
+    const { repo, remove } = tempRepo({ image, imageAlt: 'x' })
+    try {
+      const [{ html }] = await renderSite(repo)
+      assert.equal(/<img src="\.\.\/\.\.\/images\/[^"]+" width="\d+" height="\d+" alt="x">/.test(html), sized, image)
+    } finally {
+      remove()
+    }
+  }
+  for (const image of ['images/none.png', 'images/none.svg']) {
+    const { repo, remove } = tempRepo({ image, imageAlt: 'x' })
+    try {
+      await assert.rejects(renderSite(repo), /the image does not exist/)
+    } finally {
+      remove()
+    }
+  }
+})
+
+test('#250: the build empties only a directory it wrote itself, and never the repository', async () => {
+  const { repo, write, remove } = tempRepo()
+  try {
+    assert.throws(() => prepareOutput(repo, repo), /must not be or contain the repository/)
+    assert.throws(() => prepareOutput(repo, path.dirname(repo)), /must not be or contain the repository/)
+    assert.throws(() => prepareOutput(repo, path.join(repo, 'images')), /refusing to delete/)
+    assert.throws(() => prepareOutput(repo, path.join(repo, 'index.html')), /is no directory/)
+    assert.ok(fs.existsSync(path.join(repo, 'images/photo.png')))
+    const out = path.join(repo, '_site')
+    await build(repo, out)
+    assert.ok(fs.existsSync(path.join(out, MARKER)))
+    assert.ok(fs.readFileSync(path.join(out, 'images/photo.png')).equals(fs.readFileSync(path.join(repo, 'images/photo.png'))))
+    fs.writeFileSync(path.join(out, 'old.html'), 'left over')
+    await build(repo, out) // a second build removes what the first left
+    assert.ok(!fs.existsSync(path.join(out, 'old.html')))
+    assert.ok(fs.existsSync(path.join(out, 'pages/blog/a.html')))
+    write('_site/x', '')
+    fs.rmSync(path.join(out, MARKER))
+    await assert.rejects(build(repo, out), /refusing to delete/)
+  } finally {
+    remove()
+  }
+})
+
+test('#250: an unknown argument or --out without a directory is an error, not a build', () => {
+  assert.deepEqual(parseArgs([]), { mode: 'build', out: '_site' })
+  assert.deepEqual(parseArgs(['--out', 'x']), { mode: 'build', out: 'x' })
+  assert.deepEqual(parseArgs(['--check']), { mode: 'check', out: '_site' })
+  assert.throws(() => parseArgs(['--chekc']), /Unknown or incomplete argument "--chekc"/)
+  assert.throws(() => parseArgs(['--out']), /Unknown or incomplete argument "--out"/)
+  assert.throws(() => parseArgs(['--out', '--check']), /Unknown or incomplete/)
 })
