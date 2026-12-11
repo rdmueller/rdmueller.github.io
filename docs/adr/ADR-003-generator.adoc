@@ -1,0 +1,112 @@
+= ADR-003: The site is built by its own Node scripts, not by a generator framework
+:revdate: 2026-12-11
+
+== Status
+
+Accepted by the maintaining agent on the owner's mandate "spike with ADR" (issue #179, issue #250).
+The owner may overrule it; the content files do not depend on the choice (ADR-001).
+
+Review trigger: docToolchain 4.0 is released and the four findings below are closed.
+
+== Context
+
+The site gets a build pipeline (issue #236): content files in, pages out.
+Three candidates stood for the generator: Eleventy, docToolchain v4, own Node scripts.
+
+A spike on 2026-12-11 built the same post, `genai-guide`, with each candidate: content file (record plus raw HTML body) through a layout to `pages/blog/genai-guide.html`, compared with today's page.
+The code of the spike is thrown away; this ADR keeps the lesson.
+
+What the spike measured:
+
+[cols="3,2,2,2",options="header"]
+|===
+| | Own scripts | Eleventy 3.1.8 | docToolchain v4
+
+| State | Node 22, no new package | released | unreleased: branch `main-4.x`, commit `9b527b9`, no tag
+| Install | nothing | 127 packages, 23 MB, 0 audit findings | 178 JARs, 296 MB, plus 801 MB Gradle on first install, JDK
+| Build, 101 posts | 0.03 s | 0.6 s (1.3 s with copy of the site) | 7 to 9 s (fixed JVM start)
+| Raw HTML body passes unchanged | yes | yes, after switching Liquid off for `.html` | yes
+| The page byte for byte | all but formatting of JSON-LD | yes | all but formatting of JSON-LD
+| URL `pages/blog/<slug>.html` | by code | one line of configuration | follows the source tree
+| Code written for the spike | 115 lines | 336 lines (84 configuration, 225 templates) | about 150 lines templates and tasks
+| JSON Schema validation | the existing script | the existing script as a hook | no library; a second tool in CI
+|===
+
+What each candidate brought as a surprise:
+
+Eleventy::
+* A copied file and a template with the same target: the copy wins, silently. The first "identical" result of the spike was false for that reason.
+* `tags` and `date` in front matter have a meaning of their own. The spike renamed them, against the Post schema.
+* Nunjucks escapes `'`; every output needs an own filter.
+* Version 4 has been in alpha since 2025-07.
+
+docToolchain v4::
+* The assets of the internal theme (84 files, 4 MB) always land in the output, in the site's `css/` and `js/`.
+* HTML files at the root of the input (`404.html`) are dropped silently.
+* The build directory is not cleaned: a deleted page was rendered again.
+* `dtcw4 local validateContent generateSite` ran the first task only, without an error.
+* Bodies as AsciiDoc lose markup: of 100 posts 46 kept their text exactly; `figure`, `figcaption`, `p.lead`, video facades and code comparisons were gone.
+
+All candidates::
+* The model lacks what pages show: width and height of the hero, subtitle, caption, order within a day.
+* 95 of 101 posts differ from one layout by hand variance: six wordings of the back link, hero variants, JSON-LD shapes. No generator removes that; the migration does (issue #251).
+* Validation, comments, navigation, dates, escaping, image sizes and the migration stay own code with every candidate.
+
+== Decision
+
+We build the site with own Node scripts.
+
+. One entry point, `npm run build`, runs the stages validate, render, check.
+. A layout is a JavaScript function that returns a string. No template language.
+. A stage reads the content model and writes into the output directory. No stage reads generated HTML (ADR-001).
+. Every stage has tests; the golden master compares the result with the site before.
+. No new runtime dependency without an ADR.
+
+== Alternatives considered
+
+A:: Own Node scripts. This decision.
+B:: Eleventy 3.
+C:: docToolchain v4.
+
+.Pugh matrix, baseline B. +1 better, 0 equal, -1 worse than the baseline.
+[cols="3,1,1,1",options="header"]
+|===
+| Criterion | A | B | C
+
+| Released and pinned version | +1 | 0 | -1
+| Dependencies to keep current | +1 | 0 | -1
+| Build time in CI and locally | 0 | 0 | -1
+| Exact control over HTML and URLs | +1 | 0 | 0
+| Behaviour without surprises (see above) | +1 | 0 | -1
+| Uses what the repository has (validation, comments, tests) | +1 | 0 | -1
+| Conventions and documentation others know | -1 | 0 | -1
+| Features for later (watch mode, plugins, image pipeline) | -1 | 0 | -1
+| Owner knows and maintains the tool | 0 | 0 | +1
+
+| Sum | +4 | 0 | -6
+|===
+
+B is a sound tool; it loses because the site needs little of it.
+The spike used its routing and its copy, and wrote the rest itself.
+C is the owner's own tool and would be a showcase.
+It is built for documentation microsites and not released; the site would be its test bench.
+
+== Consequences
+
+Positive:
+
+* A build needs Node and `npm ci`, nothing else. It takes well under a second.
+* The scripts the repository has (`validate-content`, `render-comments`) become stages as they are.
+* An upgrade of a generator can never break the site.
+
+Negative:
+
+* The build is own code: nobody else documents it. `tests/README.md` and the README have to.
+* No watch mode with live reload, unless we write it.
+* Each convention a framework brings is a decision we take ourselves: file layout, escaping, incremental builds.
+* The owner's tool is not used. The findings on docToolchain v4 listed above are the benefit of the spike for that project.
+
+== Verification
+
+* The walking skeleton (issue #250) renders `genai-guide` from its content file; the golden master shows no undeclared loss.
+* The Pugh matrix is checked again at the review trigger.
