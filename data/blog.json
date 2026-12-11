@@ -699,7 +699,7 @@
   {
     "title": "Eichhorst's Principle: Shannon's Noisy Channel Applied to LLM Coding",
     "date": "2026-03-18",
-    "excerpt": "An LLM is a noisy channel. Compiler, tests and code review are the error correction. Shannon explains why agentic coding works.",
+    "excerpt": "An LLM is a noisy channel. The compiler, tests and code review are the error correction. Shannon explains why agentic coding works.",
     "url": "blog/eichhorsts-principle.html",
     "linkedin": "",
     "icon": "images/blog/linkedin/eichhorsts-principle.png",
@@ -897,7 +897,7 @@
   {
     "title": "Is TLDR a Semantic Anchor?",
     "date": "2026-02-12",
-    "excerpt": "TLDR tested as a Semantic Anchor: does it reliably activate the same behaviour across different LLMs?",
+    "excerpt": "TLDR tested as a Semantic Anchor: does it reliably activate the same behavior across different LLMs?",
     "url": "blog/tldr-semantic-anchor.html",
     "linkedin": "",
     "icon": "images/blog/linkedin/tldr-semantic-anchor.jpg",
@@ -970,7 +970,7 @@
   {
     "title": "No Person, No Rights, No Responsibility: Why AI Contributors Break Our License System",
     "date": "2026-01-29",
-    "excerpt": "AI cannot own anything in law. Copyright requires a human author. If nobody owns the code, the whole license framework breaks down.",
+    "excerpt": "Legally, AI cannot own anything. Copyright requires a human author. If nobody owns the code, the whole license framework breaks down.",
     "url": "blog/ai-license-paradox.html",
     "linkedin": "https://www.linkedin.com/pulse/person-rights-responsibility-why-ai-contributors-break-ralf-d-m%C3%BCller-m2k9f/",
     "icon": "images/blog/linkedin/ai-license-paradox.jpg",
@@ -995,7 +995,7 @@
   {
     "title": "New Semantic Anchor: Pyramid Principle",
     "date": "2026-01-21",
-    "excerpt": "Semantic Anchors for efficient LLM communication: instead of long explanations, just say 'Pyramid Principle'. It activates BLUF, SCQ, MECE and more at once.",
+    "excerpt": "Semantic Anchors for efficient LLM communication: instead of long explanations, just say 'Pyramid Principle'. It activates BLUF, SCQ, MECE and more instantly.",
     "url": "blog/pyramid-principle.html",
     "linkedin": "https://www.linkedin.com/feed/update/urn:li:activity:7419699566603603968/",
     "icon": "images/blog/linkedin/pyramid-principle.jpg",
