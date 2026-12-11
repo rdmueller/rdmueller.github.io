@@ -7,7 +7,7 @@ Personal website of Ralf D. Müller. Static, on GitHub Pages, built by its own N
 1. **Static first.** What a reader needs is in the HTML. JavaScript only enhances.
 2. **The repository holds sources only.** `npm run build:site` writes the site to `_site/`. Never commit a generated page.
 3. **Never copy a page or a post.** A post starts with `npm run new:post` (skill `add-post`). A page takes its frame from places, each alone on its line: `<!-- site:navbar -->` and `<!-- site:footer -->` (both or none), `<!-- site:style <name> -->`.
-4. **One source per fact.** Menu: `scripts/nav-snippet.html`. Tags: `data/tags.json`. Talks: `data/talks.json`. Shared styles: `content/styles/`.
+4. **One source per fact.** Menu: `scripts/nav-snippet.html` (German label and `data-en`). Tags: `data/tags.json`. Talks: `data/talks.json`. Shared styles: `content/styles/`.
 5. **Run the checks before you push:**
 
    ```bash
