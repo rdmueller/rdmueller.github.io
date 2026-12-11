@@ -11,7 +11,7 @@ LinkedWild ist ein fiktives Tier-Social-Network, eingebettet in die statische We
 * **Elfi's Corner** — Posts aus Sicht einer Ragdoll-Katze
 * **Ralf's Corner** — Ralfs Blog-Posts über Software-Architektur und GenAI
 
-Fünf Tier-Charaktere kommentieren auf allen Posts. Echte Besucher können via giscus (GitHub Discussions) mitdiskutieren.
+Fünf Tier-Charaktere kommentieren unter den Posts. Die Kommentare sind Inhalt der Seite; Besucher kommentieren nicht auf der Website (ADR-002 in `docs/adr/`).
 
 === Qualitätsziele
 
@@ -21,7 +21,7 @@ Fünf Tier-Charaktere kommentieren auf allen Posts. Echte Besucher können via g
 
 | 1 | SEO-Indexierbarkeit | Inhalte müssen ohne JavaScript lesbar sein
 | 2 | Ladegeschwindigkeit | Seite muss unter 2s laden (ohne Bilder)
-| 3 | Wartbarkeit | Kommentare zentral in JSON pflegen, nicht pro HTML-Datei
+| 3 | Wartbarkeit | Kommentare als Daten pflegen (`content/comments/<slug>.json`), nicht von Hand im HTML
 | 4 | Mobile-Responsive | Alle Komponenten auf Mobilgeräten nutzbar
 |===
 
@@ -32,7 +32,7 @@ Fünf Tier-Charaktere kommentieren auf allen Posts. Echte Besucher können via g
 | Stakeholder | Interesse
 
 | Ralf D. Müller | Website-Betreiber, Content-Autor
-| Website-Besucher | Lesen, kommentieren, interagieren
+| Website-Besucher | Lesen
 | Suchmaschinen/LLMs | Inhalte crawlen und indexieren
 |===
 
@@ -60,32 +60,26 @@ Fünf Tier-Charaktere kommentieren auf allen Posts. Echte Besucher können via g
 
 title LinkedWild — System Context
 
-Person(visitor, "Website-Besucher", "Liest Posts, kommentiert via giscus")
+Person(visitor, "Website-Besucher", "Liest Posts und Kommentare")
 Person(author, "Ralf D. Müller", "Schreibt Posts, pflegt Tier-Kommentare")
 
 System(website, "rdmueller.github.io", "Statische Website mit Elfi's Corner und Ralf's Corner, powered by LinkedWild")
 
 System_Ext(ghpages, "GitHub Pages", "Hosting der statischen Website")
-System_Ext(giscus, "giscus", "Kommentar-Widget basierend auf GitHub Discussions")
-System_Ext(ghdiscussions, "GitHub Discussions", "Speichert echte User-Kommentare")
 
 Rel(visitor, website, "Liest Posts, sieht Tier-Kommentare")
-Rel(visitor, giscus, "Postet Kommentare")
 Rel(author, website, "Erstellt Posts und Tier-Kommentare")
 Rel(website, ghpages, "Deployed via git push")
-Rel(giscus, ghdiscussions, "Liest/schreibt Kommentare")
 @enduml
 ----
 
 == 4. Lösungsstrategie
 
-Hybrid-Ansatz mit drei Schichten:
+Kommentare sind Inhalt, kein Dienst (ADR-002 in `docs/adr/`).
 
-1. **Statische Tier-Kommentare** (Elfi-Posts): Hardcoded im HTML, funktionieren ohne JS, SEO-indexierbar.
-2. **Dynamische Tier-Kommentare** (alle Posts): Aus `content/comments/<slug>.json` per `js/comments.js` geladen. Skalierbar, je Post pflegbar.
-3. **Echte User-Kommentare** (giscus): Via GitHub Discussions, erscheinen unter den Tier-Kommentaren.
-
-Progressive Enhancement: HTML → CSS → statische Kommentare sichtbar → JS lädt JSON → rendert dynamische Kommentare → giscus initialisiert.
+1. Der Autor pflegt die Kommentare eines Posts in `content/comments/<slug>.json`. Wer die Charaktere sind, steht einmal in `data/characters.json`.
+2. `scripts/render-comments.mjs` rendert sie in die Seite des Posts.
+3. Der Browser führt für Kommentare kein Script aus und fragt keinen anderen Host.
 
 == 5. Bausteinsicht
 
@@ -99,43 +93,42 @@ Progressive Enhancement: HTML → CSS → statische Kommentare sichtbar → JS l
 title LinkedWild — Container Diagram
 
 Person(visitor, "Besucher")
+Person(author, "Autor")
 
 System_Boundary(website, "rdmueller.github.io") {
-    Container(html, "HTML-Seiten", "Static HTML", "~55 Seiten: Elfi-Posts, Ralf-Posts, Hub, Navigation")
+    Container(html, "HTML-Seiten", "Static HTML", "Posts mit ihren Kommentaren, Hub, Profile")
     Container(css, "css/style.css", "CSS", "Zentrale Styles inkl. Comment, Threading, Profile Cards")
-    Container(commentsjs, "js/comments.js", "Vanilla JS", "Lädt JSON, rendert Kommentare, initialisiert giscus")
-    Container(commentsjson, "content/comments/<slug>.json", "JSON", "Tier-Kommentare pro Post-Slug mit Likes und Replies")
+    Container(render, "scripts/render-comments.mjs", "Node.js, Build", "Rendert die Kommentare in die Seite; --check für CI")
+    Container(commentsjson, "content/comments/<slug>.json", "JSON", "Kommentare eines Posts mit Likes und Replies")
+    Container(characters, "data/characters.json", "JSON", "Name, Rolle und Avatar der Charaktere")
     Container(avatars, "images/blog/elfi/", "PNG", "Avatare: Elfi, Lala, Peter, Madame, Ringo")
 }
 
-System_Ext(giscus, "giscus Widget", "Kommentar-Eingabe")
-System_Ext(ghdiscussions, "GitHub Discussions", "Kommentar-Speicher")
-
 Rel(visitor, html, "GET")
 Rel(html, css, "Referenziert")
-Rel(html, commentsjs, "Lädt")
-Rel(commentsjs, commentsjson, "Fetch")
-Rel(commentsjs, avatars, "Referenziert Bilder")
-Rel(commentsjs, giscus, "Initialisiert")
-Rel(giscus, ghdiscussions, "API")
+Rel(html, avatars, "Referenziert Bilder")
+Rel(author, commentsjson, "Pflegt")
+Rel(render, commentsjson, "Liest")
+Rel(render, characters, "Liest")
+Rel(render, html, "Schreibt den Kommentarblock")
 @enduml
 ----
 
 == 6. Laufzeitsicht
 
-=== Pageload-Sequenz
+=== Build
 
-1. Browser lädt HTML-Seite von GitHub Pages
-2. CSS wird geladen — Layout und Styles sofort sichtbar
-3. Bei Elfi-Posts: statische Kommentare im HTML sofort sichtbar (kein JS nötig)
-4. `js/comments.js` wird geladen
-5. Script extrahiert Post-Slug aus URL
-6. Script fetcht `content/comments/<slug>.json`
-7. Kommentare für diesen Slug werden gerendert (Avatar, Name, Rolle, Text, Likes, Replies)
-8. giscus-Widget wird als `<script>` in den DOM eingefügt
-9. giscus lädt echte Kommentare aus GitHub Discussions
+1. Der Autor ändert `content/comments/<slug>.json`.
+2. `npm run validate` prüft Datei, Charaktere und Post.
+3. `node scripts/render-comments.mjs` schreibt den Block `<section class="comments-section">` über den Footer des Artikels. Ein Post ohne Datei trägt keinen Block.
+4. CI ruft das Script mit `--check` und scheitert, wenn eine Seite andere Kommentare zeigt als ihre Datei.
 
-Bei deaktiviertem JavaScript: Schritte 4-9 entfallen. Elfi-Posts zeigen statische Kommentare. Ralf-Posts zeigen keine Kommentare (akzeptabel).
+=== Pageload
+
+1. Browser lädt die HTML-Seite von GitHub Pages. Die Kommentare stehen darin.
+2. CSS und Avatare kommen von derselben Website.
+
+JavaScript spielt für Kommentare keine Rolle.
 
 == 7. Architekturentscheidungen
 
@@ -159,7 +152,7 @@ Bei deaktiviertem JavaScript: Schritte 4-9 entfallen. Elfi-Posts zeigen statisch
 | **Summe** | **0** | **0** | **+2**
 |===
 
-**Status:** Accepted
+**Status:** Superseded by ADR-002 (`docs/adr/ADR-002-static-comments.adoc`)
 
 **Konsequenzen:** Zwei Rendering-Pfade (statisch + dynamisch). Elfi-Posts haben doppelte Datenhaltung (HTML + JSON).
 
@@ -185,7 +178,7 @@ NOTE: Seit Story #249 liegt eine Datei pro Post unter `content/comments/<slug>.j
 | **Summe** | **-1** | **+1**
 |===
 
-**Status:** Accepted
+**Status:** Superseded by ADR-002 (`docs/adr/ADR-002-static-comments.adoc`)
 
 **Konsequenzen:** Kommentare auf Ralf-Posts sind ohne JS nicht sichtbar. Akzeptabel, da diese Posts bisher keine Kommentare hatten.
 
@@ -209,7 +202,7 @@ NOTE: Seit Story #249 liegt eine Datei pro Post unter `content/comments/<slug>.j
 | **Summe** | **-1** | **+4** | **-1**
 |===
 
-**Status:** Accepted
+**Status:** Superseded by ADR-002 (`docs/adr/ADR-002-static-comments.adoc`)
 
 **Konsequenzen:** User brauchen GitHub-Account zum Kommentieren. Akzeptabel für die technische Zielgruppe.
 
@@ -243,10 +236,10 @@ NOTE: Seit Story #249 liegt eine Datei pro Post unter `content/comments/<slug>.j
 |===
 | ID | Szenario | Stimulus | Erwartetes Verhalten
 
-| QS-1 | SEO-Indexierung | Suchmaschine crawlt Elfi-Post | Statische Kommentare im HTML indexierbar
-| QS-2 | JS deaktiviert | Besucher ohne JS öffnet Elfi-Post | Post + statische Kommentare sichtbar, kein Fehler
-| QS-3 | JS deaktiviert | Besucher ohne JS öffnet Ralf-Post | Post sichtbar, keine Kommentare, kein Fehler
-| QS-4 | Mobile | Besucher auf Smartphone | Profile Cards, Kommentare, giscus responsive
-| QS-5 | Neuer Kommentar | Autor fügt Tier-Kommentar hinzu | Nur `content/comments/<slug>.json` editieren, kein HTML
-| QS-6 | Erster giscus-Kommentar | User postet via giscus | GitHub Discussion wird automatisch erstellt
+| QS-1 | SEO-Indexierung | Suchmaschine crawlt einen Post | Kommentare stehen im HTML und sind indexierbar
+| QS-2 | JS deaktiviert | Besucher ohne JS öffnet einen Post | Post und Kommentare sichtbar, kein Fehler
+| QS-3 | Datenschutz | Besucher öffnet einen Post | Der Browser fragt für Kommentare keinen anderen Host
+| QS-4 | Mobile | Besucher auf Smartphone | Profile Cards und Kommentare responsive
+| QS-5 | Neuer Kommentar | Autor fügt Tier-Kommentar hinzu | `content/comments/<slug>.json` editieren, `node scripts/render-comments.mjs` aufrufen; kein HTML von Hand
+| QS-6 | Vergessener Build | Autor committet die Datei ohne die Seite | CI scheitert und nennt Seite und Befehl
 |===

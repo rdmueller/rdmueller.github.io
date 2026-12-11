@@ -55,6 +55,13 @@ jobs:
             exit 1
           }
 
+      - name: Comments are rendered into the pages
+        run: |
+          node scripts/render-comments.mjs --check || {
+            echo "::error::A page shows other comments than content/comments. Run: node scripts/render-comments.mjs"
+            exit 1
+          }
+
       - name: Navigation is in sync
         run: |
           python3 scripts/sync-nav.py --check || {

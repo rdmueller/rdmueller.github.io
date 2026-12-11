@@ -1,0 +1,77 @@
+= ADR-002: Comments are static content, rendered at build time
+:revdate: 2026-12-11
+
+== Status
+
+Accepted.
+Supersedes ADR-1 (hybrid comment system), ADR-2 (comments in JSON, rendered by JavaScript) and ADR-3 (giscus) in `docs/arc42/linkwild.adoc`.
+
+== Context
+
+The comments under a post are written by the author: five animal characters and the owner.
+Until now the browser fetched them from GitHub Discussions (`api.github.com`) and fell back to a file in the repository.
+
+That had four costs:
+
+* Without JavaScript a post showed no comments. Search engines and LLMs saw none (invariant INV-01).
+* Every page view told GitHub the reader's IP address and the page. The privacy policy had to explain it.
+* The same comment lived in two places, the discussion and the seed file. On 2026-12-11 15 posts had comments only in Discussions and 27 only in the file.
+* An hourly workflow committed `data/discussions.json` to keep the mapping current.
+
+Readers did not use the channel: of 190 comments in Discussions, 187 came from the account that posts for the characters and three from the owner.
+The owner decided that Discussions can go as a channel (issue #256).
+
+== Decision
+
+Comments are content of the post.
+
+. They live in `content/comments/<slug>.json`, the characters in `data/characters.json` (ADR-001).
+. `scripts/render-comments.mjs` renders them into the page, into the block `<section class="comments-section">` above the article footer.
+. A post without a comments file carries no block.
+. The browser runs no script for comments and asks no other host.
+. CI fails when a page shows other comments than its file (`--check`).
+. The discussions on GitHub stay as an archive. Nothing reads them.
+
+== Alternatives considered
+
+A:: Static: rendered into the page at build time. This decision.
+B:: Status quo: fetched from the GitHub API in the browser, file as fallback.
+C:: Rendered in the browser from the file only, without the API.
+
+.Pugh matrix, baseline B. +1 better, 0 equal, -1 worse than the baseline.
+[cols="3,1,1,1",options="header"]
+|===
+| Criterion | A | B | C
+
+| Visible without JavaScript | +1 | 0 | 0
+| No reader data leaves the site | +1 | 0 | +1
+| One place per comment | +1 | 0 | +1
+| Readers can answer on the site | -1 | 0 | -1
+| Moving parts (script, workflow, mapping file) | +1 | 0 | +1
+| A new comment needs a build step | -1 | 0 | 0
+
+| Sum | +2 | 0 | +2
+|===
+
+A and C tie on the sum.
+A wins on the criterion with the highest priority: content must be readable without JavaScript.
+
+== Consequences
+
+Positive:
+
+* Comments are indexable and count as content of the page.
+* `api.github.com` and `avatars.githubusercontent.com` leave the list of allowed hosts; the privacy policy gets shorter.
+* `js/comments.js`, `data/discussions.json`, `scripts/sync-discussions.py` and the sync workflow are gone.
+
+Negative:
+
+* Readers cannot comment on the site. They answer where the post is announced, for example on LinkedIn.
+* A changed comments file needs `node scripts/render-comments.mjs` before the commit. CI says so when it was forgotten.
+* Until the pipeline generates whole pages (issue #236), the script rewrites one block inside hand-written pages.
+
+== Verification
+
+* `tests/content/render-comments.test.mjs` holds the rules of the rendering.
+* `tests/site/comments.test.mjs` opens posts with JavaScript disabled and compares the comments with the file.
+* `npm run check:hosts` fails when a page asks `api.github.com` again.

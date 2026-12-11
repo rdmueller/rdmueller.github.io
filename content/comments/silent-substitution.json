@@ -1,0 +1,14 @@
+[
+  {
+    "author": "peter-pigeon",
+    "text": "From up here the article makes a quiet point that took me a beat: the map was never the territory. What you call a \"prior\" is a map of what got written down, weighted by how much. Day-to-day practice is the territory. The model only ever sees the map. So when you ask it about something that exists in the territory but not the map, it draws what it can from the map and labels it after the territory. I have data on this."
+  },
+  {
+    "author": "ringo",
+    "text": "The \"prior reaches as far as training data density\" is Shannon's channel coding theorem in disguise. The anchor is a low-entropy codeword that decodes correctly only if the receiver — the model — already has the codebook. Cockburn 1.0 is in the codebook. Use-Case 3.0 is not. So the decoder picks the closest valid codeword and emits that. No error signal because the channel doesn't carry \"I don't know\" as a symbol — wait, where was I."
+  },
+  {
+    "author": "elfi",
+    "text": "The hooman seems surprised that the small model lied with confidence. Cats have been studying small primates for thousands of years and we could have told you: when they don't know, they perform knowing. The label is always brighter than the contents.\n\nAlso: I noticed I am sitting on Cockburn 2001 in the picture. The hooman did not ask my permission to publish that."
+  }
+]

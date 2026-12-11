@@ -8,17 +8,5 @@
     "host": "rdmueller.goatcounter.com",
     "purpose": "GoatCounter: the count itself",
     "policy": "pages/datenschutz.html#goatcounter"
-  },
-  {
-    "host": "api.github.com",
-    "purpose": "Comments, read from GitHub Discussions in the browser",
-    "policy": "pages/datenschutz.html#kommentare",
-    "until": "#256"
-  },
-  {
-    "host": "avatars.githubusercontent.com",
-    "purpose": "Avatars next to the comments",
-    "policy": "pages/datenschutz.html#kommentare",
-    "until": "#256"
   }
 ]
