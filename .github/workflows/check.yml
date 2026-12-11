@@ -42,10 +42,17 @@ jobs:
       - name: Generated blog index and feed are current
         run: |
           python3 scripts/generate-blog.py
-          git diff --exit-code -- pages/blog.html pages/blog/feed.xml
+          git diff --exit-code -- pages/blog.html pages/blog/feed.xml || {
+            echo "::error::Blog index or feed are stale. Run: python3 scripts/generate-blog.py && python3 scripts/sync-nav.py"
+            exit 1
+          }
 
       - name: Navigation is in sync
-        run: python3 scripts/sync-nav.py --check
+        run: |
+          python3 scripts/sync-nav.py --check || {
+            echo "::error::A page carries a different menu. Run: python3 scripts/sync-nav.py"
+            exit 1
+          }
 
       - name: Site invariants
         if: github.event_name != 'pull_request'

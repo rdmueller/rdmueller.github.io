@@ -33,7 +33,7 @@ def navigation():
 
 
 def main():
-    with open(ROOT / "data" / "blog.json") as f:
+    with open(ROOT / "data" / "blog.json", encoding="utf-8") as f:
         posts = json.load(f)
 
     posts.sort(key=lambda p: p["date"], reverse=True)
@@ -187,7 +187,7 @@ def main():
 """
 
     output = ROOT / "pages" / "blog.html"
-    output.write_text(html)
+    output.write_text(html, encoding="utf-8")
     print(f"Generated {output} with {len(posts)} posts")
 
     generate_feed(posts)
