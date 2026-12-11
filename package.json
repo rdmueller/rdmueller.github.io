@@ -11,6 +11,7 @@
     "lhci": "lhci autorun",
     "test": "node --test \"tests/**/*.test.mjs\"",
     "check": "node tests/invariants/run.mjs",
+    "check:hosts": "node tests/invariants/browser.mjs",
     "golden:record": "node tests/golden/cli.mjs record",
     "golden:compare": "node tests/golden/cli.mjs compare",
     "golden:screenshots": "node tests/golden/screenshots.mjs"

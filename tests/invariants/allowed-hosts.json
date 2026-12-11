@@ -1,0 +1,34 @@
+[
+  {
+    "host": "gc.zgo.at",
+    "purpose": "GoatCounter: the counting script",
+    "policy": "pages/datenschutz.html#goatcounter"
+  },
+  {
+    "host": "rdmueller.goatcounter.com",
+    "purpose": "GoatCounter: the count itself",
+    "policy": "pages/datenschutz.html#goatcounter"
+  },
+  {
+    "host": "api.github.com",
+    "purpose": "Comments, read from GitHub Discussions in the browser",
+    "policy": "pages/datenschutz.html#kommentare",
+    "until": "#256"
+  },
+  {
+    "host": "avatars.githubusercontent.com",
+    "purpose": "Avatars next to the comments",
+    "policy": "pages/datenschutz.html#kommentare",
+    "until": "#256"
+  },
+  {
+    "host": "www.youtube.com",
+    "purpose": "Embedded player on two posts; becomes click-to-load",
+    "policy": "pages/datenschutz.html#videos",
+    "until": "#257",
+    "pages": [
+      "pages/blog/semantic-anchors-video.html",
+      "pages/blog/solid-semantic-anchor.html"
+    ]
+  }
+]

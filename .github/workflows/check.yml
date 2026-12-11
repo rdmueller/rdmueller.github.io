@@ -68,6 +68,13 @@ jobs:
         if: github.event_name == 'pull_request'
         run: npm run check -- --baseline-may-not-grow "$RUNNER_TEMP/base"
 
+      # INV-03 in a real browser: what scripts and stylesheets ask for.
+      # Requests that leave the site are refused, so the run contacts nobody.
+      - name: Hosts contacted on page load
+        run: |
+          npx playwright install --with-deps chromium
+          npm run check:hosts
+
       # Nothing the base had may disappear undeclared. The base is recorded
       # with the extractor of this pull request, so both sides are read alike.
       # The step fails only for structural changes (tooling, or many pages);
