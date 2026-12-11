@@ -77,8 +77,10 @@ function refusesRobots(html) {
 /** sitemap.xml: every page a search engine may list. */
 export function renderSitemap(pages, dates) {
   const listed = pages.filter((page) => !refusesRobots(page.html)).sort(byRankThenDate(rankIn(SITEMAP_FIRST), dates))
+  // An index.html is listed as its folder: the address its canonical names.
+  const address = (file) => SITE_URL + file.replace(/(^|\/)index\.html$/, '$1')
   const lines = listed.map(({ file }) =>
-    (dates.has(file) ? `  <url><loc>${SITE_URL}${file}</loc><lastmod>${dates.get(file)}</lastmod></url>` : `  <url><loc>${SITE_URL}${file}</loc></url>`))
+    (dates.has(file) ? `  <url><loc>${address(file)}</loc><lastmod>${dates.get(file)}</lastmod></url>` : `  <url><loc>${address(file)}</loc></url>`))
   return ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">', ...lines, '</urlset>', ''].join('\n')
 }
 

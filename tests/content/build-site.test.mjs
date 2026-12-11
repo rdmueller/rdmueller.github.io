@@ -404,6 +404,21 @@ test('#253: a hand-written page gets menu bar and footer of the site in the plac
   assert.equal(withFrame('<p>no frame</p>', { navSnippet: NAV, file: 'a.html', year: 2031 }), '<p>no frame</p>')
 })
 
+test('#227: the first link of a framed page skips the menu and leads to its <main>, in the language of the page', () => {
+  const frame = { navSnippet: NAV, file: 'pages/a.html', year: 2031 }
+  const de = cheerio.load(withFrame(SOURCE('de'), frame))
+  assert.equal(de('body a').first().attr('class'), 'skip-link')
+  assert.equal(de('body a').first().text(), 'Zum Inhalt springen')
+  assert.equal(de('main').attr('id'), de('body a').first().attr('href').slice(1))
+  assert.equal(cheerio.load(withFrame(SOURCE('en'), frame))('.skip-link').text(), 'Skip to content')
+  assert.equal(cheerio.load(withFrame(SOURCE('de').replace('<main>', '<main class="page-content">'), frame))('main#main').attr('class'), 'page-content')
+  assert.throws(() => withFrame(SOURCE('de').replace('<main>', '<main id="own">'), frame), /<main> carries no id of its own/)
+  assert.throws(() => withFrame(SOURCE('de').replace(/<main>[\s\S]*<\/main>/, '<div></div>'), frame), /has a <main>/)
+  const post = cheerio.load(page())
+  assert.equal(post('body a').first().attr('href'), '#main')
+  assert.equal(post('main#main').length, 1)
+})
+
 test('#253: the language of the page decides the language of its frame; a page may add a credit to the footer', () => {
   const en = cheerio.load(withFrame(SOURCE('en'), { navSnippet: NAV, file: 'pages/elfi.html', year: 2031 }))
   assert.equal(en('.mobile-menu-btn').attr('aria-label'), 'Open menu')

@@ -109,6 +109,23 @@
     }
 }
 
+/* The first stop of a keyboard: over the menu, to the content. Shown when it has the focus. */
+.skip-link {
+    position: absolute;
+    left: var(--spacing-sm);
+    top: -4rem;
+    z-index: 2000;
+    padding: var(--spacing-xs) var(--spacing-sm);
+    background: var(--color-primary);
+    color: #fff;
+    border-radius: var(--radius-sm);
+    text-decoration: none;
+}
+
+.skip-link:focus {
+    top: var(--spacing-sm);
+}
+
 /* The menu bar is fixed: what a link jumps to stays visible below it. */
 :target {
     scroll-margin-top: 6rem;
