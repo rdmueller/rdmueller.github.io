@@ -599,7 +599,6 @@
         </div>
     </footer>
 
-    <!-- Video Lightbox -->
     <script src="js/main.js"></script>
     <script>
         (function() {
@@ -676,7 +675,8 @@
                     if (e.target === lightbox) closeLightbox();
                 });
                 document.addEventListener('keydown', (e) => {
-                    if (e.key === 'Escape') closeLightbox();
+                    // Only when open: otherwise Escape would pull the focus away from wherever it is.
+                    if (e.key === 'Escape' && lightbox.classList.contains('visible')) closeLightbox();
                 });
 
                 const confStats = new Map();

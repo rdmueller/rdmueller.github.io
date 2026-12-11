@@ -46,7 +46,7 @@ test('#257 AC1: a click opens the video in the lightbox, Escape closes it, focus
 
   await tab.keyboard.press('Escape')
   assert.equal(await lightbox.getAttribute('aria-hidden'), 'true')
-  assert.equal(await lightbox.locator('iframe').getAttribute('src'), '')
+  assert.equal(await lightbox.locator('iframe').count(), 0)
   assert.equal(await button.evaluate((el) => el === document.activeElement), true)
   await close()
 })
@@ -74,7 +74,10 @@ test('#257 AC3: nothing is asked of YouTube before the click, the player only af
 
 test('#257: a recording in the talks list opens in the lightbox, too', async () => {
   const { tab, close } = await open('pages/talks.html')
-  const link = tab.locator('.talk-links a[data-youtube]').first()
+  // The newest year need not hold a recording: take the first one that is shown, or open its year.
+  const year = await tab.locator('.tab-content:has(.talk-links a[data-youtube])').first().getAttribute('data-year')
+  await tab.locator(`.tab-btn[data-year="${year}"], [data-year="${year}"]:not(.tab-content)`).first().click()
+  const link = tab.locator(`.tab-content[data-year="${year}"] .talk-links a[data-youtube]`).first()
   await link.scrollIntoViewIfNeeded()
   await link.click()
   await tab.locator('#video-lightbox.active').waitFor()
@@ -94,5 +97,45 @@ test('#257: the three recordings that lost their link are in the talks list', as
   const { tab, close } = await open('pages/talks.html')
   const hrefs = await tab.locator('.talk-links a[data-youtube]').evaluateAll((links) => links.map((a) => a.href))
   for (const id of ['zeKc7FFSSv0', 'U5e7F3LnHvY', 'Gagw6qa8sek']) assert.ok(hrefs.some((href) => href.includes(id)), id)
+  await close()
+})
+
+test('#257: after closing, "Back" does not load the player again', async () => {
+  const { tab, asked, close } = await open('pages/blog.html')
+  await tab.goto(`${origin}/index.html`, { waitUntil: 'load' })
+  await tab.locator('#talks a[data-youtube]').first().click()
+  await tab.locator('#video-lightbox.active').waitFor()
+  await tab.keyboard.press('Escape')
+  const before = asked.length
+  await tab.goBack({ waitUntil: 'load' })
+  assert.match(tab.url(), /pages\/blog\.html$/)
+  assert.equal(youtube(asked.slice(before)).length, 0)
+  await close()
+})
+
+test('#257: Escape after a closed conference card leaves the focus on the video button', async () => {
+  const { tab, close } = await open('index.html')
+  const card = tab.locator('.conference-card').first()
+  await card.scrollIntoViewIfNeeded()
+  await card.click()
+  await tab.locator('.conf-lightbox.visible').waitFor()
+  await tab.keyboard.press('Escape')
+  await tab.locator('.conf-lightbox.visible').waitFor({ state: 'detached' }).catch(() => {})
+  const button = tab.locator('#talks a[data-youtube]').first()
+  await button.click()
+  await tab.locator('#video-lightbox.active').waitFor()
+  await tab.keyboard.press('Escape')
+  assert.equal(await button.evaluate((el) => el === document.activeElement), true)
+  await close()
+})
+
+test('#257: a Short opens in a portrait player', async () => {
+  const { tab, close } = await open('pages/blog/solid-semantic-anchor.html')
+  await tab.locator('.video-facade a').click()
+  const frame = tab.locator('#video-lightbox.active iframe')
+  await frame.waitFor()
+  const box = await frame.boundingBox()
+  assert.ok(box.height > box.width * 1.6, `player is ${Math.round(box.width)}×${Math.round(box.height)}`)
+  assert.ok(box.height <= 720, 'player fits the window')
   await close()
 })

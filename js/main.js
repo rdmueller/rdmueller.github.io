@@ -154,6 +154,7 @@
     };
 
     let lightbox = null;
+    let lightboxContainer = null;
     let lightboxFrame = null;
     let lightboxClose = null;
     let previouslyFocusedElement = null;
@@ -162,7 +163,10 @@
         if (!lightbox || !lightbox.classList.contains('active')) return;
         lightbox.classList.remove('active');
         lightbox.setAttribute('aria-hidden', 'true');
-        lightboxFrame.src = '';
+        // The player is removed, not emptied: setting src again would leave an
+        // entry in the history, and "Back" would load the video once more.
+        if (lightboxFrame) lightboxFrame.remove();
+        lightboxFrame = null;
         document.body.style.overflow = '';
         if (previouslyFocusedElement && typeof previouslyFocusedElement.focus === 'function') {
             previouslyFocusedElement.focus();
@@ -190,18 +194,12 @@
             close.textContent = '\u00d7';
             const container = document.createElement('div');
             container.className = 'video-container';
-            const frame = document.createElement('iframe');
-            frame.id = 'video-iframe';
-            frame.title = 'YouTube Video';
-            frame.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture');
-            frame.setAttribute('allowfullscreen', '');
-            container.appendChild(frame);
             content.appendChild(close);
             content.appendChild(container);
             lightbox.appendChild(content);
             document.body.appendChild(lightbox);
         }
-        lightboxFrame = lightbox.querySelector('iframe');
+        lightboxContainer = lightbox.querySelector('.video-container');
         lightboxClose = lightbox.querySelector('.video-lightbox-close');
         if (lightboxClose) lightboxClose.addEventListener('click', closeLightbox);
         lightbox.addEventListener('click', function(e) {
@@ -218,7 +216,16 @@
         e.preventDefault();
         ensureLightbox();
         previouslyFocusedElement = link;
+        if (lightboxFrame) lightboxFrame.remove();
+        lightboxFrame = document.createElement('iframe');
+        lightboxFrame.id = 'video-iframe';
+        lightboxFrame.title = 'YouTube Video';
+        lightboxFrame.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture');
+        lightboxFrame.setAttribute('allowfullscreen', '');
         lightboxFrame.src = 'https://www.youtube-nocookie.com/embed/' + videoId + '?autoplay=1';
+        lightboxContainer.appendChild(lightboxFrame);
+        // A portrait video (a Short) gets a portrait player.
+        lightbox.classList.toggle('portrait', link.hasAttribute('data-youtube-portrait'));
         lightbox.classList.add('active');
         lightbox.setAttribute('aria-hidden', 'false');
         document.body.style.overflow = 'hidden';
