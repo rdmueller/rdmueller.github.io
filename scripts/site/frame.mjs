@@ -1,6 +1,9 @@
 /**
  * What every page of the site shares: the menu and the footer.
  */
+import * as cheerio from 'cheerio'
+import { jsonForScript } from './html.mjs'
+
 export const SITE_URL = 'https://rdmueller.github.io/'
 export const AUTHOR = 'Ralf D. Müller'
 
@@ -106,6 +109,32 @@ export function pagesFor(file) {
   const dirs = file.split('/').slice(0, -1)
   if (dirs[0] === 'pages') return '../'.repeat(dirs.length - 1)
   return `${'../'.repeat(dirs.length)}pages/`
+}
+
+/**
+ * A page with a description of itself for search engines (JSON-LD), made from
+ * what its <head> says already: address, title, description, language. A page
+ * that describes itself, that names no canonical address or that asks not to
+ * be listed stays as it is.
+ * @param type the schema.org type of the page
+ */
+export function withPageData(html, type = 'WebPage') {
+  const $ = cheerio.load(html)
+  const url = $('link[rel="canonical"]').attr('href')
+  if (!url || $('script[type="application/ld+json"]').length || /noindex/i.test($('meta[name="robots" i]').attr('content') ?? '')) return html
+  const data = {
+    '@context': 'https://schema.org',
+    '@type': type,
+    url,
+    name: $('title').text().trim(),
+    description: $('meta[name="description"]').attr('content')?.trim(),
+    inLanguage: $('html').attr('lang'),
+    isPartOf: { '@type': 'WebSite', url: SITE_URL, name: AUTHOR },
+  }
+  const block = `    <script type="application/ld+json">\n${jsonForScript(data, '    ')}\n    </script>\n`
+  const end = html.search(/^[ \t]*<\/head>/m)
+  if (end === -1) throw new Error('the page has no </head> on a line of its own')
+  return html.slice(0, end) + block + html.slice(end)
 }
 
 const ANY_PLACE = /<!--\s*site:/

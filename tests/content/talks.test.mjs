@@ -132,7 +132,7 @@ test('#223 AC: the built pages list all talks and all conference logos, and the 
   const page = cheerio.load(pages.get('pages/talks.html'))
   assert.equal(page('.talk-item').length, talks.length)
   assert.equal(page('#talks-intro').text().replace(/\s+/g, ' ').trim().split(' ').slice(0, 3).join(' '), `Über ${talks.length} Vorträge`)
-  assert.equal(page('script:not([src])').length, 0) // nothing is rendered in the browser
+  assert.equal(page('script:not([src]):not([type="application/ld+json"])').length, 0) // nothing is rendered in the browser; JSON-LD is data
   for (const img of page('.talk-logo img').get()) assert.ok(fs.existsSync(path.join(REPO, 'pages', page(img).attr('src'))), page(img).attr('src'))
   const text = pages.get('text/pages-talks.txt')
   for (const talk of talks) assert.ok(text.includes(talk.title), talk.title)

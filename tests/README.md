@@ -27,6 +27,7 @@ baseline in `invariants/baseline/` that lists the pages known to violate it.
 | INV-01 | Content is present without JavaScript: at least 95 % of the text of `<main>` |
 | INV-02 | Every page links to Impressum and Datenschutz |
 | INV-03 | Pages contact only hosts the privacy policy names |
+| INV-04 | Every indexable page carries complete metadata: canonical address, description, `og:image` that exists, JSON-LD that parses, exactly one `<h1>`; the index and the posts of Ralf's Corner offer the feed |
 | INV-05 | A page names its language (`de` or `en`), and its menu bar and footer speak it; a word of the other language carries `lang` |
 | INV-07 | No broken internal link or anchor, valid HTML (a small rule set of html-validate) |
 
@@ -76,6 +77,10 @@ of `index.html`. A hand-written page marks two places, `<!-- site:navbar -->` an
 `<!-- site:footer -->`; the build puts the frame there (`scripts/site/frame.mjs`),
 with the menu from `scripts/nav-snippet.html` and in the language of the page:
 every entry of the menu carries its German label as text and its English one in `data-en`.
+
+A hand-written page with the frame gets a description of itself for search
+engines (JSON-LD `WebPage`), made from what its `<head>` says: address, title,
+description, language. A page that carries its own JSON-LD keeps it.
 
 A hand-written page carries no `<style>` of its own. It asks for rule sets by
 name, `<!-- site:style talk-detail -->` or several, `<!-- site:style dark-factory lang-toggle -->`;
