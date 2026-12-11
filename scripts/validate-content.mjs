@@ -1,0 +1,109 @@
+#!/usr/bin/env node
+/**
+ * Validates the content against its schemas (content/schemas). (Story #246)
+ *
+ *   node scripts/validate-content.mjs [repoDir]
+ *
+ * Every problem names file, entry and field. Exit 1 on any problem.
+ */
+import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+import Ajv2020 from 'ajv/dist/2020.js'
+import addFormats from 'ajv-formats'
+
+const HERE = path.dirname(fileURLToPath(import.meta.url))
+export const SCHEMA_DIR = path.resolve(HERE, '..', 'content', 'schemas')
+
+/** Which file holds a list of which entity, and how a person recognises an entry. */
+export const COLLECTIONS = [
+  { file: 'data/talks.json', entity: 'talk', label: (talk) => [talk.date, talk.title].filter(Boolean).join(' ') },
+  { file: 'data/conferences.json', entity: 'conference', label: (conference) => conference.name, unique: 'id' },
+]
+
+export function loadValidator(schemaDir = SCHEMA_DIR) {
+  const ajv = new Ajv2020({ allErrors: true, strict: true })
+  addFormats(ajv)
+  for (const name of fs.readdirSync(schemaDir).filter((file) => file.endsWith('.schema.json')).sort()) {
+    ajv.addSchema(JSON.parse(fs.readFileSync(path.join(schemaDir, name), 'utf-8')), name)
+  }
+  return (entity) => ajv.getSchema(`${entity}.schema.json`)
+}
+
+const fieldOf = (error) => {
+  const at = error.instancePath.replace(/^\//, '').replace(/\//g, '.')
+  if (error.keyword === 'required') return [at, error.params.missingProperty].filter(Boolean).join('.')
+  if (error.keyword === 'additionalProperties') return [at, error.params.additionalProperty].filter(Boolean).join('.')
+  return at || '(entry)'
+}
+
+const reasonOf = (error, value) => {
+  if (error.keyword === 'required') return 'is missing'
+  if (error.keyword === 'additionalProperties') return 'is not a field of the model'
+  if (error.keyword === 'enum') return `is ${JSON.stringify(value)}, allowed: ${error.params.allowedValues.join(', ')}`
+  return `is ${JSON.stringify(value)}: ${error.message}`
+}
+
+const valueAt = (entry, instancePath) =>
+  instancePath.split('/').slice(1).reduce((value, key) => value?.[key.replace(/~1/g, '/').replace(/~0/g, '~')], entry)
+
+/**
+ * @returns {{file: string, entry: string, field: string, reason: string}[]}
+ */
+export function validateEntries(entries, { file, entity, label, unique }, schemaOf) {
+  if (!Array.isArray(entries)) return [{ file, entry: '(file)', field: '(file)', reason: 'must be a list' }]
+  const validate = schemaOf(entity)
+  const problems = []
+  const seen = new Map()
+  entries.forEach((entry, index) => {
+    const name = `#${index + 1}${entry && label(entry) ? ` "${label(entry)}"` : ''}`
+    if (!validate(entry)) {
+      const told = new Set()
+      for (const error of validate.errors) {
+        // anyOf reports each branch and then itself: one line per field is enough.
+        const field = fieldOf(error)
+        if (told.has(field) || (error.keyword !== 'anyOf' && validate.errors.some((e) => e.keyword === 'anyOf' && fieldOf(e) === field))) continue
+        told.add(field)
+        const reason = error.keyword === 'anyOf'
+          ? `is ${JSON.stringify(valueAt(entry, error.instancePath))}: matches none of the allowed forms`
+          : reasonOf(error, valueAt(entry, error.instancePath))
+        problems.push({ file, entry: name, field, reason })
+      }
+    }
+    if (unique && entry?.[unique] !== undefined) {
+      if (seen.has(entry[unique])) problems.push({ file, entry: name, field: unique, reason: `${JSON.stringify(entry[unique])} is used by ${seen.get(entry[unique])} already` })
+      else seen.set(entry[unique], name)
+    }
+  })
+  return problems
+}
+
+export function validateRepo(repoDir, schemaOf = loadValidator()) {
+  const problems = []
+  let entries = 0
+  for (const collection of COLLECTIONS) {
+    const file = path.join(repoDir, collection.file)
+    let data
+    try {
+      data = JSON.parse(fs.readFileSync(file, 'utf-8'))
+    } catch (error) {
+      problems.push({ file: collection.file, entry: '(file)', field: '(file)', reason: error.message })
+      continue
+    }
+    entries += Array.isArray(data) ? data.length : 0
+    problems.push(...validateEntries(data, collection, schemaOf))
+  }
+  return { problems, entries }
+}
+
+export const format = (problem) => `${problem.file}: entry ${problem.entry}: field ${problem.field} ${problem.reason}`
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const { problems, entries } = validateRepo(path.resolve(process.argv[2] ?? '.'))
+  if (problems.length) {
+    console.error(`Content is not valid — ${problems.length} problem(s):`)
+    for (const problem of problems) console.error(`  ${format(problem)}`)
+    process.exit(1)
+  }
+  console.log(`Content is valid — ${entries} entries in ${COLLECTIONS.map((c) => c.file).join(', ')}.`)
+}

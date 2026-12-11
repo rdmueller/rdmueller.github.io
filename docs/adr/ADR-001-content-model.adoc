@@ -1,0 +1,80 @@
+= ADR-001: The content model is the single source of truth
+:revdate: 2026-12-11
+
+== Status
+
+Accepted.
+
+== Context
+
+HTML is source and output at once.
+Each fact about a post exists up to three times: in the article, in its JSON-LD and in `data/blog.json`.
+Scripts read finished pages to get data back: the sitemap takes dates from JSON-LD, the text versions take them from the sitemap.
+Four scripts walk the file tree, each with its own list of what to skip.
+
+The copies drift.
+A count on 2026-12-11 found 55 posts whose tags differ between article and `data/blog.json`, 36 with differing descriptions and 8 with differing titles (issue #221).
+A post needs changes in up to twelve files (pull request #218).
+
+The site will get a build pipeline (issue #236).
+Which generator builds it is open (issue #179).
+The model must not depend on that choice.
+
+== Decision
+
+We define the content once, as entities with a JSON Schema each, in `content/schemas/`:
+Post, Page, Tag, Talk, Conference, Character and Comment.
+
+. Every fact is stored in exactly one place.
+. Everything else is derived: headings, meta tags, JSON-LD, tag footers, blog index, feed, sitemap, text versions.
+. No script reads generated HTML to obtain data.
+. Validation against the schemas is the first step of every build. It fails with file, entry and field.
+. A post is one file: front matter with the fields of the Post schema, then the body. Its seed comments are part of it.
+. Lists that are no prose stay JSON: talks, conferences, tags, characters.
+. Unknown is said by leaving a field out. Empty strings and `null` are not values.
+
+The schemas describe the target.
+Fields the data does not hold yet are optional until their story fills them: `conference` on a talk (with the pipeline, issue #236), the files for posts and pages (issue #247), the tag vocabulary (issue #248).
+
+== Alternatives considered
+
+A:: Front matter per post, JSON for lists. This decision.
+B:: One central JSON file for all posts, bodies in separate HTML fragments.
+C:: Status quo: hand-written HTML, with `data/blog.json` as a second copy kept in step by checks.
+
+.Pugh matrix, baseline C. +1 better, 0 equal, -1 worse than the baseline.
+[cols="3,1,1,1",options="header"]
+|===
+| Criterion | A | B | C
+
+| One place per fact | +1 | +1 | 0
+| A new post touches few files | +1 | 0 | 0
+| Merge conflicts between post branches | +1 | -1 | 0
+| Independent of the generator | +1 | +1 | 0
+| Effort to migrate 101 posts | -1 | -1 | 0
+| Author sees text and metadata together | +1 | -1 | 0
+
+| Sum | +4 | -1 | 0
+|===
+
+B loses where A wins: every post branch edits the same file, and the author keeps metadata and text apart.
+C costs nothing now and keeps costing with every post.
+
+== Consequences
+
+Positive:
+
+* A contradiction between article and index can no longer exist.
+* A malformed date, an unknown tag or a missing description stops the build instead of reaching readers.
+* The generator can change without touching the content.
+
+Negative:
+
+* 101 posts must be migrated. Where today's copies disagree, the author decides; no script guesses (issue #247).
+* Until the pipeline generates the pages, model and HTML exist side by side. A check must keep them in step for that time.
+* Authors write front matter. A scaffold command has to make that cheap (issue #254).
+
+== Verification
+
+* `npm run validate` checks `data/talks.json` and `data/conferences.json` today, and the content files once they exist.
+* `tests/content/validate.test.mjs` holds the acceptance criteria of issue #246.

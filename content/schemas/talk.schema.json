@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rdmueller.github.io/content/schemas/talk.schema.json",
+  "title": "Talk",
+  "description": "One appearance: a talk, workshop, podcast episode, keynote, panel or tutorial.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "title",
+    "date",
+    "type"
+  ],
+  "properties": {
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "event": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Absent when unknown or not public."
+    },
+    "location": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Absent when unknown."
+    },
+    "date": {
+      "type": "string",
+      "format": "date",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+      "description": "ISO 8601 calendar date, YYYY-MM-DD."
+    },
+    "type": {
+      "enum": [
+        "Talk",
+        "Workshop",
+        "Podcast",
+        "Keynote",
+        "Panel",
+        "Tutorial"
+      ]
+    },
+    "url": {
+      "anyOf": [
+        {
+          "type": "string",
+      "pattern": "^https?://\\S+$"
+        },
+        {
+          "type": "string",
+          "pattern": "^(?!/)(?!.*\\.\\.)[A-Za-z0-9._/-]+$",
+          "description": "Path from the site root, without leading slash."
+        }
+      ],
+      "description": "Event page, or the abstract page on this site."
+    },
+    "video": {
+      "type": "string",
+      "pattern": "^https?://\\S+$",
+      "description": "Recording."
+    },
+    "conference": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "description": "Id of a Conference. Replaces matching by alias."
+    }
+  }
+}

@@ -12,7 +12,7 @@ import * as cheerio from 'cheerio'
  * Directories that never hold pages of the site: tooling, and build output
  * that may lie inside the repository. Dot entries are skipped as well.
  */
-const SKIP_DIRS = new Set(['node_modules', 'scripts', 'docs', 'tests', '_site', 'dist'])
+const SKIP_DIRS = new Set(['node_modules', 'scripts', 'docs', 'tests', 'content', '_site', 'dist'])
 
 /** Site-relative paths of all HTML pages below `root`, sorted. */
 export function listPages(root) {
