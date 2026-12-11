@@ -41,3 +41,13 @@ test('#244 INV-08: a class without rule is named; a part of another name does no
     remove()
   }
 })
+
+test('#244 INV-08: structured data excuses no class, and an odd class name does not break the check', () => {
+  const { told, remove } = siteWith({ 'css/style.min.css': '.card{color:red}', 'js/main.js': "const axb = 'c  '" })
+  try {
+    assert.equal(told('<p class="tag">x</p>', '<script type="application/ld+json">{"keywords":"tag"}</script>'), 'class without rule: tag')
+    assert.equal(told('<p class="c++ x( a.b">x</p>'), 'classes without rule: a.b, c++, x(')
+  } finally {
+    remove()
+  }
+})

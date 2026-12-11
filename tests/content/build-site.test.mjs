@@ -505,6 +505,7 @@ test('#253 AC: no hand-written page carries its own <style>, and every rule set 
   assert.deepEqual(Object.keys(loadStyles(REPO)).filter((name) => !asked.has(name)), [])
 })
 
+// Both builds share .cache/images: this proves the pages reproducible, not the image encoder.
 test('#244 INV-09: building twice yields the same site, byte for byte', async () => {
   const first = await builtSite()
   const second = fs.mkdtempSync(path.join(os.tmpdir(), 'site-'))

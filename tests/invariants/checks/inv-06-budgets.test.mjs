@@ -49,3 +49,14 @@ test('#244 INV-06: a heavy link preview and heavy scripts are named, all at once
     remove()
   }
 })
+
+test('#244 INV-06: an image counts with the heaviest file of its srcset, and LAZY is lazy', () => {
+  const { told, remove } = siteWith({ 'v/a.480.webp': 100 * KB, 'v/a.960.webp': 300 * KB, 'v/a.1600.webp': 600 * KB })
+  try {
+    assert.equal(told('<img src="../../v/a.960.webp" srcset="../../v/a.480.webp 480w, ../../v/a.960.webp 960w" alt="">'), null)
+    assert.equal(told('<img src="../../v/a.960.webp" srcset="../../v/a.480.webp 480w, ../../v/a.960.webp 960w, ../../v/a.1600.webp 1600w" alt="">'), 'images loaded at once: 600 kB, budget 500 kB')
+    assert.equal(told('<img src="../../v/a.1600.webp" alt="" loading="LAZY">'), null)
+  } finally {
+    remove()
+  }
+})
