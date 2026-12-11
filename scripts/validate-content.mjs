@@ -19,6 +19,7 @@ export const SCHEMA_DIR = path.resolve(HERE, '..', 'content', 'schemas')
 export const COLLECTIONS = [
   { file: 'data/talks.json', entity: 'talk', label: (talk) => [talk.date, talk.title].filter((part) => typeof part === 'string').join(' ') },
   { file: 'data/conferences.json', entity: 'conference', label: (conference) => (typeof conference.name === 'string' ? conference.name : ''), unique: 'id' },
+  { file: 'data/tags.json', entity: 'tag', label: (tag) => (typeof tag.name === 'string' ? tag.name : ''), unique: 'name' },
   // One file per post: the folder is the list.
   { dir: 'content/posts', file: 'content/posts', entity: 'post', label: (post) => (typeof post.slug === 'string' ? post.slug : ''), unique: 'slug' },
 ]
@@ -109,6 +110,45 @@ export function validateReferences(talks, conferences) {
   return problems
 }
 
+/**
+ * A post may only carry tags of the vocabulary (data/tags.json): the tags on a post are the tags a reader can filter by.
+ * Spelling counts. A spelling that was merged into a tag is answered with that tag.
+ */
+export function validateTags(posts, tags) {
+  const problems = []
+  const names = tags.map((tag) => tag?.name).filter((name) => typeof name === 'string')
+  const allowed = new Set(names)
+  const spellings = new Map()
+  tags.forEach((tag, index) => {
+    if (typeof tag?.name !== 'string') return
+    const key = tag.name.toLowerCase()
+    if (spellings.has(key)) {
+      problems.push({ file: 'data/tags.json', entry: `#${index + 1} "${tag.name}"`, field: 'name', reason: `differs from "${spellings.get(key)}" only by case` })
+    } else spellings.set(key, tag.name)
+  })
+  tags.forEach((tag, index) => {
+    if (typeof tag?.name !== 'string') return
+    for (const alias of (Array.isArray(tag.aliases) ? tag.aliases : []).filter((value) => typeof value === 'string')) {
+      const key = alias.toLowerCase()
+      if (spellings.has(key) && spellings.get(key) !== tag.name) {
+        problems.push({ file: 'data/tags.json', entry: `#${index + 1} "${tag.name}"`, field: 'aliases',
+          reason: `${JSON.stringify(alias)} is "${spellings.get(key)}" already` })
+      } else spellings.set(key, tag.name)
+    }
+  })
+  posts.forEach((post, index) => {
+    for (const tag of (Array.isArray(post?.tags) ? post.tags : []).filter((value) => typeof value === 'string')) {
+      if (allowed.has(tag)) continue
+      const known = spellings.get(tag.trim().toLowerCase())
+      const reason = known
+        ? `${JSON.stringify(tag)} is no tag: write "${known}"`
+        : `${JSON.stringify(tag)} is no tag. Allowed: ${[...names].sort((a, b) => a.localeCompare(b)).join(', ')}. A new tag goes into data/tags.json first.`
+      problems.push({ file: 'content/posts', entry: `#${index + 1} "${typeof post.slug === 'string' ? post.slug : ''}"`, field: 'tags', reason })
+    }
+  })
+  return problems
+}
+
 const recordsIn = (dir) => fs.readdirSync(dir).filter((name) => name.endsWith('.json')).sort()
 const readFolder = (dir) => recordsIn(dir).map((name) => {
   try {
@@ -140,9 +180,11 @@ export function validateRepo(repoDir, schemaOf = loadValidator()) {
     entries += Array.isArray(data) ? data.length : 0
     problems.push(...validateEntries(data, collection, schemaOf))
     if (collection.dir) problems.push(...misnamed(file, collection))
-    loaded[collection.entity] = Array.isArray(data) ? data : []
+    if (Array.isArray(data)) loaded[collection.entity] = data
   }
   problems.push(...validateReferences(loaded.talk ?? [], loaded.conference ?? []))
+  // Without a vocabulary every tag would be wrong: the file's own problem says enough.
+  if (loaded.tag) problems.push(...validateTags(loaded.post ?? [], loaded.tag))
   return { problems, entries }
 }
 

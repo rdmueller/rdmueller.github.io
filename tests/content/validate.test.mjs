@@ -4,7 +4,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { COLLECTIONS, SCHEMA_DIR, format, loadValidator, validateEntries, validateReferences, validateRepo } from '../../scripts/validate-content.mjs'
+import { COLLECTIONS, SCHEMA_DIR, format, loadValidator, validateEntries, validateReferences, validateRepo, validateTags } from '../../scripts/validate-content.mjs'
 
 // Story #246: the content model as schemas, and a validation that names file, entry and field.
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
@@ -89,6 +89,7 @@ test('#246: a file that is no list, or no JSON, is a problem and not a crash', (
   fs.mkdirSync(path.join(dir, 'data'))
   fs.writeFileSync(path.join(dir, 'data/talks.json'), '[{"title": ')
   fs.writeFileSync(path.join(dir, 'data/conferences.json'), '[]')
+  fs.writeFileSync(path.join(dir, 'data/tags.json'), '[]')
   fs.mkdirSync(path.join(dir, 'content/posts'), { recursive: true })
   fs.writeFileSync(path.join(dir, 'content/posts/a.json'), '{"slug": ')
   const { problems } = validateRepo(dir, schemaOf)
@@ -101,13 +102,14 @@ test('#247: the posts are one record per file, and a record is named after its s
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'validate-'))
   fs.mkdirSync(path.join(dir, 'data'))
   for (const file of ['talks', 'conferences']) fs.writeFileSync(path.join(dir, `data/${file}.json`), '[]')
+  fs.writeFileSync(path.join(dir, 'data/tags.json'), '[{"name": "A"}]')
   fs.mkdirSync(path.join(dir, 'content/posts'), { recursive: true })
   const post = { slug: 'a', title: 'A', description: 'x'.repeat(60), date: '2026-01-02', lang: 'de', tags: ['A'], image: 'images/a.png', imageAlt: 'A', series: 'ralf' }
   fs.writeFileSync(path.join(dir, 'content/posts/a.json'), JSON.stringify(post))
   fs.writeFileSync(path.join(dir, 'content/posts/b.json'), JSON.stringify({ ...post, slug: 'c', tags: [] }))
   fs.writeFileSync(path.join(dir, 'content/posts/CONFLICTS.md'), '# no record')
   const { problems, entries } = validateRepo(dir, schemaOf)
-  assert.equal(entries, 2)
+  assert.equal(entries, 3)
   assert.deepEqual(problems.map((p) => [p.entry, p.field]), [['#2 "c"', 'tags'], ['#2 "c" (b.json)', 'slug']])
   assert.match(problems[1].reason, /must be the file name without \.json/)
   fs.rmSync(dir, { recursive: true })
@@ -118,6 +120,7 @@ test('#246: the data of the site is valid', () => {
   assert.deepEqual(problems.map(format), [])
   assert.equal(entries, JSON.parse(fs.readFileSync(path.join(REPO, 'data/talks.json'), 'utf-8')).length +
     JSON.parse(fs.readFileSync(path.join(REPO, 'data/conferences.json'), 'utf-8')).length +
+    JSON.parse(fs.readFileSync(path.join(REPO, 'data/tags.json'), 'utf-8')).length +
     fs.readdirSync(path.join(REPO, 'content/posts')).filter((name) => name.endsWith('.json')).length)
 })
 
@@ -150,4 +153,57 @@ test('#235: page and tag', () => {
   assert.equal(valid('page', { title: 'Impressum', description: 'Impressum von Ralf D. Müller', lang: 'de' }), true)
   assert.match(valid('page', { title: 'Impressum', description: 'x', lang: 'fr' }), /lang/)
   assert.equal(valid('tag', { name: 'GenAI', aliases: ['AI', 'KI'] }), true)
+})
+
+const VOCABULARY = [{ name: 'GenAI', aliases: ['AI', 'KI'] }, { name: 'Agentic Coding', aliases: ['AI Coding'] }, { name: 'arc42' }]
+
+test('#248: a tag that is not in the vocabulary fails, and the allowed tags are listed', () => {
+  const [problem, ...rest] = validateTags([{ slug: 'a', tags: ['GenAI', 'Vibe Coding'] }], VOCABULARY)
+  assert.deepEqual(rest, [])
+  assert.deepEqual([problem.file, problem.entry, problem.field], ['content/posts', '#1 "a"', 'tags'])
+  assert.equal(problem.reason, '"Vibe Coding" is no tag. Allowed: Agentic Coding, arc42, GenAI. A new tag goes into data/tags.json first.')
+})
+
+test('#248: a merged or differently spelled tag is answered with the tag to write', () => {
+  const reasons = validateTags([{ slug: 'a', tags: ['Ai Coding', 'KI', 'genai', 'Arc42', 'arc42'] }], VOCABULARY).map((p) => p.reason)
+  assert.deepEqual(reasons, ['"Ai Coding" is no tag: write "Agentic Coding"', '"KI" is no tag: write "GenAI"',
+    '"genai" is no tag: write "GenAI"', '"Arc42" is no tag: write "arc42"'])
+})
+
+test('#248: a spelling means one tag', () => {
+  const problems = validateTags([], [{ name: 'GenAI', aliases: ['AI'] }, { name: 'LLM', aliases: ['ai', 'genai'] }])
+  assert.deepEqual(problems.map((p) => [p.entry, p.reason]), [['#2 "LLM"', '"ai" is "GenAI" already'], ['#2 "LLM"', '"genai" is "GenAI" already']])
+})
+
+test('#248: two tags must not share a name; a post in the repository with an unknown tag fails npm run validate', () => {
+  assert.match(validateEntries([{ name: 'GenAI' }, { name: 'GenAI' }], COLLECTIONS.find((c) => c.entity === 'tag'), schemaOf)[0].reason, /is used by #1 "GenAI" already/)
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'validate-'))
+  fs.mkdirSync(path.join(dir, 'data'))
+  for (const file of ['talks', 'conferences']) fs.writeFileSync(path.join(dir, `data/${file}.json`), '[]')
+  fs.writeFileSync(path.join(dir, 'data/tags.json'), JSON.stringify(VOCABULARY))
+  fs.mkdirSync(path.join(dir, 'content/posts'), { recursive: true })
+  const post = { slug: 'a', title: 'A', description: 'x'.repeat(60), date: '2026-01-02', lang: 'de', tags: ['Ai Coding'], image: 'images/a.png', imageAlt: 'A', series: 'ralf' }
+  fs.writeFileSync(path.join(dir, 'content/posts/a.json'), JSON.stringify(post))
+  assert.deepEqual(validateRepo(dir, schemaOf).problems.map(format), ['content/posts: entry #1 "a": field tags "Ai Coding" is no tag: write "Agentic Coding"'])
+  fs.rmSync(dir, { recursive: true })
+})
+
+test('#248: two tags that differ only by case are one too many; what is no text is left to the schema', () => {
+  const problems = validateTags([{ slug: 'a', tags: [null, 'GenAI ', 5] }], [{ name: 'GenAI', aliases: [null] }, { name: 'genai' }, { name: 5 }])
+  assert.deepEqual(problems.map((p) => [p.file, p.entry, p.reason]), [
+    ['data/tags.json', '#2 "genai"', 'differs from "GenAI" only by case'],
+    ['content/posts', '#1 "a"', '"GenAI " is no tag: write "GenAI"'],
+  ])
+})
+
+test('#248: a broken vocabulary is one problem, not one per post', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'validate-'))
+  fs.mkdirSync(path.join(dir, 'data'))
+  for (const file of ['talks', 'conferences']) fs.writeFileSync(path.join(dir, `data/${file}.json`), '[]')
+  fs.writeFileSync(path.join(dir, 'data/tags.json'), '[{"name": ')
+  fs.mkdirSync(path.join(dir, 'content/posts'), { recursive: true })
+  const post = { slug: 'a', title: 'A', description: 'x'.repeat(60), date: '2026-01-02', lang: 'de', tags: ['GenAI'], image: 'images/a.png', imageAlt: 'A', series: 'ralf' }
+  fs.writeFileSync(path.join(dir, 'content/posts/a.json'), JSON.stringify(post))
+  assert.deepEqual(validateRepo(dir, schemaOf).problems.map((p) => [p.file, p.entry]), [['data/tags.json', '(file)']])
+  fs.rmSync(dir, { recursive: true })
 })
