@@ -50,11 +50,13 @@ test('#231 AC: the README names commands and files that exist, shows how to add 
   const scripts = JSON.parse(read('package.json')).scripts
   for (const [, name] of readme.matchAll(/npm run ([a-z:]+)/g)) assert.ok(Object.hasOwn(scripts, name), `npm run ${name} does not exist`)
   // Every path in backticks exists; the example post and the folder the build writes are the exceptions.
-  const EXAMPLE = new Set(['content/posts/my-slug.json', 'content/posts/my-slug.html', 'blog/elfi-my-slug.html', '_site/'])
+  const EXAMPLE = new Set(['content/posts/my-slug.json', 'content/posts/my-slug.html', 'blog/elfi-my-slug.html'])
+  // What the build writes is not in the repository.
+  const BUILT = new Set(['_site/', 'pages/blog.html', 'pages/blog/'])
   const named = [...readme.matchAll(/`((?:\.?[\w-]+\/)+[^`<>… ]*|[\w.-]+\.(?:md|html|json|txt))`/g)].map((found) => found[1])
   assert.ok(named.length > 15, `only ${named.length} paths found in the README`)
   for (const file of named) {
-    if (!EXAMPLE.has(file)) assert.ok(fs.existsSync(path.join(REPO, file)), `${file} does not exist`)
+    if (!EXAMPLE.has(file) && !BUILT.has(file)) assert.ok(fs.existsSync(path.join(REPO, file)), `${file} does not exist`)
   }
   for (const step of ['npm run new:post', 'TODO(new:post)', 'article-content', 'npx playwright install chromium', 'npm test && npm run validate && npm run check']) assert.ok(readme.includes(step), step)
   assert.ok(NOT_SERVED.has('README.md'))
