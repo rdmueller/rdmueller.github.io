@@ -32,7 +32,8 @@ async function firstVisit(tab, page) {
   const failed = []
   const started = (request) => { if (request.resourceType() === 'image') pending.add(request) }
   const ended = async (request) => {
-    if (request.resourceType() !== 'image') return
+    // Only what this visit asked for counts: a late image of the page before belongs to that page.
+    if (!pending.has(request)) return
     try {
       const response = await request.response()
       if (!response || response.status() >= 400) failed.push(request.url())
@@ -52,7 +53,7 @@ async function firstVisit(tab, page) {
     await tab.waitForTimeout(60)
     quiet = pending.size === 0 ? quiet + 1 : 0
     // A request that never ends must fail the test, not hang it.
-    if (Date.now() > deadline) throw new Error(`${page}: after ${PATIENCE / 1000} s still waiting for ${[...pending].map((request) => request.url()).join(', ')}`)
+    if (quiet < 3 && Date.now() > deadline) throw new Error(`${page}: after ${PATIENCE / 1000} s still waiting for ${[...pending].map((request) => request.url()).join(', ')}`)
   }
   tab.off('request', started)
   tab.off('requestfinished', ended)
@@ -67,13 +68,17 @@ async function firstVisits(viewport) {
   await context.route((url) => url.origin !== origin, (route) => route.abort())
   const pages = listPages(site)
   const visits = []
-  await Promise.all(Array.from({ length: TABS }, async () => {
-    const tab = await context.newPage()
-    // A first visit: nothing comes from the cache of an earlier page.
-    await (await context.newCDPSession(tab)).send('Network.setCacheDisabled', { cacheDisabled: true })
-    while (pages.length) visits.push(await firstVisit(tab, pages.pop()))
-  }))
-  await context.close()
+  try {
+    await Promise.all(Array.from({ length: TABS }, async () => {
+      const tab = await context.newPage()
+      // A first visit: nothing comes from the cache of an earlier page.
+      await (await context.newCDPSession(tab)).send('Network.setCacheDisabled', { cacheDisabled: true })
+      while (pages.length) visits.push(await firstVisit(tab, pages.pop()))
+    }))
+  } finally {
+    // Also when one tab gave up: the others must not go on beside the next test.
+    await context.close()
+  }
   return { visits, failed: visits.flatMap((visit) => visit.failed) }
 }
 
