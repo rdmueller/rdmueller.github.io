@@ -8,9 +8,9 @@ import path from 'node:path'
  * Directories that never hold pages of the site: tooling, and build output
  * that may lie inside the repository. Dot entries are skipped as well.
  */
-const SKIP_DIRS = new Set(['node_modules', 'scripts', 'docs', 'tests', '_site', 'dist', 'build'])
-// The source of the content lies at the root. A folder of that name further down is part of the site.
-const SKIP_AT_ROOT = new Set(['content'])
+const SKIP_DIRS = new Set(['node_modules', 'scripts', 'docs', 'tests', '_site', 'dist'])
+// The source of the content and the output of docToolchain lie at the root. A folder of that name further down is part of the site.
+const SKIP_AT_ROOT = new Set(['content', 'build'])
 
 /** Site-relative paths of all files below `root`, sorted. */
 export function listFiles(root) {

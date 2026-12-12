@@ -4,7 +4,7 @@
 :icons: font
 :source-highlighter: highlight.js
 
-NOTE: This document describes the comment feature as it was first built. The architecture of the whole site is in link:arc42.adoc[arc42.adoc]; ADR-002 supersedes the choice of giscus made here.
+NOTE: This document describes the comment feature as it was first built. The architecture of the whole site is in xref:arc42.adoc[arc42.adoc]; ADR-002 supersedes ADR-1 (giscus) and the rendering by JavaScript of ADR-2 made here.
 
 == 1. Einführung und Ziele
 
