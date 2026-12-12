@@ -1,0 +1,15 @@
+{
+  "slug": "aoc-software-factory",
+  "title": "A Sixty-Word Prompt Ran a Software Factory for Twelve Days",
+  "description": "I wanted to know whether an agentic software factory can run for twelve days on its own: read a task it has never seen, build a tested solution, check its own work, ship it and tell me afterwards.",
+  "date": "2026-12-12",
+  "lang": "en",
+  "tags": [
+    "Agentic Coding",
+    "Claude Code",
+    "Dark Factory"
+  ],
+  "image": "images/blog/linkedin/aoc-software-factory.jpg",
+  "imageAlt": "A man with glasses and a greying beard stands in his living room in the morning, holding a coffee mug, and looks at a large wall screen. The screen shows the Advent of Code 2026 statistics page with the completion numbers for each day and the line \"Ralf Müller 24*\": 24 stars. At the right, a small white robot holds a film clapperboard",
+  "series": "ralf"
+}
