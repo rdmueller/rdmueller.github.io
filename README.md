@@ -91,4 +91,4 @@ CI runs these checks on every pull request, plus the host check in a browser (`n
 
 ## Rights
 
-Unless marked otherwise, the texts and images of this site are © Ralf D. Müller, all rights reserved. Some photos name their author in the footer of the page; conference logos and magazine covers belong to their owners. The Inter font (`fonts/LICENSE-Inter.txt`) and `js/talkitover.js` (MIT) carry their own licences. The build scripts have no licence yet (issue #231).
+Unless marked otherwise, the texts and images of this site are © Ralf D. Müller, all rights reserved. Some photos name their author in the footer of the page; conference logos and magazine covers belong to their owners. The Inter font (`fonts/LICENSE-Inter.txt`) and `js/talkitover.js` (MIT) carry their own licences. The code that builds and checks the site (`scripts/`, `tests/`, `.github/`, the configuration files in the root folder) is under the MIT licence (`LICENSE`).
