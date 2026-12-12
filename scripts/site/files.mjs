@@ -28,4 +28,4 @@ export function listFiles(root) {
 }
 
 /** Files at the root that belong to the tooling: part of the repository, not of the deployed site. */
-export const NOT_SERVED = new Set(['package.json', 'package-lock.json', 'lighthouserc.json', 'CLAUDE.md', 'README.md', 'dtcw', 'docToolchainConfig.groovy'])
+export const NOT_SERVED = new Set(['package.json', 'package-lock.json', 'lighthouserc.json', 'CLAUDE.md', 'README.md', 'LICENSE', 'dtcw', 'docToolchainConfig.groovy'])

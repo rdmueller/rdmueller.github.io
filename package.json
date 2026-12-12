@@ -1,6 +1,7 @@
 {
   "name": "rdmueller-website",
   "private": true,
+  "license": "SEE LICENSE IN LICENSE",
   "description": "Personal website of Ralf D. Müller",
   "scripts": {
     "build:css": "cleancss -o css/style.min.css css/style.css",
