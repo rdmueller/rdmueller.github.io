@@ -44,6 +44,22 @@
 
     --color-border: #e2e8f0;
 
+    /* On the dark footer */
+    --color-text-on-dark: #94a3b8;
+
+    /* Code that shows how not to do it, and how to */
+    --color-bad-bg: #fef2f2;
+    --color-bad-border: #fecaca;
+    --color-good-bg: #f0fdf4;
+    --color-good-border: #bbf7d0;
+
+    /* Comments and profile cards: a warm paper tone */
+    --color-paper: #f8f8f5;
+    --color-paper-border: #e8e8e4;
+    --color-paper-rule: #dddddd;
+    --color-paper-text: #444444;
+    --color-paper-text-light: #666666;
+
     /* Typography */
     --font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     --font-size-base: 1rem;
@@ -72,6 +88,13 @@
     /* Layout */
     --container-max: 1200px;
     --container-padding: 1.5rem;
+
+    /* Breakpoints. A media query cannot read a variable: these lines name the
+       widths, and a test holds every media query to them. */
+    --breakpoint-desktop: 968px;
+    --breakpoint-tablet: 768px;
+    --breakpoint-phone-wide: 640px;
+    --breakpoint-phone: 480px;
 
     /* Effects */
     --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
@@ -118,7 +141,7 @@
     z-index: 2000;
     padding: var(--spacing-xs) var(--spacing-sm);
     background: var(--color-primary);
-    color: #fff;
+    color: var(--color-bg);
     border-radius: var(--radius-sm);
     text-decoration: none;
 }
@@ -1192,7 +1215,7 @@ ul, ol {
 .footer {
     padding: var(--spacing-xl) 0;
     background-color: var(--color-bg-dark);
-    color: #94a3b8;
+    color: var(--color-text-on-dark);
 }
 
 .footer .container {
@@ -1209,7 +1232,7 @@ ul, ol {
 }
 
 .footer-nav a {
-    color: #94a3b8;
+    color: var(--color-text-on-dark);
     font-size: var(--font-size-sm);
 }
 
@@ -2302,13 +2325,13 @@ ul, ol {
 }
 
 .code-bad {
-    background-color: #fef2f2;
-    border: 1px solid #fecaca;
+    background-color: var(--color-bad-bg);
+    border: 1px solid var(--color-bad-border);
 }
 
 .code-good {
-    background-color: #f0fdf4;
-    border: 1px solid #bbf7d0;
+    background-color: var(--color-good-bg);
+    border: 1px solid var(--color-good-border);
 }
 
 .code-label {
@@ -2368,7 +2391,7 @@ ul, ol {
    -------------------------------------------------------------------------- */
 .comments-section {
     margin-top: 40px;
-    border-top: 2px solid #e8e8e4;
+    border-top: 2px solid var(--color-paper-border);
     padding-top: 24px;
     max-width: 700px;
 }
@@ -2388,7 +2411,7 @@ ul, ol {
     display: flex;
     gap: 12px;
     padding: 12px;
-    background: #f8f8f5;
+    background: var(--color-paper);
     border-radius: 8px;
 }
 
@@ -2413,14 +2436,14 @@ ul, ol {
 
 .comment-role {
     font-size: 11px;
-    color: #666;
+    color: var(--color-paper-text-light);
     margin-left: 2px;
 }
 
 .comment p {
     font-size: 13px;
     line-height: 1.5;
-    color: #444;
+    color: var(--color-paper-text);
     margin: 0;
 }
 
@@ -2430,13 +2453,13 @@ ul, ol {
 
 .comment-reply {
     margin-left: 52px;
-    border-left: 2px solid #ddd;
+    border-left: 2px solid var(--color-paper-rule);
     padding-left: 16px;
 }
 
 .comment-likes {
     font-size: 12px;
-    color: #666;
+    color: var(--color-paper-text-light);
     margin-top: 4px;
 }
 
@@ -2448,7 +2471,7 @@ ul, ol {
 }
 
 .profile-card {
-    background: #f8f8f5;
+    background: var(--color-paper);
     border-radius: var(--radius-lg);
     padding: var(--spacing-lg);
     text-align: center;
@@ -2514,7 +2537,7 @@ ul, ol {
     }
 
     body {
-        background: #fff;
+        background: var(--color-bg);
     }
 
     main,
