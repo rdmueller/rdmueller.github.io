@@ -2,11 +2,12 @@
 /**
  * Builds the site into an output directory (story #250, ADR-003).
  *
- *   node scripts/build-site.mjs [--out _site]   validate → render → copy
+ *   node scripts/build-site.mjs [--out _site]   validate → render → style sheet → image variants → copy
  *
  * Every post is generated from its record content/posts/<slug>.json and its
  * body content/posts/<slug>.html. From the pages follow the blog index, the feed,
  * sitemap.xml, the text versions in text/ and the button of the home page.
+ * The style sheet css/style.min.css is joined from the parts in content/styles/site/.
  * A hand-written page gets menu bar and footer of the site. Every other file is copied as it is.
  *
  * The repository holds no generated page: the site exists in the output
@@ -17,6 +18,7 @@ import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import sharp from 'sharp'
 import { listFiles, NOT_SERVED } from './site/files.mjs'
+import { renderSheet } from './site/stylesheet.mjs'
 import { withImages } from './site/images.mjs'
 import { renderPostPage } from './site/post-page.mjs'
 import { withHeadingAnchors } from './site/headings.mjs'
@@ -214,10 +216,11 @@ async function withVariants(repoDir, rendered) {
   return [...last.values()]
 }
 
-/** validate → render → variants of the images → copy. Throws with every problem named, before anything is written. */
+/** validate → render → style sheet → variants of the images → copy. Throws with every problem named, before anything is written. */
 export async function build(repoDir, outDir, options) {
   const rendered = await renderSite(repoDir, options)
-  const pages = await withVariants(repoDir, rendered)
+  const sheet = renderSheet(repoDir)
+  const pages = [...await withVariants(repoDir, rendered), sheet]
   prepareOutput(repoDir, outDir)
   const copied = copySite(repoDir, outDir, pages.map((page) => page.file))
   writePages(outDir, pages)

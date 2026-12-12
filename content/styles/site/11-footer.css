@@ -1,0 +1,31 @@
+/* --------------------------------------------------------------------------
+   Footer
+   -------------------------------------------------------------------------- */
+.footer {
+    padding: var(--spacing-xl) 0;
+    background-color: var(--color-bg-dark);
+    color: var(--color-text-on-dark);
+}
+
+.footer .container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--spacing-md);
+}
+
+.footer-nav {
+    display: flex;
+    gap: var(--spacing-lg);
+}
+
+.footer-nav a {
+    color: var(--color-text-on-dark);
+    font-size: var(--font-size-sm);
+}
+
+.footer-nav a:hover {
+    color: white;
+}
+

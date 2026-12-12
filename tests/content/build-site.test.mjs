@@ -131,7 +131,7 @@ test('#250 AC: the built site holds every file of the site; pages come from the 
     const sources = listFiles(REPO).filter((file) => !NOT_SERVED.has(file))
     const built = listFiles(out)
     // Every page that marks a place for the frame passes through the build. Generated without a source file:
-    // the posts, the blog index, the feed, the sitemap and the text versions.
+    // the posts, the blog index, the feed, the sitemap, the style sheet and the text versions.
     const withMenu = sources.filter((file) => file.endsWith('.html') && fs.readFileSync(path.join(REPO, file), 'utf-8').includes('<!-- site:navbar -->'))
     assert.ok(withMenu.length > 20)
     const texts = built.filter((file) => file.startsWith('text/'))
@@ -140,9 +140,9 @@ test('#250 AC: the built site holds every file of the site; pages come from the 
     const variants = built.filter((file) => file.startsWith('v/'))
     assert.ok(variants.length > 100 && variants.every((file) => /^v\/images\/.+\.(png|jpe?g)\.\d+\.(webp|jpg)$/.test(file)))
     const lighter = sources.filter((file) => file.endsWith('.html') && !withMenu.includes(file) && !fs.readFileSync(path.join(out, file)).equals(fs.readFileSync(path.join(REPO, file))))
-    assert.equal(generated, withMenu.length + posts.length + 4 + texts.length + variants.length + lighter.length)
+    assert.equal(generated, withMenu.length + posts.length + 5 + texts.length + variants.length + lighter.length)
     assert.equal(copied, sources.length - withMenu.length - lighter.length)
-    assert.deepEqual(built, [...new Set([...sources, ...posts, 'pages/blog.html', 'pages/blog/feed.xml', 'sitemap.xml', 'data/conference-details.json', ...texts, ...variants])].sort())
+    assert.deepEqual(built, [...new Set([...sources, ...posts, 'pages/blog.html', 'pages/blog/feed.xml', 'sitemap.xml', 'data/conference-details.json', 'css/style.min.css', ...texts, ...variants])].sort())
     for (const file of sources.filter((name) => !withMenu.includes(name) && !lighter.includes(name))) {
       assert.ok(fs.readFileSync(path.join(out, file)).equals(fs.readFileSync(path.join(REPO, file))), file)
     }
@@ -202,6 +202,7 @@ function tempRepo(record = {}) {
   write('data/tags.json', [{ name: 'GenAI' }])
   write('data/characters.json', JSON.parse(fs.readFileSync(path.join(REPO, 'data/characters.json'), 'utf-8')))
   write('scripts/nav-snippet.html', NAV)
+  write('content/styles/site/01-base.css', 'body { margin: 0; }\n')
   write('images/drawing.svg', '<svg xmlns="http://www.w3.org/2000/svg"/>')
   fs.mkdirSync(path.join(repo, 'images'), { recursive: true })
   fs.copyFileSync(path.join(REPO, 'images/blog/elfi/avatar-elfi.png'), path.join(repo, 'images/photo.png'))

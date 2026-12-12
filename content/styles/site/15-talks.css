@@ -1,0 +1,243 @@
+/* --------------------------------------------------------------------------
+   Talks Page
+   -------------------------------------------------------------------------- */
+.page-intro {
+    font-size: var(--font-size-lg);
+    color: var(--color-text-light);
+    max-width: 700px;
+    margin-bottom: var(--spacing-3xl);
+}
+
+/* --------------------------------------------------------------------------
+   Year Tabs
+   -------------------------------------------------------------------------- */
+.booking-cta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-lg);
+    padding: var(--spacing-lg) var(--spacing-xl);
+    background-color: var(--color-bg-alt);
+    border-radius: var(--radius-lg);
+    margin-bottom: var(--spacing-2xl);
+}
+
+.booking-cta p {
+    margin: 0;
+    font-size: var(--font-size-lg);
+    font-weight: 500;
+    color: var(--color-text);
+}
+
+@media (max-width: 640px) {
+    .booking-cta {
+        flex-direction: column;
+        text-align: center;
+    }
+}
+
+.year-tabs {
+    margin-bottom: var(--spacing-3xl);
+}
+
+.tabs-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-sm);
+    margin-bottom: var(--spacing-xl);
+    padding-bottom: var(--spacing-md);
+    border-bottom: 2px solid var(--color-border);
+}
+
+.tab-btn {
+    display: inline-block;
+    text-decoration: none;
+    padding: var(--spacing-sm) var(--spacing-lg);
+    background: none;
+    border: 2px solid var(--color-border);
+    border-radius: var(--radius-md);
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+    color: var(--color-text-light);
+    cursor: pointer;
+    transition: all var(--transition-fast);
+}
+
+.tab-btn:hover {
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+}
+
+.tab-btn.active {
+    background-color: var(--color-primary);
+    border-color: var(--color-primary);
+    color: white;
+}
+
+/* A year of the talks list. Without JavaScript every year is shown under its
+   heading; main.js turns the years into tabs and hides the headings. */
+.tab-year {
+    margin: var(--spacing-xl) 0 var(--spacing-md);
+}
+
+/* A link to a year scrolls to its section: leave room for the fixed menu bar and, with tabs, for the row of years. */
+.tab-content {
+    scroll-margin-top: 6rem;
+}
+
+.tabs-enhanced .tab-content {
+    scroll-margin-top: 13rem;
+}
+
+.tabs-enhanced .tab-year,
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+.talks-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-lg);
+}
+
+.talk-item {
+    display: flex;
+    gap: var(--spacing-xl);
+    padding: var(--spacing-xl);
+    background-color: var(--color-bg-alt);
+    border-radius: var(--radius-lg);
+    transition: all var(--transition-normal);
+}
+
+.talk-item:hover {
+    background-color: var(--color-bg);
+    box-shadow: var(--shadow-md);
+}
+
+.talk-date {
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 80px;
+    height: 80px;
+    background-color: var(--color-primary);
+    color: white;
+    border-radius: var(--radius-md);
+    text-align: center;
+}
+
+.talk-date .day {
+    font-size: var(--font-size-2xl);
+    font-weight: 700;
+    line-height: 1;
+}
+
+.talk-date .month {
+    font-size: var(--font-size-sm);
+    font-weight: 500;
+    text-transform: uppercase;
+}
+
+.talk-date .year {
+    font-size: var(--font-size-sm);
+    opacity: 0.8;
+}
+
+.talk-logo {
+    flex-shrink: 0;
+    width: 80px;
+    height: 80px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--color-bg);
+    border-radius: var(--radius-md);
+    padding: var(--spacing-sm);
+}
+
+.talk-conf-logo {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+}
+
+.talk-conf-logo.conf-logo-inverted {
+    background-color: var(--color-bg-dark);
+    padding: var(--spacing-xs);
+    border-radius: var(--radius-sm);
+}
+
+.talk-info {
+    flex: 1;
+}
+
+.talk-info .talk-type {
+    display: inline-block;
+    padding: var(--spacing-xs) var(--spacing-sm);
+    background-color: var(--color-bg);
+    border: 1px solid var(--color-border);
+    color: var(--color-text-light);
+    font-size: var(--font-size-sm);
+    font-weight: 500;
+    border-radius: var(--radius-sm);
+    margin-bottom: var(--spacing-sm);
+}
+
+.talk-info .talk-title {
+    font-size: var(--font-size-xl);
+    margin-bottom: var(--spacing-xs);
+    color: var(--color-text);
+}
+
+.talk-event {
+    font-weight: 500;
+    color: var(--color-primary);
+    margin-bottom: var(--spacing-sm);
+}
+
+.talk-item .talk-links {
+    display: flex;
+    gap: var(--spacing-sm);
+    margin-top: var(--spacing-sm);
+}
+
+.talk-item .talk-links a {
+    display: inline-block;
+    padding: var(--spacing-xs) var(--spacing-sm);
+    background-color: var(--color-bg-alt);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    font-size: var(--font-size-sm);
+    font-weight: 500;
+    color: var(--color-text-light);
+    transition: all var(--transition-fast);
+}
+
+.talk-item .talk-links a:hover {
+    background-color: var(--color-primary);
+    border-color: var(--color-primary);
+    color: white;
+}
+
+@media (max-width: 640px) {
+    .talk-item {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .talk-date {
+        margin: 0 auto;
+    }
+
+    .talk-logo {
+        margin: 0 auto;
+    }
+}
+
