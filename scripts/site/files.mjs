@@ -8,7 +8,7 @@ import path from 'node:path'
  * Directories that never hold pages of the site: tooling, and build output
  * that may lie inside the repository. Dot entries are skipped as well.
  */
-const SKIP_DIRS = new Set(['node_modules', 'scripts', 'docs', 'tests', '_site', 'dist'])
+const SKIP_DIRS = new Set(['node_modules', 'scripts', 'docs', 'tests', '_site', 'dist', 'build'])
 // The source of the content lies at the root. A folder of that name further down is part of the site.
 const SKIP_AT_ROOT = new Set(['content'])
 
@@ -28,4 +28,4 @@ export function listFiles(root) {
 }
 
 /** Files at the root that belong to the tooling: part of the repository, not of the deployed site. */
-export const NOT_SERVED = new Set(['package.json', 'package-lock.json', 'lighthouserc.json', 'CLAUDE.md', 'README.md'])
+export const NOT_SERVED = new Set(['package.json', 'package-lock.json', 'lighthouserc.json', 'CLAUDE.md', 'README.md', 'dtcw', 'docToolchainConfig.groovy'])

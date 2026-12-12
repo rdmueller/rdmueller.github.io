@@ -85,6 +85,7 @@ CI runs these checks on every pull request, plus the host check in a browser (`n
 | Images | originals in `images/`; the build makes smaller WebP variants |
 | Build | `scripts/build-site.mjs`, its stages in `scripts/site/` |
 | Tests and invariants | `tests/` |
+| Architecture (arc42) | `docs/arc42/arc42.adoc`; `./dtcw local generateHTML` builds it into `build/docs/` (Java 17) |
 | Decisions (ADRs) | `docs/adr/` |
 | Rules for coding agents | `CLAUDE.md` |
 
