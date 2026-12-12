@@ -48,17 +48,12 @@
         "meta-description": "error",
         "document-title": "error",
         "unsized-images": "error",
-        "modern-image-formats": "warn",
-        "uses-responsive-images": "warn",
+        "image-delivery-insight": "warn",
         "unminified-css": "warn",
         "non-composited-animations": "off",
-        "prioritize-lcp-image": "off",
-        "lcp-lazy-loaded": "off",
         "inspector-issues": "off",
         "label-content-name-mismatch": "off",
-        "offscreen-images": "error",
         "unused-javascript": "off",
-        "uses-long-cache-ttl": "off",
         "total-byte-weight": [
           "error",
           {
