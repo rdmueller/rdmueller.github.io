@@ -67,7 +67,7 @@ The top goals, in this order. Chapter 10 makes each of them measurable.
 | One maintainer, agent-assisted | Rules must be executable: a rule without a check drifts.
 | Addresses are permanent | `pages/blog/<slug>.html` never changes; images keep their addresses (ADR-004).
 | Node 22, no generator framework | ADR-003.
-| The repository holds sources only | The build writes `_site/`; no generated page is committed. One kind of generated file is: the thumbnails of the blog index (D-03).
+| The repository holds sources only | The build writes `_site/`; no generated page is committed. The one exception: the thumbnails of the blog index (D-03).
 |===
 
 == Context and Scope
@@ -163,7 +163,7 @@ The site has no server of its own: its architecture is its build. So the contain
 === Level 2: The Build
 
 `scripts/build-site.mjs` composes the stages; each stage is a module in `scripts/site/`, except validation (`scripts/validate-content.mjs`).
-A stage is a function of values: it reads no clock, and only the image stage and the copy touch the disk.
+A stage is a function of values: it reads no clock, and only the image stage, the style sheet stage and the copy touch the disk.
 
 [cols="2,5",options="header"]
 |===

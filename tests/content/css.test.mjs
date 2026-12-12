@@ -4,7 +4,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { REPO, builtSite } from '../lib/built.mjs'
-import { loadSheetParts, joinSheet, minifySheet, renderSheet, SHEET_DIR, SHEET_FILE } from '../../scripts/site/stylesheet.mjs'
+import { loadSheetParts, joinSheet, minifySheet, renderSheet, assertWholeParts, SHEET_DIR, SHEET_FILE } from '../../scripts/site/stylesheet.mjs'
 
 // Issue #232: the style sheet of the site lies in parts; the build joins and minifies them.
 const SHEET = joinSheet(loadSheetParts(REPO))
@@ -41,6 +41,14 @@ test('#232: a part without a number, a folder without parts and a broken rule st
   assert.throws(() => loadSheetParts(path.join(empty, 'nowhere')), /holds no style sheet/)
   assert.throws(() => minifySheet('@import url(other.css);'), /content\/styles\/site: /)
   for (const repo of [unnumbered, empty]) fs.rmSync(repo, { recursive: true })
+})
+
+test('#232: a part that leaves a block open, or closes one of another part, is named', () => {
+  const open = repoWith({ '01-a.css': '@media (max-width: 1px) {\n.a { color: red; }\n', '02-b.css': '.b { content: "{"; } /* } */\n' })
+  assert.throws(() => renderSheet(open), /content\/styles\/site\/01-a\.css: 1 brace\(s\) not closed$/)
+  assert.throws(() => assertWholeParts([{ name: '03-c.css', css: '.c { color: red; } }\n' }]), /03-c\.css: 1 brace\(s\) closed but never opened/)
+  assert.doesNotThrow(() => assertWholeParts(loadSheetParts(REPO)))
+  fs.rmSync(open, { recursive: true })
 })
 
 /** The block of the tokens, and the style sheet without it. */

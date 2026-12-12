@@ -1,8 +1,9 @@
 # Updates of the build's dependencies and of the actions the workflows use.
 # Once a month: minor and patch updates in one pull request per group, a major
 # update in one of its own. The checks say whether it may merge.
-# clean-css minifies the style sheet in the build: an update can change the
-# bytes of css/style.min.css, which the golden master shows.
+# clean-css minifies the style sheet in the build. No check compares its bytes:
+# after an update of clean-css, label the pull request `visual-diff` and look
+# at the screenshots.
 version: 2
 updates:
   - package-ecosystem: npm

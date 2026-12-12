@@ -155,7 +155,7 @@ its text and passes), the order of lines, whitespace between tags, the content
 of non-HTML files beyond the above, and files in dot directories.
 
 **When it blocks.** The comparison runs on every pull request. It fails only
-for a *structural* change: one that touches tooling (`scripts/`, `js/`, `css/`,
+for a *structural* change: one that touches tooling (`scripts/`, `js/`, `content/styles/`,
 `tests/`, workflows, `package.json`) or more than five existing pages. That is
 where content gets lost unnoticed. A pull request that edits a post is shown
 its losses but passes — the loss is the edit, and the diff shows it.

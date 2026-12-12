@@ -19,6 +19,26 @@ export function loadSheetParts(repoDir) {
   return names.map((name) => ({ name, css: fs.readFileSync(path.join(dir, name), 'utf-8') }))
 }
 
+/** Braces a part opens and does not close, or closes without opening: comments and strings left out. */
+function openBraces(css) {
+  const bare = css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/"[^"\n]*"|'[^'\n]*'/g, '')
+  return (bare.match(/\{/g) ?? []).length - (bare.match(/\}/g) ?? []).length
+}
+
+/**
+ * Every part must stand on its own: joined, a part that leaves a block open
+ * would swallow the parts after it, and no minifier says so.
+ */
+export function assertWholeParts(parts) {
+  const problems = parts.flatMap(({ name, css }) => {
+    const { errors, warnings } = new CleanCSS().minify(css)
+    const open = openBraces(css)
+    return [...errors, ...warnings, ...(open ? [`${Math.abs(open)} brace(s) ${open > 0 ? 'not closed' : 'closed but never opened'}`] : [])]
+      .map((problem) => `${SHEET_DIR}/${name}: ${problem}`)
+  })
+  if (problems.length) throw new Error(problems.join('\n'))
+}
+
 /** The parts as one style sheet. */
 export function joinSheet(parts) {
   return parts.map((part) => part.css).join('')
@@ -34,5 +54,7 @@ export function minifySheet(css) {
 
 /** The page the build writes: { file, html }. */
 export function renderSheet(repoDir) {
-  return { file: SHEET_FILE, html: minifySheet(joinSheet(loadSheetParts(repoDir))) }
+  const parts = loadSheetParts(repoDir)
+  assertWholeParts(parts)
+  return { file: SHEET_FILE, html: minifySheet(joinSheet(parts)) }
 }
