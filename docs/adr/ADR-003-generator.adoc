@@ -4,7 +4,7 @@
 == Status
 
 Accepted by the maintaining agent on the owner's mandate "spike with ADR" (issue #179, issue #250).
-The owner may overrule it; the content files do not depend on the choice (ADR-001).
+Confirmed by the owner on 2026-12-12; the review trigger below stays. The content files do not depend on the choice (ADR-001).
 
 Review trigger: docToolchain 4.0 is released and the four findings below are closed.
 

@@ -5,7 +5,7 @@
 
 Accepted by the maintaining agent, within the owner's decision of 2026-12-11 on issue #222:
 "keep the originals in the repository as source; the pipeline builds variants. No history rewrite, no LFS."
-The owner may overrule the choice of format and the one point where this ADR departs from that decision (see Consequences).
+Confirmed by the owner on 2026-12-12, including the choice of format (WebP only) and the one point where this ADR departs from that decision: the originals stay deployed (see Consequences).
 
 == Context
 
