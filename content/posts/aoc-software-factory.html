@@ -175,4 +175,38 @@
                 <p>I'd still be careful with "anyone could have done this". The prompt needed no expertise. The first morning needed somebody who can find a session cookie, notices a missing narrator and remembers a FAQ. And the engineering habits were written down once, in my preferences, for every project I start. That is a low bar, but it is a different one from "no expertise": the expertise has moved out of the prompt and into things you write down once.</p>
 
                 <p>What Advent of Code handed the factory for free is what the rest of us still have to supply: a clear statement of what should be built, and a way to know it is done that doesn't depend on the builder's word.</p>
+
+                <h2>Questions I expect</h2>
+
+                <h3>Which model was it?</h3>
+
+                <p>Claude Opus 5.5 at high reasoning effort, running in cloud sessions of Claude Code.</p>
+
+                <h3>What did it cost?</h3>
+
+                <p>I have no exact figures. As far as I can tell, the whole run fit into a 20-dollar flat-rate subscription.</p>
+
+                <h3>Can I reproduce it?</h3>
+
+                <p>The repository is public, including the rule file, and the prompt is quoted above. The standing preferences were an earlier version of my Semantic Contracts, which are open source: <a href="https://llm-coding.github.io/Semantic-Anchors/contracts">https://llm-coding.github.io/Semantic-Anchors/contracts</a></p>
+
+                <h3>Isn't it unsporting to let an AI play?</h3>
+
+                <p>There is no global leaderboard anymore, and I didn't measure myself against anyone. The FAQ of Advent of Code answers "Should I use AI?" with "No" and gives the gym as the reason. I read that as advice about learning, and I agree with it.</p>
+
+                <h3>Twelve puzzles aren't real software, are they?</h3>
+
+                <p>No, and that is the interesting question: what kind of software was built here? It was built in sandboxed cloud instances, and the result is static HTML plus a few small scripts. The risk was low, which is why I let it merge on its own. I still think it is a solid foundation. How I deal with the problems that come with higher risk is the subject of my talk "Dark Factory?": <a href="https://rdmueller.github.io/dark-factory/">https://rdmueller.github.io/dark-factory/</a></p>
+
+                <h3>Would you let an agent merge with your credentials at work?</h3>
+
+                <p>That depends on the risk. Here it was a hobby repository, a sandbox and a network list of eight hosts. Normally I would give the agent an account of its own.</p>
+
+                <h3>A model reviewing its own work, is that a review?</h3>
+
+                <p>Judge for yourself. On day 2 Copilot found that the narration described a step of the algorithm inaccurately and that a test name stated the wrong total. Both were fixed and the audio was regenerated: <a href="https://github.com/rdmueller/adventofcode2026/pull/9">pull request 9</a>.</p>
+
+                <p>On day 6 the fresh Claude agent and Copilot found the same bug independently. JavaScript lists integer-like object keys in numeric order, so the film moved a different reference point than the narrator described: <a href="https://github.com/rdmueller/adventofcode2026/pull/15">pull request 15</a>.</p>
+
+                <p>Both findings concern the films and the tests, not the answers. That fits the rest of the report: the reviewers earned their keep in the half of the output that has no outside judge.</p>
             </div>
