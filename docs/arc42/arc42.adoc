@@ -434,7 +434,6 @@ Safety, the ninth characteristic of ISO/IEC 25010:2023, has no scenario: a stati
 | ID | Debt | Issue
 
 | D-03 | Thumbnails of the blog index are committed files, made once by `new:post`; the image stage of the build does not make them. | #222
-| D-04 | Four image files nothing refers to: two PNG originals beside the JPEG a page uses, one JPEG with its thumbnail. | —
 | D-06 | Lighthouse checks a fixed list of nine pages, and its job has no time limit. | —
 | D-07 | Headings are found by pattern, not by parsing. | —
 |===
