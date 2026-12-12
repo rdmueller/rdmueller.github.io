@@ -4,6 +4,8 @@
 :icons: font
 :source-highlighter: highlight.js
 
+NOTE: This document describes the comment feature as it was first built. The architecture of the whole site is in xref:arc42.adoc[arc42.adoc]; ADR-002 supersedes ADR-1 (giscus) and the rendering by JavaScript of ADR-2 made here.
+
 == 1. Einführung und Ziele
 
 LinkedWild ist ein fiktives Tier-Social-Network, eingebettet in die statische Website rdmueller.github.io. Es parodiert LinkedIn und bietet zwei Perspektiven:
@@ -56,6 +58,7 @@ Fünf Tier-Charaktere und gelegentlich der Autor („The Hooman“) kommentieren
 [plantuml]
 ----
 @startuml
+!pragma layout smetana
 !include <C4/C4_Context>
 
 title LinkedWild — System Context
@@ -88,6 +91,7 @@ Kommentare sind Inhalt, kein Dienst (ADR-002 in `docs/adr/`).
 [plantuml]
 ----
 @startuml
+!pragma layout smetana
 !include <C4/C4_Container>
 
 title LinkedWild — Container Diagram

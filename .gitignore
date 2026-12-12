@@ -8,3 +8,6 @@ docs/backlog/
 .tmp/
 _site/
 .cache/
+# docToolchain writes the architecture documentation here
+build/
+.gradle/
