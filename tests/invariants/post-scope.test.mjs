@@ -52,7 +52,7 @@ test('#231 AC: the README names commands and files that exist, shows how to add 
   // Every path in backticks exists; the example post and the folder the build writes are the exceptions.
   const EXAMPLE = new Set(['content/posts/my-slug.json', 'content/posts/my-slug.html', 'blog/elfi-my-slug.html'])
   // What the build writes is not in the repository.
-  const BUILT = new Set(['_site/', 'pages/blog.html', 'pages/blog/'])
+  const BUILT = new Set(['_site/', 'pages/blog.html', 'pages/blog/', 'build/docs/'])
   const named = [...readme.matchAll(/`((?:\.?[\w-]+\/)+[^`<>… ]*|[\w.-]+\.(?:md|html|json|txt))`/g)].map((found) => found[1])
   assert.ok(named.length > 15, `only ${named.length} paths found in the README`)
   for (const file of named) {

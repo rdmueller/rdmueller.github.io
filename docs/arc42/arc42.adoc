@@ -1,0 +1,461 @@
+= rdmueller.github.io — Architecture Documentation
+:revdate: 2026-12-12
+:toc: left
+:toclevels: 2
+:sectnums:
+:icons: font
+
+This document follows https://arc42.org[arc42].
+It describes the personal website of Ralf D. Müller as it is built and deployed today.
+Decisions are in `docs/adr/`; this document names them and does not repeat them.
+Build it with `./dtcw local generateHTML` (Java 17; the diagrams need no Graphviz).
+A statement marked *[OPEN]* waits for a decision of the owner.
+
+== Introduction and Goals
+
+=== Requirements Overview
+
+The site presents one person and his work to readers who do not know him yet.
+
+* *Ralf's Corner*: a blog on software architecture, Docs-as-Code and work with AI.
+* *Elfi's Corner*: a second blog with its own voice and its own cast of characters, who also comment on posts.
+* Talks, conferences, trainings and publications.
+* The Dark Factory pages and single pages on concepts, in German and in English.
+* Text versions of all pages, and a button that hands them to an AI assistant ("Let's talk it over").
+
+The site has one author and no reader accounts.
+Readers do not write to it.
+
+=== Quality Goals
+
+The top goals, in this order. Chapter 10 makes each of them measurable.
+
+[cols="1,2,4",options="header"]
+|===
+| # | Goal | What it means here
+
+| 1 | Static first (functional suitability) | What a reader needs is in the HTML. JavaScript only enhances.
+| 2 | Privacy (security) | Loading a page contacts no host the privacy policy does not name.
+| 3 | Light pages (performance efficiency) | A page fits a budget for images, link preview and scripts.
+| 4 | Easy to change (maintainability) | One source per fact; a post is two small files; a rule is a check.
+| 5 | Accessible (interaction capability) | Usable with a keyboard, with reduced motion, with a screen reader.
+|===
+
+*[OPEN]* The order is the maintainer's reading of the owner's decisions (issue #233). The owner may rank them otherwise.
+
+=== Stakeholders
+
+[cols="2,4",options="header"]
+|===
+| Who | Expects
+
+| Readers (developers, architects, organisers of conferences) | Fast pages, readable on a phone, links that stay valid.
+| The owner and author | To publish a post without touching layout or tooling.
+| Coding agents that maintain the site | Rules that are written down and checked (`CLAUDE.md`, the invariants).
+| Search engines, link previews, AI assistants | Complete metadata, a sitemap, a feed, text versions.
+| The supervisory authority (German law) | Impressum and Datenschutz one click from every page.
+|===
+
+== Architecture Constraints
+
+[cols="2,4",options="header"]
+|===
+| Constraint | Consequence
+
+| Hosting is GitHub Pages | Static files only; no server code, no redirects but by HTML; 1 GB site limit.
+| German law (DDG, MStV, GDPR) | Legal links on every page (INV-02); no third-party host on page load (INV-03).
+| One maintainer, agent-assisted | Rules must be executable: a rule without a check drifts.
+| Addresses are permanent | `pages/blog/<slug>.html` never changes; images keep their addresses (ADR-004).
+| Node 22, no generator framework | ADR-003.
+| The repository holds sources only | The build writes `_site/`; no generated page is committed. Two kinds of generated file are: `css/style.min.css` (guarded by a test) and the thumbnails of the blog index (D-03).
+|===
+
+== Context and Scope
+
+=== Business Context
+
+[plantuml, context, svg]
+----
+@startuml
+!pragma layout smetana
+!include <C4/C4_Context>
+Person(reader, "Reader", "Reads posts, looks up talks")
+Person(author, "Author", "Writes posts, adds talks")
+System(site, "rdmueller.github.io", "Static personal website")
+System_Ext(counter, "GoatCounter", "Counts page views, without cookies")
+System_Ext(youtube, "YouTube (nocookie)", "Plays a video after a click")
+System_Ext(assistant, "AI assistant", "Reads the text versions when the reader asks it to")
+System_Ext(linkedin, "LinkedIn", "Discussion of a post")
+Rel(reader, site, "Reads", "HTTPS")
+Rel(author, site, "Publishes by pull request")
+Rel(site, counter, "Page view", "script, on load")
+Rel(reader, youtube, "Watches", "only after a click")
+Rel(reader, assistant, "Opens with a prepared prompt")
+Rel(assistant, site, "Fetches text versions")
+Rel(reader, linkedin, "Discusses", "link")
+@enduml
+----
+
+GoatCounter is the only provider a page contacts on load (two hosts).
+The list is `tests/invariants/allowed-hosts.json`; each entry names its section of the privacy policy.
+
+=== Technical Context
+
+[cols="2,2,4",options="header"]
+|===
+| Interface | Format | Note
+
+| Pages | HTML, CSS, JS, WebP/JPEG/PNG/SVG, WOFF2 | All from the site's own host.
+| Feed | Atom, `pages/blog/feed.xml` | Ralf's Corner.
+| Sitemap | `sitemap.xml` | Every page a search engine may list; an `index.html` as its folder.
+| Text versions | `text/*.txt` | One per page, bundles for the rest; the address list of the talk-it-over button.
+| Link previews | Open Graph, Twitter Card, JSON-LD | Checked by INV-04.
+| Publishing | Git, pull request, GitHub Actions | A merge to `main` deploys.
+|===
+
+== Solution Strategy
+
+[cols="2,4,1",options="header"]
+|===
+| Goal | Approach | Decision
+
+| Static first | The build renders everything a reader needs into HTML: posts, talks, comments, menus, heading anchors. | ADR-002, ADR-003
+| Easy to change | Content is data: a record (JSON, checked by a schema) plus a body (HTML). Layout lives in one place. | ADR-001
+| Light pages | Originals stay; the build makes WebP variants and rewrites the pages to use them. | ADR-004
+| Privacy | Fonts, scripts and images are served by the site; an allow-list is checked in a browser. | INV-03
+| Rules that hold | Every site-wide rule is an invariant with an ID, checked on the built site, with a baseline that may only shrink. | `tests/README.md`
+| Safe change | A golden master compares the built site with the one on `main`: nothing disappears undeclared. | `tests/golden/`
+|===
+
+== Building Block View
+
+=== Level 1: Containers
+
+[plantuml, containers, svg]
+----
+@startuml
+!pragma layout smetana
+!include <C4/C4_Container>
+Person(author, "Author")
+Person(reader, "Reader")
+System_Boundary(repo, "Repository") {
+  Container(content, "Content", "JSON, HTML", "Posts, comments, talks, tags, characters, hand-written pages, images")
+  Container(build, "Build", "Node 22", "validate, render, image variants, copy")
+  Container(checks, "Checks", "node:test, Playwright", "Unit tests, invariants, golden master")
+}
+Container(site, "Built site", "_site/", "Static files")
+System_Ext(pages, "GitHub Pages", "Serves the site")
+System_Ext(ci, "GitHub Actions", "Check, Lighthouse, Deploy")
+Rel(author, content, "Edits")
+Rel(build, content, "Reads")
+Rel(build, site, "Writes")
+Rel(checks, site, "Reads")
+Rel(ci, build, "Runs")
+Rel(ci, checks, "Runs on pull requests and on main")
+Rel(ci, pages, "Deploys on merge to main")
+Rel(pages, site, "Serves")
+Rel(reader, pages, "Reads", "HTTPS")
+@enduml
+----
+
+The site has no server of its own: its architecture is its build. So the containers here are the parts of the repository and what they produce, not processes that run.
+
+=== Level 2: The Build
+
+`scripts/build-site.mjs` composes the stages; each stage is a module in `scripts/site/`, except validation (`scripts/validate-content.mjs`).
+A stage is a function of values: it reads no clock, and only the image stage and the copy touch the disk.
+
+[cols="2,5",options="header"]
+|===
+| Module | Responsibility
+
+| `validate-content.mjs` | Content against its schemas (`content/schemas/`); refuses placeholders of a new post.
+| `post-page.mjs` | The page of a post: head, article, comments, footer.
+| `blog-index.mjs` | The index of Ralf's Corner and its feed.
+| `frame.mjs` | Menu bar, skip link and footer for hand-written pages; shared styles; JSON-LD from the head.
+| `headings.mjs` | Ids and permalinks of the headings of an article.
+| `talks.mjs` | The list of talks, the conference cards, the details a card opens.
+| `comments.mjs` | The comments of the characters under a post (ADR-002; `linkwild.adoc` describes the feature).
+| `images.mjs` | WebP variants, `srcset`, link-preview images (ADR-004).
+| `derived.mjs` | Sitemap, text versions, the talk-it-over button.
+| `share.mjs` | The address of the image a link preview shows.
+| `html.mjs` | Escaping, dates, JSON for a script element: the one place for each.
+| `files.mjs` | Which files are the site: the one definition for build and checks.
+|===
+
+Beside the build: `scripts/new-post.mjs` creates the files of a new post; `scripts/talkitover-build.mjs` holds the functions `derived.mjs` uses for the text versions; `scripts/optimize-images.mjs` makes the thumbnails of the blog index (D-03).
+
+=== Level 2: The Browser Code
+
+[cols="2,5",options="header"]
+|===
+| File | Responsibility
+
+| `js/main.js` | Mobile menu, year tabs of the talks, conference dialog, video lightbox, fade-in of cards. Every one enhances markup that works without it. The dialog fetches `data/conference-details.json`, a file of the site, on the first click.
+| `js/talkitover.js` | The component `<talk-it-over>`: opens an AI assistant with a prepared prompt.
+| `css/style.css` | All shared styles; `content/styles/*.css` and `content/posts/<slug>.css` add what one page needs.
+|===
+
+=== Level 2: The Checks
+
+[cols="2,5",options="header"]
+|===
+| Part | Responsibility
+
+| `tests/content/` | Unit tests of the build stages. Each test names its issue.
+| `tests/site/` | Browser tests on the built site: lightbox, talks, comments, image weight, focus, print.
+| `tests/invariants/` | INV-01 to INV-08 and INV-10, one file each in `checks/`, with baselines; `browser.mjs` runs the host check, `post-scope.mjs` the scope of a post. INV-09 is a test in `tests/content/build-site.test.mjs`.
+| `tests/golden/` | Record and compare of what a site contains.
+|===
+
+== Runtime View
+
+=== Publishing a Post
+
+[plantuml, publish, svg]
+----
+@startuml
+actor Author
+participant "Repository" as R
+participant "Check\n(GitHub Actions)" as C
+participant "Deploy\n(GitHub Actions)" as D
+participant "GitHub Pages" as P
+Author -> Author : npm run new:post
+Author -> R : fill record, write body
+Author -> R : pull request, label "post"
+R -> C : on pull request
+C -> C : build, tests, invariants,\ngolden master, post scope
+C --> Author : green or the invariant ID
+Author -> R : merge to main
+R -> D : on push
+D -> D : npm ci, npm run build:site
+D -> P : upload _site, deploy
+@enduml
+----
+
+=== The Build
+
+. *Validate.* A file that breaks its schema stops the build with the file and the rule.
+. *Render.* Posts, index, feed, talks; then the hand-written pages get their frame; then sitemap, text versions and button are derived from the rendered pages.
+. *Image variants.* Each page is rewritten to name variants; missing variants are made, the others come from `.cache/images`.
+. *Write.* Nothing is written until the three steps before have succeeded. The output folder is then emptied, but only if it is empty or carries the marker file of the build. The other files are copied byte for byte, and the generated pages are written over them.
+
+=== A Reader Opens a Video
+
+. The page shows a link to YouTube, in some places with a preview image from the site.
+. A click opens the lightbox and only then loads the player from `youtube-nocookie.com`.
+. Without JavaScript the link leads to YouTube.
+
+== Deployment View
+
+[plantuml, deployment, svg]
+----
+@startuml
+!pragma layout smetana
+!include <C4/C4_Deployment>
+Deployment_Node(gh, "GitHub") {
+  Deployment_Node(actions, "GitHub Actions", "ubuntu-latest, Node 22") {
+    Container(checkwf, "Check", "workflow", "pull request and main")
+    Container(lhwf, "Lighthouse CI", "workflow", "nine pages")
+    Container(deploywf, "Deploy", "workflow", "push to main")
+  }
+  Deployment_Node(pagesnode, "GitHub Pages", "CDN") {
+    Container(site, "_site", "static files", "about 250 MB, 1000 files")
+  }
+}
+Deployment_Node(device, "Reader's device", "browser") {
+  Container(page, "Page", "HTML, CSS, JS")
+}
+Rel(deploywf, site, "upload-pages-artifact, deploy-pages")
+Rel(page, site, "HTTPS")
+@enduml
+----
+
+* The source of Pages is "GitHub Actions". The branch holds no pages, so "deploy from a branch" is no way back.
+* Rollback: revert the commit on `main`; the push deploys the state before.
+* The workflows have `contents: read`; only the deploy job may write to Pages. Actions are pinned by commit.
+* On a push to `main`, Deploy, Check and Lighthouse run side by side: Deploy does not wait for Check. The checks guard the pull request, not the push (R-02).
+
+== Crosscutting Concepts
+
+=== Threat Model
+
+STRIDE on a static site: there is no server state to tamper with and no account to spoof.
+What remains:
+
+[cols="1,2,4,2",options="header"]
+|===
+| ID | STRIDE | Threat | Mitigated in
+
+| T-001 | Tampering | A dependency of the build or an action is replaced by a hostile version and changes the deployed pages. | 8.2
+| T-002 | Information disclosure | A page contacts a third-party host on load and discloses the reader's address without consent. | 8.2
+| T-003 | Tampering | The counting script, loaded from GoatCounter, is changed at its source. | 8.2 (accepted in part)
+| T-004 | Tampering | Markup in a talk title or a comment reaches a page unescaped (stored XSS through content). | 8.2
+| T-005 | Spoofing | A page opened in a new window takes control of the opener (reverse tabnabbing). | 8.2
+| T-006 | Elevation of privilege | A pull request changes tooling under the pretext of a post. | 8.2
+| T-007 | Elevation of privilege | A workflow run of a pull request obtains write access or secrets. | 8.2
+| T-008 | Repudiation | A change reaches production without review or trace. | 8.2 (*[OPEN]*)
+| T-009 | Tampering | A pull request labelled `post` carries a script in the raw HTML of its body. | 8.2 (accepted in part)
+| T-010 | Information disclosure | A secret of the repository reaches code of a pull request. | 8.2
+| T-011 | Information disclosure | Lighthouse reports are uploaded to a public store of a third party. | 8.2 (accepted)
+|===
+
+=== Security
+
+[cols="3,1",options="header"]
+|===
+| Measure | Closes
+
+| `package-lock.json`, `npm ci`, actions pinned by commit, Dependabot monthly with majors apart. `npm ci` runs the install scripts of packages (sharp, playwright) in the deploy build: the lock file is what stands between a hostile release and production. | T-001
+| INV-03: a browser visits every page and refuses hosts not on the allow-list; fonts and scripts are served by the site. | T-002
+| The counting script is the one external script. It has no integrity hash: the provider updates it in place. Accepted; the alternative is self-hosting the script. | T-003
+| Every free-text value of a record is escaped where it is rendered (`scripts/site/html.mjs`). Slugs, dates and addresses are restricted by patterns of the schemas, addresses to `http(s)`. The HTML of the conference dialog is written by the build from escaped data. | T-004
+| INV-10: a link into a new window carries `rel="noopener"`. | T-005
+| With the label `post`, CI accepts only the files of a post and no deletion (`tests/invariants/post-scope.mjs`). | T-006
+| Workflows run on `pull_request`, never `pull_request_target`, with `contents: read`. Only the deploy job, reached only from `main`, has `pages: write` and `id-token: write`. | T-007
+| Pull requests, squash merges by habit, Conventional Commits naming the issue. `main` is not protected: nothing enforces any of this. *[OPEN]* Branch protection with a required status check is a setting of the owner. | T-008
+| The body of a post is trusted HTML of the author; a reviewer reads it. The label `post` narrows what the pull request may touch, but who opens the pull request sets the label: it is a help, not a control. The site sends no Content-Security-Policy: GitHub Pages sets no headers, and a `<meta>` policy is not in place. Accepted while the author is the only contributor. | T-009
+| One secret exists: the token Lighthouse uses to set a status. It reaches runs of pull requests from branches of this repository, never from forks. The text of a pull request reaches a script only through an environment variable. | T-010
+| The reports describe a public site and expire. Accepted. | T-011
+|===
+
+=== Test
+
+The pyramid, from many and fast to few and slow:
+
+[cols="2,3,2",options="header"]
+|===
+| Level | What | Where
+
+| Unit | Stages of the build as functions of values | `tests/content/`
+| Invariant | A rule on every page of the built site | `tests/invariants/checks/`
+| Browser | Behaviour on the served site | `tests/site/`, INV-01, INV-03
+| Regression | Nothing disappears between `main` and the change | `tests/golden/`
+| Sample | Lighthouse on nine pages | `lighthouserc.json`
+|===
+
+Tests trace to their requirement: the name of a test begins with its issue (`#244 AC: …`), an invariant has an ID.
+An invariant has a baseline of known violations that may only shrink; all baselines are empty.
+
+=== Observability
+
+* *Visits:* GoatCounter, without cookies.
+* *Build:* the build prints what it wrote and how long it took; a failure names the file and the rule.
+* *Checks:* a failed invariant prints its ID, the pages and a hint how to fix them. Lighthouse links its reports; the links are public and expire.
+* *Deployments:* the runs of the Deploy workflow are the audit trail; each names the commit.
+* There are no logs of the served site: GitHub Pages offers none.
+
+=== Error Handling
+
+* *Fail at build time.* A broken record, an unknown menu entry, a place marked twice, an unknown entity in a heading: the build stops and names the cause. A reader never sees half a page.
+* *No silent overwrite.* `new:post` refuses an existing slug; the build refuses an output folder that is not empty and lacks its marker.
+* *Degrade in the browser.* Without JavaScript the tabs are a list, the video is a link, the conference card shows its name.
+* *A check must end.* A test has two minutes at most; a page that does not finish loading its images fails with its name after 20 s.
+* *Recovery.* Revert on `main` and the deploy restores the state before.
+
+=== Accessibility
+
+Skip link as first stop (INV-10), visible focus on every element, links in text underlined, one `<h1>` per page (INV-04), language of page and frame marked (INV-05), motion only with `prefers-reduced-motion: no-preference`, a print style sheet.
+
+=== Languages
+
+A page names its language; its menu bar and footer speak it. A post is German or English, with a description in the same language. The legal pages are German.
+
+== Architecture Decisions
+
+[cols="1,4,2",options="header"]
+|===
+| ADR | Decision | Status
+
+| xref:../adr/ADR-001-content-model.adoc[ADR-001] | Content is a record plus a body, checked by JSON Schema. | Accepted
+| xref:../adr/ADR-002-static-comments.adoc[ADR-002] | Comments are rendered at build time; no comment service. | Accepted
+| xref:../adr/ADR-003-generator.adoc[ADR-003] | Own Node scripts, not a generator framework. | Accepted; *[OPEN]* owner may overrule
+| xref:../adr/ADR-004-image-variants.adoc[ADR-004] | Originals stay, the build makes variants. | Accepted; *[OPEN]* two points for the owner
+|===
+
+xref:linkwild.adoc[linkwild.adoc] holds the earlier decisions on the comment feature; ADR-002 supersedes its ADR-1 (giscus) and the rendering by JavaScript of its ADR-2.
+
+== Quality Requirements
+
+Each scenario names source, stimulus, artifact, environment, response and response measure.
+The measures are the literal thresholds of the checks and tests.
+"Top" marks a scenario that makes a goal of chapter 1.2 concrete; the others are derived from the code.
+
+[cols="1,2,2,2,2,2,3,3,1",options="header"]
+|===
+| ID | Characteristic | Source | Stimulus | Artifact | Environment | Response | Response measure | Goal
+
+| QS-01 | Functional suitability | Reader | opens a page with JavaScript off | any page | production | the content is there | at least 95 % of the text of `<main>` (INV-01) | Top 1
+| QS-02 | Functional suitability | Reader | follows a link to a section | a page with an article | JavaScript off | the browser shows the section below the menu bar | every `h2`, `h3` of an article has an id; the target stands at least 60 px from the top | Top 1
+| QS-03 | Functional suitability | Reader in Germany | looks for the legal pages | any page | production | they are one click away | every page links to Impressum and Datenschutz (INV-02) | derived
+| QS-04 | Security | Reader | loads any page | the page | browser, production | no request leaves the site but to the allow-list | 0 hosts outside `allowed-hosts.json` (INV-03) | Top 2
+| QS-05 | Security | Author | adds a link into a new window | any page | build | the check refuses it without `rel="noopener"` | 0 such links (INV-10) | derived
+| QS-06 | Performance efficiency | Reader | opens a page | the page | first visit, cache empty | the page loads within its budget | images at most 500 kB, link preview at most 300 kB, scripts at most 30 kB (INV-06) | Top 3
+| QS-07 | Performance efficiency | Reader on a slow phone | opens one of nine sampled pages | the page | CI, Lighthouse, mobile emulation | the page is fast and light | performance at least 0.8, page weight at most 700 kB | Top 3
+| QS-08 | Maintainability | Author | adds a post | content | repository | two files and an image, no layout | `new:post` writes them; a pull request with the label `post` touches nothing else | Top 4
+| QS-09 | Maintainability | Maintainer | adds a site-wide rule | checks | repository | one file and one row | an invariant is found by its file in `checks/` | Top 4
+| QS-10 | Maintainability | Maintainer | removes a rule from the style sheet | a page | build | a class left without a rule is named | 0 classes without a rule or a script that names them (INV-08) | derived
+| QS-11 | Reliability | Maintainer | builds twice | the built site | same machine, same image cache | the same site | byte for byte (INV-09) | derived
+| QS-12 | Reliability | Maintainer | merges a structural change | the built site | CI | nothing a reader had disappears unnoticed | 0 undeclared losses against `main`; in a change of content alone, losses are reported (golden master) | derived
+| QS-13 | Reliability | Reader | follows any internal link | the site | production | the target exists | 0 broken links or anchors; 0 findings of a small rule set of html-validate (INV-07) | derived
+| QS-14 | Interaction capability | Reader with a keyboard | presses Tab | a page with the menu | browser | the first stop skips the menu; the focus is visible | skip link first (INV-10); an outline of at least 2 px, or a shadow | Top 5
+| QS-15 | Interaction capability | Reader with low vision | reads one of nine sampled pages | the page | CI, Lighthouse | text is legible | accessibility at least 0.9; colour contrast without finding | Top 5
+| QS-16 | Interaction capability | Reader | opens a page in English | menu bar and footer | production | the frame speaks the language of the page | `lang` is `de` or `en`; no unmarked word of the other language in the frame (INV-05) | derived
+| QS-17 | Interaction capability | Reader | prints an article | the page | browser, print | text and images, no menu, comments or footer | checked by `tests/site/styles.test.mjs` | derived
+| QS-18 | Compatibility | Search engine, link preview | reads a page | its head | production | finds complete metadata | canonical, description, existing `og:image`, JSON-LD, one `<h1>` (INV-04) | derived
+| QS-19 | Flexibility | Maintainer | replaces the generator | content files | repository | the content stays as it is | 0 content files change: record and body do not depend on the generator (ADR-001, ADR-003) | derived
+|===
+
+Safety, the ninth characteristic of ISO/IEC 25010:2023, has no scenario: a static site cannot harm life, health or property.
+
+*[OPEN]* The ranking of the eight characteristics against each other is the owner's.
+
+== Risks and Technical Debt
+
+=== Risks
+
+[cols="1,4,3",options="header"]
+|===
+| ID | Risk | Answer
+
+| R-01 | The counting script is loaded without an integrity hash (T-003). | Accepted; self-host if the provider is ever in doubt.
+| R-02 | `main` is not protected: a merge can skip the checks, and a push to `main` deploys whether Check is green or not (T-008). | *[OPEN]* owner setting: a required status check.
+| R-03 | The built site grows with every image (250 MB of 1 GB). | Watch; ADR-004 names the way out (deploy variants only).
+| R-04 | One maintainer: knowledge sits in few heads and sessions. | `CLAUDE.md`, README, this document, the ADRs, tests that name their issue.
+| R-06 | A script in the body of a post would run for every reader; there is no Content-Security-Policy (T-009). | Accepted while the author is the only contributor; a `<meta>` policy is the next step.
+| R-05 | The scripts of three pages use 25 of 30 kB. | The next feature in `main.js` needs a split or a higher budget, decided on purpose.
+|===
+
+=== Technical Debt
+
+[cols="1,4,2",options="header"]
+|===
+| ID | Debt | Issue
+
+| D-01 | `css/style.css` is one file of 2,500 lines; four breakpoints without a named scale; hex colours outside the tokens. | #232
+| D-02 | `css/style.min.css` is a generated file in the repository. | #232
+| D-03 | Thumbnails of the blog index are committed files; `scripts/optimize-images.mjs` rewrites all of them on every run. | #222
+| D-04 | Images nothing refers to. | #230
+| D-05 | The build scripts have no licence. | #231
+| D-06 | Lighthouse checks a fixed list of nine pages, and its job has no time limit. | —
+| D-07 | Headings are found by pattern, not by parsing. | —
+|===
+
+== Glossary
+
+[cols="2,5",options="header"]
+|===
+| Term | Meaning
+
+| Record | The JSON file of a post: title, date, language, tags, image.
+| Body | The HTML file of a post: the text inside `div.article-content`.
+| Frame | Menu bar, skip link and footer, put by the build into the places a page marks.
+| Place | A comment such as `<!-- site:navbar -->`, alone on its line, that the build replaces.
+| Invariant | A rule every page of the built site must meet, with an ID (`INV-04`).
+| Baseline | The known violations of an invariant; it may only shrink.
+| Golden master | A record of what the site on `main` contains, compared with the change.
+| Variant | A smaller copy of an image the build makes, under `v/`.
+| Series | `ralf` or `elfi`: which blog a post belongs to.
+| LinkedWild | The comments of Elfi's characters under a post.
+| Text version | A page as plain text under `text/`, for AI assistants.
+|===
