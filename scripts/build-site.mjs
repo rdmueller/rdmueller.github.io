@@ -17,6 +17,7 @@ import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import sharp from 'sharp'
 import { listFiles, NOT_SERVED } from './site/files.mjs'
+import { renderSheet } from './site/stylesheet.mjs'
 import { withImages } from './site/images.mjs'
 import { renderPostPage } from './site/post-page.mjs'
 import { withHeadingAnchors } from './site/headings.mjs'
@@ -214,10 +215,10 @@ async function withVariants(repoDir, rendered) {
   return [...last.values()]
 }
 
-/** validate → render → variants of the images → copy. Throws with every problem named, before anything is written. */
+/** validate → render → variants of the images → style sheet → copy. Throws with every problem named, before anything is written. */
 export async function build(repoDir, outDir, options) {
   const rendered = await renderSite(repoDir, options)
-  const pages = await withVariants(repoDir, rendered)
+  const pages = [...await withVariants(repoDir, rendered), renderSheet(repoDir)]
   prepareOutput(repoDir, outDir)
   const copied = copySite(repoDir, outDir, pages.map((page) => page.file))
   writePages(outDir, pages)

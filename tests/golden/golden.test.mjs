@@ -248,7 +248,7 @@ test('#238: a new post is a content change', () => {
 })
 
 test('#238: a change to tooling is structural', () => {
-  for (const file of ['scripts/build-site.mjs', 'js/main.js', 'css/style.css', 'content/styles/profile.css', 'tests/golden/extract.mjs',
+  for (const file of ['scripts/build-site.mjs', 'js/main.js', 'content/styles/site/01-tokens.css', 'content/styles/profile.css', 'tests/golden/extract.mjs',
     '.github/workflows/check.yml', 'package.json', 'eleventy.config.js']) {
     assert.match(structuralReason([{ status: 'M', path: file }]), /changes tooling/, file)
   }

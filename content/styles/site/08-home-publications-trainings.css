@@ -1,0 +1,214 @@
+/* --------------------------------------------------------------------------
+   Publications Section
+   -------------------------------------------------------------------------- */
+.publications-list {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--spacing-lg);
+}
+
+@media (max-width: 968px) {
+    .publications-list {
+        grid-template-columns: 1fr;
+        max-width: 700px;
+    }
+}
+
+.publication-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-lg);
+    padding: var(--spacing-xl);
+    background-color: var(--color-bg-alt);
+    border-radius: var(--radius-lg);
+    transition: all var(--transition-normal);
+}
+
+.publication-card-full {
+    grid-column: 1 / -1;
+}
+
+.publication-card-horizontal {
+    flex-direction: row;
+}
+
+.publication-card-horizontal .publication-cover,
+.publication-card-horizontal .publication-icon {
+    flex-shrink: 0;
+    width: 100px;
+    max-width: 100px;
+    align-self: flex-start;
+}
+
+.publication-card-horizontal .publication-cover-wide {
+    width: 200px;
+    max-width: 200px;
+}
+
+.publication-card-horizontal .publication-icon {
+    height: 100px;
+}
+
+.publication-card:hover {
+    background-color: var(--color-bg);
+    box-shadow: var(--shadow-md);
+}
+
+.publication-icon {
+    flex-shrink: 0;
+    width: 80px;
+    height: 80px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--color-primary);
+    border-radius: var(--radius-md);
+    color: white;
+}
+
+.publication-icon svg {
+    width: 48px;
+    height: 48px;
+}
+
+.publication-cover {
+    flex-shrink: 0;
+    width: 100%;
+    max-width: 300px;
+    transition: transform var(--transition-normal);
+}
+
+.publication-card:not(.publication-card-horizontal) .publication-cover {
+    align-self: center;
+}
+
+.publication-cover:hover {
+    transform: scale(1.05);
+}
+
+.publication-cover img {
+    width: 100%;
+    height: auto;
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-md);
+}
+
+.publication-cover-logo img {
+    box-shadow: none;
+    border-radius: 0;
+}
+
+.publication-cover-wide {
+    width: 100%;
+    max-width: 100%;
+}
+
+.publication-card-featured {
+    background-color: var(--color-bg);
+    border: 2px solid var(--color-primary);
+}
+
+.publication-badge {
+    display: inline-block;
+    padding: var(--spacing-xs) var(--spacing-sm);
+    background-color: var(--color-primary);
+    color: white;
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+    border-radius: var(--radius-sm);
+    margin-right: var(--spacing-sm);
+}
+
+.publication-content h3 {
+    font-size: var(--font-size-lg);
+    margin-bottom: var(--spacing-xs);
+    color: var(--color-text);
+}
+
+.publication-meta {
+    font-size: var(--font-size-sm);
+    color: var(--color-primary);
+    margin-bottom: var(--spacing-sm);
+}
+
+.publication-content p:last-child {
+    color: var(--color-text-light);
+}
+
+.publication-link {
+    display: inline-block;
+    margin-top: var(--spacing-sm);
+    font-size: var(--font-size-sm);
+    font-weight: 500;
+    color: var(--color-primary);
+}
+
+.publication-link:hover {
+    text-decoration: underline;
+}
+
+/* --------------------------------------------------------------------------
+   Trainings Section
+   -------------------------------------------------------------------------- */
+.trainings-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: var(--spacing-xl);
+}
+
+.training-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: var(--spacing-xl);
+    background-color: var(--color-bg);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+    transition: all var(--transition-normal);
+}
+
+.training-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-lg);
+}
+
+.training-badge {
+    position: absolute;
+    top: var(--spacing-md);
+    right: var(--spacing-md);
+    padding: var(--spacing-xs) var(--spacing-sm);
+    background-color: var(--color-primary);
+    color: white;
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+    border-radius: var(--radius-sm);
+}
+
+.training-card h3 {
+    font-size: var(--font-size-xl);
+    margin-bottom: var(--spacing-md);
+    color: var(--color-text);
+    padding-right: 80px;
+}
+
+.training-card > p {
+    flex: 1;
+    color: var(--color-text-light);
+    margin-bottom: var(--spacing-lg);
+}
+
+.training-meta {
+    display: flex;
+    gap: var(--spacing-lg);
+    margin-bottom: var(--spacing-lg);
+    padding-top: var(--spacing-md);
+    border-top: 1px solid var(--color-border);
+}
+
+.training-duration {
+    font-size: var(--font-size-sm);
+    font-weight: 500;
+    color: var(--color-text-light);
+}
+

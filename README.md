@@ -60,7 +60,7 @@ Publications are part of `index.html`. The other pages are in `pages/`; `pages/b
 <!-- site:style <name> -->
 ```
 
-The menu has one source: `scripts/nav-snippet.html`. `<name>` is a file in `content/styles/`; after a change to `css/style.css` run `npm run build:css`.
+The menu has one source: `scripts/nav-snippet.html`. `<name>` is a file in `content/styles/`. The style sheet of the whole site lies in parts in `content/styles/site/`; the build joins them in the order of their names and writes `css/style.min.css`.
 
 ## Check before you push
 

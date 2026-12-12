@@ -67,7 +67,7 @@ The top goals, in this order. Chapter 10 makes each of them measurable.
 | One maintainer, agent-assisted | Rules must be executable: a rule without a check drifts.
 | Addresses are permanent | `pages/blog/<slug>.html` never changes; images keep their addresses (ADR-004).
 | Node 22, no generator framework | ADR-003.
-| The repository holds sources only | The build writes `_site/`; no generated page is committed. Two kinds of generated file are: `css/style.min.css` (guarded by a test) and the thumbnails of the blog index (D-03).
+| The repository holds sources only | The build writes `_site/`; no generated page is committed. One kind of generated file is: the thumbnails of the blog index (D-03).
 |===
 
 == Context and Scope
@@ -181,6 +181,7 @@ A stage is a function of values: it reads no clock, and only the image stage and
 | `share.mjs` | The address of the image a link preview shows.
 | `html.mjs` | Escaping, dates, JSON for a script element: the one place for each.
 | `files.mjs` | Which files are the site: the one definition for build and checks.
+| `stylesheet.mjs` | The style sheet of the site: the parts of `content/styles/site/`, joined in the order of their names and minified.
 |===
 
 Beside the build: `scripts/new-post.mjs` creates the files of a new post; `scripts/talkitover-build.mjs` holds the functions `derived.mjs` uses for the text versions. The thumbnail of a post for the blog index is made by `new-post.mjs` and committed (D-03).
@@ -193,7 +194,7 @@ Beside the build: `scripts/new-post.mjs` creates the files of a new post; `scrip
 
 | `js/main.js` | Mobile menu, year tabs of the talks, conference dialog, video lightbox, fade-in of cards. Every one enhances markup that works without it. The dialog fetches `data/conference-details.json`, a file of the site, on the first click.
 | `js/talkitover.js` | The component `<talk-it-over>`: opens an AI assistant with a prepared prompt.
-| `css/style.css` | All shared styles; `content/styles/*.css` and `content/posts/<slug>.css` add what one page needs.
+| `content/styles/site/*.css` | The style sheet of the site in parts; the build joins them in the order of their names and writes `css/style.min.css` (`stylesheet.mjs`). `content/styles/*.css` and `content/posts/<slug>.css` add what one page needs.
 |===
 
 === Level 2: The Checks
@@ -432,10 +433,8 @@ Safety, the ninth characteristic of ISO/IEC 25010:2023, has no scenario: a stati
 |===
 | ID | Debt | Issue
 
-| D-01 | `css/style.css` is one file of 2,500 lines; four breakpoints without a named scale; hex colours outside the tokens. | #232
-| D-02 | `css/style.min.css` is a generated file in the repository. | #232
 | D-03 | Thumbnails of the blog index are committed files, made once by `new:post`; the image stage of the build does not make them. | #222
-| D-04 | Images nothing refers to. | #230
+| D-04 | Four image files nothing refers to: two PNG originals beside the JPEG a page uses, one JPEG with its thumbnail. | —
 | D-06 | Lighthouse checks a fixed list of nine pages, and its job has no time limit. | —
 | D-07 | Headings are found by pattern, not by parsing. | —
 |===

@@ -4,7 +4,6 @@
   "license": "SEE LICENSE IN LICENSE",
   "description": "Personal website of Ralf D. Müller",
   "scripts": {
-    "build:css": "cleancss -o css/style.min.css css/style.css",
     "build:site": "node scripts/build-site.mjs",
     "new:post": "node scripts/new-post.mjs",
     "lhci": "lhci autorun",
@@ -21,7 +20,7 @@
     "ajv": "8.20.0",
     "ajv-formats": "3.0.1",
     "cheerio": "1.2.0",
-    "clean-css-cli": "^5.6.3",
+    "clean-css": "5.3.3",
     "html-validate": "11.28.0",
     "pixelmatch": "8.0.0",
     "playwright": "1.65.2",

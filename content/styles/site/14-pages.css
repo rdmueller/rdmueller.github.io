@@ -1,0 +1,52 @@
+/* --------------------------------------------------------------------------
+   Page Content (Subpages)
+   -------------------------------------------------------------------------- */
+.page-content {
+    padding-top: calc(72px + var(--spacing-3xl));
+    padding-bottom: var(--spacing-4xl);
+    min-height: calc(100vh - 200px);
+}
+
+.page-content h1 {
+    font-size: var(--font-size-4xl);
+    font-weight: 700;
+    margin-bottom: var(--spacing-2xl);
+    color: var(--color-text);
+}
+
+.legal-section {
+    margin-bottom: var(--spacing-2xl);
+}
+
+.legal-section h2 {
+    font-size: var(--font-size-xl);
+    font-weight: 600;
+    margin-bottom: var(--spacing-md);
+    color: var(--color-text);
+}
+
+.legal-section h3 {
+    font-size: var(--font-size-lg);
+    font-weight: 600;
+    margin-top: var(--spacing-lg);
+    margin-bottom: var(--spacing-sm);
+    color: var(--color-text);
+}
+
+.legal-section p {
+    color: var(--color-text-light);
+    margin-bottom: var(--spacing-md);
+    line-height: 1.8;
+}
+
+.legal-section ul {
+    margin-left: var(--spacing-xl);
+    margin-bottom: var(--spacing-md);
+    list-style: disc;
+}
+
+.legal-section li {
+    color: var(--color-text-light);
+    margin-bottom: var(--spacing-xs);
+}
+

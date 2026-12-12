@@ -25,6 +25,7 @@ function tempRepo() {
   write('data/characters.json', JSON.parse(fs.readFileSync(path.join(REPO, 'data/characters.json'), 'utf-8')))
   write('scripts/nav-snippet.html', fs.readFileSync(path.join(REPO, 'scripts/nav-snippet.html'), 'utf-8'))
   write('index.html', fs.readFileSync(path.join(REPO, 'index.html'), 'utf-8'))
+  write('content/styles/site/01-base.css', 'body { margin: 0; }\n')
   fs.mkdirSync(path.join(repo, 'content/posts'), { recursive: true })
   return repo
 }

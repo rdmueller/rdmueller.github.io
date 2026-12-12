@@ -48,7 +48,7 @@ Fünf Tier-Charaktere und gelegentlich der Autor („The Hooman“) kommentieren
 | GitHub Pages | Hosting ohne Backend, kein serverseitiger Code.
 | Keine Frameworks | Vanilla HTML + CSS + JS. Kein React, kein Vue. Kleine Node-Scripts erzeugen abgeleitete Teile der Seiten.
 | Max 500 Zeilen | Einzelne Dateien sollen 500 Zeilen nicht überschreiten.
-| Bestehende Struktur | 101 Posts unter `pages/blog/` (Stand Dezember 2026), CSS in `css/style.css`, JS in `js/`.
+| Bestehende Struktur | 101 Posts unter `pages/blog/` (Stand Dezember 2026), CSS in `content/styles/site/`, JS in `js/`.
 |===
 
 == 3. Kontextabgrenzung
@@ -101,7 +101,7 @@ Person(author, "Autor")
 
 System_Boundary(website, "rdmueller.github.io") {
     Container(html, "HTML-Seiten", "Static HTML", "Posts mit ihren Kommentaren, Hub, Profile")
-    Container(css, "css/style.css", "CSS", "Zentrale Styles inkl. Comment, Threading, Profile Cards")
+    Container(css, "content/styles/site/", "CSS", "Zentrale Styles inkl. Comment, Threading, Profile Cards")
     Container(render, "scripts/site/comments.mjs", "Node.js, Build", "Rendert die Kommentare in die Seite des Posts")
     Container(commentsjson, "content/comments/<slug>.json", "JSON", "Kommentare eines Posts mit Likes und Replies")
     Container(characters, "data/characters.json", "JSON", "Name, Rolle und Avatar der Charaktere")

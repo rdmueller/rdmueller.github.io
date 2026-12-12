@@ -23,7 +23,7 @@ test('#255 AC: what new:post writes lies within the scope of a post', () => {
 })
 
 test('#255: a change to the machinery or to another page does not travel with a post', () => {
-  const outside = ['scripts/build-site.mjs', 'js/main.js', 'css/style.css', 'index.html', 'pages/talks.html', 'data/talks.json',
+  const outside = ['scripts/build-site.mjs', 'js/main.js', 'content/styles/site/01-tokens.css', 'index.html', 'pages/talks.html', 'data/talks.json',
     'content/styles/profile.css', 'content/schemas/post.schema.json', 'content/posts/deep/x.json', '.github/workflows/check.yml', 'package.json']
   outside.push('images/x.html', 'images/blog/x.js', 'images/blog/drawing.svg', 'images/ralf-mueller.jpg', 'Images/blog/a.png')
   assert.deepEqual(outsidePostScope([{ status: 'A', path: 'content/posts/a.json' }, ...outside.map((file) => ({ status: 'M', path: file }))]), outside)
@@ -52,7 +52,7 @@ test('#231 AC: the README names commands and files that exist, shows how to add 
   // Every path in backticks exists; the example post and the folder the build writes are the exceptions.
   const EXAMPLE = new Set(['content/posts/my-slug.json', 'content/posts/my-slug.html', 'blog/elfi-my-slug.html'])
   // What the build writes is not in the repository.
-  const BUILT = new Set(['_site/', 'pages/blog.html', 'pages/blog/', 'build/docs/'])
+  const BUILT = new Set(['_site/', 'pages/blog.html', 'pages/blog/', 'build/docs/', 'css/style.min.css'])
   const named = [...readme.matchAll(/`((?:\.?[\w-]+\/)+[^`<>… ]*|[\w.-]+\.(?:md|html|json|txt))`/g)].map((found) => found[1])
   assert.ok(named.length > 15, `only ${named.length} paths found in the README`)
   for (const file of named) {

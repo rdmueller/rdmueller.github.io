@@ -26,7 +26,7 @@ const read = (cache, file, parse) => {
 export default {
   id: 'INV-08',
   title: 'every class a page uses has a rule, or a script that names it',
-  hint: 'remove the class from the page, or add its rule to css/style.css (then: npm run build:css) or to content/styles/.',
+  hint: 'remove the class from the page, or add its rule to a part of the style sheet in content/styles/site/ or to content/styles/.',
   prepare(dir) {
     siteDir = dir
     sheets.clear()
