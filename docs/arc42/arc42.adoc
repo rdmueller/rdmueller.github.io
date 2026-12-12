@@ -41,7 +41,7 @@ The top goals, in this order. Chapter 10 makes each of them measurable.
 | 5 | Accessible (interaction capability) | Usable with a keyboard, with reduced motion, with a screen reader.
 |===
 
-*[OPEN]* The order is the maintainer's reading of the owner's decisions (issue #233). The owner may rank them otherwise.
+The owner confirmed this order on 2026-12-12.
 
 === Stakeholders
 
@@ -370,8 +370,8 @@ A page names its language; its menu bar and footer speak it. A post is German or
 
 | xref:../adr/ADR-001-content-model.adoc[ADR-001] | Content is a record plus a body, checked by JSON Schema. | Accepted
 | xref:../adr/ADR-002-static-comments.adoc[ADR-002] | Comments are rendered at build time; no comment service. | Accepted
-| xref:../adr/ADR-003-generator.adoc[ADR-003] | Own Node scripts, not a generator framework. | Accepted; *[OPEN]* owner may overrule
-| xref:../adr/ADR-004-image-variants.adoc[ADR-004] | Originals stay, the build makes variants. | Accepted; *[OPEN]* two points for the owner
+| xref:../adr/ADR-003-generator.adoc[ADR-003] | Own Node scripts, not a generator framework. | Accepted; confirmed by the owner on 2026-12-12
+| xref:../adr/ADR-004-image-variants.adoc[ADR-004] | Originals stay, the build makes variants. | Accepted; confirmed by the owner on 2026-12-12
 |===
 
 xref:linkwild.adoc[linkwild.adoc] holds the earlier decisions on the comment feature; ADR-002 supersedes its ADR-1 (giscus) and the rendering by JavaScript of its ADR-2.
@@ -409,7 +409,7 @@ The measures are the literal thresholds of the checks and tests.
 
 Safety, the ninth characteristic of ISO/IEC 25010:2023, has no scenario: a static site cannot harm life, health or property.
 
-*[OPEN]* The ranking of the eight characteristics against each other is the owner's.
+The eight characteristics have no ranking of their own: the five goals of chapter 1.2 rank what matters here (owner, 2026-12-12).
 
 == Risks and Technical Debt
 
