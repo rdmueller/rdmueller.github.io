@@ -9,7 +9,7 @@
     "new:post": "node scripts/new-post.mjs",
     "build": "npm run validate && npm run build:css && npm run build:images && npm run build:site",
     "lhci": "lhci autorun",
-    "test": "node --test \"tests/**/*.test.mjs\"",
+    "test": "node --test --test-timeout=120000 \"tests/**/*.test.mjs\"",
     "validate": "node scripts/validate-content.mjs",
     "check": "npm run -s build:site && node tests/invariants/run.mjs _site",
     "check:hosts": "npm run -s build:site && node tests/invariants/browser.mjs _site",
