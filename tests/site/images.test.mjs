@@ -22,28 +22,37 @@ after(async () => {
 })
 
 const TABS = 6
+/** How long a page may take to fetch its images, in ms. */
+const PATIENCE = 20_000
 
 /** One page on a first visit: the bytes of images it loads, the images that failed, the images it does not show. */
 async function firstVisit(tab, page) {
   let bytes = 0
-  let pending = 0
+  const pending = new Set()
   const failed = []
-  const started = (request) => { if (request.resourceType() === 'image') pending++ }
+  const started = (request) => { if (request.resourceType() === 'image') pending.add(request) }
   const ended = async (request) => {
     if (request.resourceType() !== 'image') return
-    const response = await request.response()
-    if (!response || response.status() >= 400) failed.push(request.url())
-    else bytes += (await request.sizes()).responseBodySize
-    pending--
+    try {
+      const response = await request.response()
+      if (!response || response.status() >= 400) failed.push(request.url())
+      else bytes += (await request.sizes()).responseBodySize
+    } finally {
+      // Whatever the browser says about the request: it is over, and the page must not wait for it.
+      pending.delete(request)
+    }
   }
   tab.on('request', started)
   tab.on('requestfinished', ended)
   tab.on('requestfailed', ended)
   await tab.goto(`${origin}/${page}`, { waitUntil: 'load' })
   // After the page has loaded, a browser still asks for the lazy images near the window: wait until it asks for nothing more.
+  const deadline = Date.now() + PATIENCE
   for (let quiet = 0; quiet < 3;) {
     await tab.waitForTimeout(60)
-    quiet = pending === 0 ? quiet + 1 : 0
+    quiet = pending.size === 0 ? quiet + 1 : 0
+    // A request that never ends must fail the test, not hang it.
+    if (Date.now() > deadline) throw new Error(`${page}: after ${PATIENCE / 1000} s still waiting for ${[...pending].map((request) => request.url()).join(', ')}`)
   }
   tab.off('request', started)
   tab.off('requestfinished', ended)
