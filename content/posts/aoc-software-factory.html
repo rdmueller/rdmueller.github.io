@@ -1,0 +1,178 @@
+            <div class="article-content">
+                <p>Advent of Code tells you not to solve its puzzles with AI: "If you send a friend to the gym on your behalf, would you expect to get stronger?" I agree. I used the same picture in a post this week. And in December 2026 I sent a friend to the gym anyway, for twelve days in a row.</p>
+
+                <p>This is the report of that experiment: how it was set up, what it cost to get it running, where I had to step in, and what I think it shows.</p>
+
+                <h2>The question was whether it runs without me</h2>
+
+                <p>I wasn't there to train puzzle solving. I wanted to know whether an agentic software factory can run for twelve days on its own: read a task it has never seen, build a tested solution, check its own work, ship it and tell me afterwards.</p>
+
+                <p>The short answer is yes.</p>
+
+                <ul>
+                    <li>24 of 24 stars. Every submitted answer was right at the first attempt. 23 of them were computed; the last star of day 12 comes without a puzzle.</li>
+                    <li>From day 2 to day 12 I sent messages on one single morning. The other ten days ran without a word from a human.</li>
+                    <li>I wrote no line of code and no line of the rules. I made decisions and set a few settings.</li>
+                </ul>
+
+                <p>Each day produced two things: a solution with tests, and a short narrated film in German and English that explains what the day's problem taught. The films are at <a href="https://rdmueller.github.io/adventofcode2026/">https://rdmueller.github.io/adventofcode2026/</a>, the code and the rules at <a href="https://github.com/rdmueller/adventofcode2026">https://github.com/rdmueller/adventofcode2026</a>.</p>
+
+                <h2>The factory is a rule file and a scheduled task</h2>
+
+                <p>When people say "software factory" they tend to picture a pipeline. This repository has none. There is no workflow file that starts the day. What you can see of the factory consists of four things.</p>
+
+                <ol>
+                    <li><strong>A scheduled task in Claude Code.</strong> It fires at 06:05 Berlin time from 2 to 12 December and wakes one long-running session, the orchestrator.</li>
+                    <li><strong>The orchestrator.</strong> It works out which day it is, starts a fresh session for that day with the repository attached, passes messages on to me, and afterwards checks the merge and the live page itself. It solves nothing.</li>
+                    <li><strong>The day session.</strong> It follows the rule file, <code>CLAUDE.md</code>, which is 71 lines long: read the puzzle, fetch the input once, write tests and then the solution, submit each answer exactly once, build and narrate the film, check it in a browser, open a pull request, have it reviewed, fix the findings, merge, check the deployment, report.</li>
+                    <li><strong>The review agent</strong>, from day 6 on. It gets the pull request number, the diff and the rule file, and nothing else. The rule file is explicit that the reviewer must not see the author's reasoning or assumptions. It rates each finding as must, should or optional and posts the result as a comment on the pull request.</li>
+                </ol>
+
+                <p>Around that sits an environment with three guards. The puzzle account's cookie is an environment variable the sessions must never print. Network access is limited to eight hosts. The key for the text-to-speech service is inserted by a proxy, so the sessions never see it.</p>
+
+                <p>The rule file is public, in German: <a href="https://github.com/rdmueller/adventofcode2026/blob/main/CLAUDE.md">https://github.com/rdmueller/adventofcode2026/blob/main/CLAUDE.md</a></p>
+
+                <p>Claude wrote all of it. All 57 commits apart from the merges are Claude's, including all eight changes to the rule file. The merge commits carry my name only because the sessions merge with my GitHub access. My own contribution on day 1 was settings: store the cookie, allow a domain, switch on GitHub Pages, let GitHub delete merged branches.</p>
+
+                <h2>A day in the factory takes 17 to 36 minutes</h2>
+
+                <p>Measured from the start of the day session to its final report:</p>
+
+                <table>
+                    <thead>
+                            <tr>
+                                <th>Day</th>
+                                <th>Minutes</th>
+                            </tr>
+                    </thead>
+                    <tbody>
+                            <tr>
+                                <td>2</td>
+                                <td>17</td>
+                            </tr>
+                            <tr>
+                                <td>3</td>
+                                <td>28</td>
+                            </tr>
+                            <tr>
+                                <td>4</td>
+                                <td>21</td>
+                            </tr>
+                            <tr>
+                                <td>5</td>
+                                <td>49, about 25 of them waiting for a review that never came</td>
+                            </tr>
+                            <tr>
+                                <td>6</td>
+                                <td>36</td>
+                            </tr>
+                            <tr>
+                                <td>7</td>
+                                <td>34</td>
+                            </tr>
+                            <tr>
+                                <td>8</td>
+                                <td>33</td>
+                            </tr>
+                            <tr>
+                                <td>9</td>
+                                <td>25</td>
+                            </tr>
+                            <tr>
+                                <td>10</td>
+                                <td>25</td>
+                            </tr>
+                            <tr>
+                                <td>11</td>
+                                <td>18</td>
+                            </tr>
+                            <tr>
+                                <td>12</td>
+                                <td>22</td>
+                            </tr>
+                    </tbody>
+                </table>
+
+                <p>Four of the rules explain why I was comfortable letting it submit answers and merge on its own.</p>
+
+                <ul>
+                    <li><strong>Submit only when everything is green.</strong> That includes a local test against the puzzle's own example, which never enters the repository.</li>
+                    <li><strong>One attempt per answer.</strong> After a wrong answer the session must not guess again. It has to analyse and tell me. That rule was never needed.</li>
+                    <li><strong>No puzzle text in the repository.</strong> Puzzle texts, examples, titles and inputs stay out. The films use their own words, their own data and their own titles.</li>
+                    <li><strong>No merge with red tests, open "must" findings or a missing star.</strong></li>
+                </ul>
+
+                <h2>Day 1 cost four hours and eight pull requests</h2>
+
+                <p>Day 1 was not a factory day. It was the day the factory was built: the film player, the narration and the rules all came into being that morning, with many questions back and forth. Until the fifth pull request I merged every one by hand.</p>
+
+                <p>Each rule in the file goes back to something that went wrong that day.</p>
+
+                <ul>
+                    <li><strong>The narrator fell silent in the middle of the film.</strong> I noticed it while watching. After every change of audio file the duration was not yet known, so playback never started. The rule that came out of it: a browser test has to prove that the sound starts in every segment, also after jumping in the timeline and after switching the language.</li>
+                    <li><strong>Overlays were hard to read on a phone.</strong> New rule: screenshots in desktop and phone size before the pull request.</li>
+                    <li><strong>The first version broke Advent of Code's own request.</strong> A test contained the original example, and the film showed the puzzle's title. I pointed Claude to the FAQ. The session replaced both, rewrote the history of the repository so the example disappeared from old commits too, and added a search for puzzle titles and example numbers to the daily checks.</li>
+                    <li><strong>A misunderstanding.</strong> I had asked to "solve the day on the website as well", meaning: collect the stars on adventofcode.com. Claude read it as a widget where visitors solve the puzzle. It was built and removed in the same pull request.</li>
+                    <li><strong>The live page was unreachable</strong> because its domain wasn't on the allowed list. New rule: after the merge, page and audio must answer with HTTP 200.</li>
+                </ul>
+
+                <p>From the sixth pull request on the session merged on its own. That was my decision, in one line: "the agent merges itself."</p>
+
+                <h2>On day 5 the factory ran out of reviewer</h2>
+
+                <p>For the first days GitHub Copilot reviewed each pull request. I hadn't planned that. Automatic reviews happened to be switched on, and they made the factory stronger. On 5 December at 06:49 the day session reported that the review hadn't started, and asked me to request it by hand or allow a merge without it.</p>
+
+                <p>What followed took 31 minutes.</p>
+
+                <ul>
+                    <li>I allowed the merge. Claude proposed a standing rule: if the review hasn't started after 20 minutes, merge without it. I agreed.</li>
+                    <li>I asked whether something in the GitHub account had changed. I hadn't changed anything.</li>
+                    <li>Claude looked for the cause and found that the automatic review request had been missing since that pull request. Its guess: the Copilot budget was used up. I looked at the billing page, and it was. Another project of mine had spent it. The reviews in this repository had cost a few cents each.</li>
+                    <li>Claude offered three ways forward and recommended the third: review by a fresh Claude agent. I answered "yes, enter option 3."</li>
+                    <li>Claude wrote the rule, opened and merged the pull request, and adjusted the daily brief.</li>
+                </ul>
+
+                <p>So the factory did not repair itself alone, and I want to be exact about that. The day session noticed the problem. The orchestrator found the cause, proposed the fix and made the change. My part was five messages that morning, and two of them were needed: without them the line would have stopped.</p>
+
+                <p>One detail from that morning is my favourite. When the day session tried to merge after my OK, Claude Code's permission check refused. My OK had reached that session only second-hand, relayed by the orchestrator. The orchestrator, which had my OK directly, did the merge instead. As I read it, a relayed "the boss said it's fine" did not count as permission.</p>
+
+                <h2>The prompt was sixty words</h2>
+
+                <p>The first thing I typed that morning was a question: "You know adventofcode.com?" The actual task came half an hour later. Here it is in full, translated from German:</p>
+
+                <blockquote>
+                    <p>I've unlocked the domain, try again. Here is my goal: you solve the puzzle every day and create an explainer film every day about what you learned. For the film you build a GitHub Page and use all the HTML features you need to make the film amazing, such as three.js or WebGL. If you need APIs like ElevenLabs or OpenAI image generation, let me know.</p>
+                </blockquote>
+
+                <p>That is all of it. It says nothing about tests, branches, reviews, deployment checks or how to split the work into sessions, and I asked for none of these in the chat later that day.</p>
+
+                <p>Over the four hours of day 1 I sent about 24 short messages. Most were approvals and status notes such as "PR #2 is merged, carry on". A handful shaped the result: German and English for the narration, the reminder of Advent of Code's copying rule, the report that the narrator fell silent, the clarification that Claude should collect the stars itself, and the decision that the agent merges on its own. Storing the puzzle cookie as an environment variable was my idea too, after Claude's first suggestion didn't work.</p>
+
+                <h2>The expertise was there, but not in the prompt</h2>
+
+                <p>So where did test-first development, a branch and a pull request per day, and a review by a fresh agent come from? Claude set them up without being asked. But it didn't start from nothing.</p>
+
+                <p>My Claude account carries about 15 KB of standing preferences that were in place before the experiment. Among other things they say: implement test-first, work on branches with pull requests, use a different model or a fresh session for reviews, let each test name the use case it belongs to. When Claude proposed the fresh review agent on day 5, it referred to that preference in so many words. And from day 7 on, the tests in the repository carry use case and rule identifiers that neither the rule file nor the daily brief asks for.</p>
+
+                <p>Some of the engineering came from neither of us. The platform restricts network access by default, asks for a pull request after every push and ships with a browser test tool installed. Copilot's reviews, as said, were an accident.</p>
+
+                <p>What I can't tell you is how much my preferences mattered. Whether Claude would have worked the same way with an empty profile is untested. That is the obvious next experiment: the same sixty words, and no preferences.</p>
+
+                <h2>24 of 24 says less than it seems</h2>
+
+                <p>When I took the screenshot of the statistics, about 121,000 people had earned a star on day 1 and 2,246 had finished day 12. That puts the factory in the first two percent, for the moment. I don't read that as a sign of brilliance. Most people drop out of Advent of Code because December evenings run out, and a factory has no evenings.</p>
+
+                <p>The experiment also had it easy in a way most projects don't. Every puzzle is a precise task. Every answer is right or wrong. And the judge sits outside the factory: the star comes from adventofcode.com, not from tests the same agent wrote for its own solution.</p>
+
+                <p>The films are the half of the output that has no such judge. Whether an explanation is correct and clear, no website tells you. I watched all twelve, and they hold up. That check was mine, and it was the only one the factory couldn't do for itself.</p>
+
+                <p>The gym question stays valid as well. If you want to get better at solving puzzles, solve them yourself. I trained a different exercise.</p>
+
+                <h2>The factory isn't the problem anymore</h2>
+
+                <p>We have known for a while that experts can steer language models through programming tasks. We have seen dark factories with dozens of predefined agents. This one had a sixty-word prompt, 71 lines of rules that the model wrote itself, and one human decision in eleven days of operation. Building the factory was not the hard part.</p>
+
+                <p>I'd still be careful with "anyone could have done this". The prompt needed no expertise. The first morning needed somebody who can find a session cookie, notices a missing narrator and remembers a FAQ. And the engineering habits were written down once, in my preferences, for every project I start. That is a low bar, but it is a different one from "no expertise": the expertise has moved out of the prompt and into things you write down once.</p>
+
+                <p>What Advent of Code handed the factory for free is what the rest of us still have to supply: a clear statement of what should be built, and a way to know it is done that doesn't depend on the builder's word.</p>
+            </div>
