@@ -1,0 +1,15 @@
+{
+  "slug": "genai-manifesto-v1",
+  "title": "My GenAI Manifesto Reaches 1.0 and Now Says Who I Build For",
+  "description": "My GenAI manifesto is now at version 1.0. It has a tenth position, \"I build for the assistants of my users\", and two older positions, on control and on labelling AI content, gained a sentence each.",
+  "date": "2026-12-17",
+  "lang": "en",
+  "tags": [
+    "GenAI",
+    "Opinion",
+    "Software Architecture"
+  ],
+  "image": "images/blog/linkedin/genai-manifesto-v1.jpg",
+  "imageAlt": "A smiling man with glasses and a greying beard, in a light blue shirt, offers a fountain pen to the viewer. On the wall behind him hangs a sheet with ten handwritten lines, the last one in darker ink, and one signature below them. An open notebook lies on a wooden table next to a cup of pens",
+  "series": "ralf"
+}
