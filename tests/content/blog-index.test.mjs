@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url'
 import * as cheerio from 'cheerio'
 import { loadPosts, renderSite } from '../../scripts/build-site.mjs'
 import { postsOfBlog, renderBlogIndex, renderFeed, thumbOf } from '../../scripts/site/blog-index.mjs'
+import { renderFooter } from '../../scripts/site/frame.mjs'
 
 // Story #251: the blog index and the feed come from the records of the posts.
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
@@ -87,6 +88,25 @@ test('#251: the index names the feed, itself as canonical, and the blog as activ
   assert.equal($('link[rel="canonical"]').attr('href'), 'https://rdmueller.github.io/pages/blog.html')
   assert.equal($('.nav-links a.active').length, 1)
   assert.deepEqual($('footer a').map((_, a) => $(a).attr('href')).get().filter((href) => /impressum|datenschutz/.test(href)), ['impressum.html', 'datenschutz.html'])
+})
+
+test('the index shows a link to the feed above the posts', () => {
+  const $ = cheerio.load(index())
+  const link = $('main .feed-link a')
+  assert.equal(link.attr('href'), 'blog/feed.xml')
+  assert.match(link.text(), /RSS/)
+})
+
+test('the footer links to the feed from every depth, in both languages', () => {
+  for (const [pages, lang] of [['', 'de'], ['../', 'en'], ['pages/', 'de'], ['/pages/', 'de']]) {
+    const $ = cheerio.load(renderFooter(pages, 2031, lang))
+    assert.equal($('.footer-nav a').filter((_, a) => $(a).text().trim() === 'RSS').attr('href'), `${pages}blog/feed.xml`)
+  }
+})
+
+test('the home page offers the feed to feed readers', () => {
+  const $ = cheerio.load(fs.readFileSync(path.join(REPO, 'index.html'), 'utf-8'))
+  assert.equal($('head link[rel="alternate"][type="application/atom+xml"]').attr('href'), 'pages/blog/feed.xml')
 })
 
 test('#251 AC: the feed is well-formed for titles with & and quotes, and each entry names its language', () => {

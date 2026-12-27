@@ -105,6 +105,7 @@ export function renderFooter(pages, year, lang = 'de', credit = '') {
             <nav class="footer-nav">
                 <a href="${pages}impressum.html"${textFor(lang).legal}>Impressum</a>
                 <a href="${pages}datenschutz.html"${textFor(lang).legal}>Datenschutz</a>
+                <a href="${pages}blog/feed.xml">RSS</a>
             </nav>
         </div>
     </footer>`
