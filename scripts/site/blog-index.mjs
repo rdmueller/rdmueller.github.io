@@ -94,6 +94,9 @@ ${renderNavbar(navSnippet, '../', "Ralf's Corner")}
                 ${INTRO}
                 Ursprünglich auf LinkedIn veröffentlicht.
             </p>
+            <p class="feed-link">
+                <a href="blog/feed.xml"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><circle cx="5" cy="19" r="3"/><path d="M2 9v4a9 9 0 0 1 9 9h4A13 13 0 0 0 2 9z"/><path d="M2 2v4a16 16 0 0 1 16 16h4A20 20 0 0 0 2 2z"/></svg> RSS-Feed abonnieren</a>
+            </p>
 
             <div class="blog-filters" id="blog-filters">
 ${filters}

@@ -398,7 +398,7 @@ test('#253: a hand-written page gets menu bar and footer of the site in the plac
   assert.equal($('nav.navbar .logo').attr('href'), '../../index.html')
   assert.equal($('.mobile-menu-btn').attr('aria-label'), 'Menü öffnen')
   assert.equal($('footer.footer p').text(), '© 2031 Ralf D. Müller. Alle Rechte vorbehalten.')
-  assert.deepEqual($('footer.footer a').map((_, a) => $(a).attr('href')).get(), ['../impressum.html', '../datenschutz.html'])
+  assert.deepEqual($('footer.footer a').map((_, a) => $(a).attr('href')).get(), ['../impressum.html', '../datenschutz.html', '../blog/feed.xml'])
   assert.equal($('main').html(), '<ul><li>Kept $&amp; as it is</li></ul>')
   assert.doesNotMatch(out, /site:navbar|site:footer/)
   assert.equal(withFrame(out, { navSnippet: NAV, file: 'pages/talks/x.html', year: 2031 }), out)

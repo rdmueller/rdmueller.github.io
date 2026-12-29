@@ -1,6 +1,18 @@
 /* --------------------------------------------------------------------------
    Blog Page
    -------------------------------------------------------------------------- */
+.feed-link {
+    /* Moves up into the wide gap below the intro. */
+    margin-top: calc(-1 * var(--spacing-2xl));
+    margin-bottom: var(--spacing-xl);
+}
+
+.feed-link a {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+}
+
 .blog-filters {
     display: flex;
     flex-wrap: wrap;
