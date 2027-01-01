@@ -16,14 +16,14 @@
     "golden:screenshots": "node tests/golden/screenshots.mjs"
   },
   "devDependencies": {
-    "@lhci/cli": "^0.16.1",
-    "ajv": "8.20.0",
+    "@lhci/cli": "^0.18.0",
+    "ajv": "8.21.0",
     "ajv-formats": "3.0.1",
     "cheerio": "1.2.0",
     "clean-css": "5.3.3",
-    "html-validate": "11.28.0",
+    "html-validate": "11.30.0",
     "pixelmatch": "8.0.0",
-    "playwright": "1.65.2",
+    "playwright": "1.66.1",
     "pngjs": "7.0.0",
     "sharp": "^0.35.6"
   }
