@@ -1,0 +1,15 @@
+{
+  "slug": "segment-clock-40c3",
+  "title": "A 15-Year-Old Without C++ Experience Shaped the Firmware of My Desk Clock",
+  "description": "At 40C3, a 15-year-old who had never written a line of C++ spent two days shaping the firmware of my desk clock. He typed what he wanted, and Claude Code wrote the code. Why that's fine for a clock, and why a payment system would need a very different harness.",
+  "date": "2027-01-01",
+  "lang": "en",
+  "tags": [
+    "GenAI",
+    "Agentic Coding",
+    "Maker"
+  ],
+  "image": "images/blog/linkedin/segment-clock-40c3.jpg",
+  "imageAlt": "A small desk clock with a wide display in a dark case. Three pixel-art workers with hard hats stand on lifts between large seven-segment digits and rebuild them, while loose segments hang in the air. On the right a white van is parked next to a stack of spare segments, and a small panel shows the time 18:00:05",
+  "series": "ralf"
+}

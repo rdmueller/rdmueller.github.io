@@ -1,0 +1,22 @@
+            <div class="article-content">
+                <p>A 15-year-old who had never written a line of C++ spent two days at 40C3 shaping the firmware of my desk clock. I think that's the clearest sign yet that LLMs now write better code than we humans do, at least for projects like this one.</p>
+
+                <p>Sebastian "Bassa" is the son of a colleague and has no real programming experience. Most of the character and animation ideas are his. He typed what he wanted, watched the result on the display and asked for changes, and Claude Code wrote the firmware.</p>
+
+                <p>On the morning of December 27, on my way to 40C3, I was wondering what I could do with a Waveshare ESP32-S3 board with a 640 x 172 pixel display, so I asked Claude Code for ideas. It came up with a Bluetooth presentation remote in the style of the Logitech Spotlight that also shows the time. By 11:21 on day one the board had the clock, the pointer and Wi-Fi setup from a phone page.</p>
+
+                <p>The special feature? A little character rebuilds the digits every minute, an idea borrowed from the Sulphon Clock. At 40C3, Sebastian saw it and took over as product owner. The little character turned into a wizard who flies in and clones himself, one clone per digit, and a foreman on a lift whose crew arrives by van. Digits pass surplus segments straight to each other. Segments age, flicker and get replaced, and the light follows the time of day.</p>
+
+                <p>I kept going with an alarm where the foreman hits a bell, a sky that follows the real sunrise and sunset for 22 cities with the current moon phase, and a Pomodoro timer where a bridge under construction is the progress bar and a train crosses after four rounds. The New Year's fireworks were committed at 18:51 on the 31st.</p>
+
+                <p>The paperwork came along too: 216 business rules, 143 Gherkin scenarios, arc42 with 15 ADRs, a threat model, about 13,700 lines of C++, and a test suite that compares 69,000 frames of browser simulation and firmware pixel by pixel.</p>
+
+                <p>And the risk? It's a clock on my desk. It knows my Wi-Fi password and can move the mouse and turn slides on a paired laptop, so the risk isn't zero, and the threat model says so. But if it fails, nobody gets hurt and no money moves. For that <a href="vibe-coding-risk-radar.html">risk class</a> I don't need to read every line, and a teenager without C++ experience can shape the firmware.</p>
+
+                <p>(Yes, the same tools on a payment system would need a very different <a href="harness-inventory.html">harness</a>.)</p>
+
+                <p>The age of manual coding is over. Welcome, 2027!</p>
+
+                <p>Simulation: <a href="https://rdmueller.github.io/segment-uhr/simulation/index.html" target="_blank" rel="noopener">https://rdmueller.github.io/segment-uhr/simulation/index.html</a><br>
+                Sulphon Clock: <a href="https://sulphon-clock.vercel.app/" target="_blank" rel="noopener">https://sulphon-clock.vercel.app/</a></p>
+            </div>
